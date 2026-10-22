@@ -93,7 +93,6 @@ We work on separate feature branches and open pull requests into `main`. Another
 
 Coordinate changes to shared files such as `App.java`, `MainFrame.java`, DAO interfaces and the database schema.
 
-Commit only the files related to your change. Do not commit passwords or local build files.
 
 ## Progress
 
