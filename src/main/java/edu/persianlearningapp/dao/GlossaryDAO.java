@@ -1,7 +1,8 @@
 package edu.persianlearningapp.dao;
 
-import edu.persianlearningapp.domain.GlossaryEntry;
 import java.util.List;
+
+import edu.persianlearningapp.DTO.GlossaryEntry;
 
 public interface GlossaryDAO {
     List<GlossaryEntry> findGlossaryByChapterId(int chapterId);

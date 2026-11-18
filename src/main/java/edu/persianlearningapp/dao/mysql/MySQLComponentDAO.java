@@ -1,9 +1,9 @@
 
 package edu.persianlearningapp.dao.mysql;
 
+import edu.persianlearningapp.DTO.ChapterComponent;
 import edu.persianlearningapp.dao.ComponentDAO;
 import edu.persianlearningapp.dao.DataAccessException;
-import edu.persianlearningapp.domain.ChapterComponent;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;

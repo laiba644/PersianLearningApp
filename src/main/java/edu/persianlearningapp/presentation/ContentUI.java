@@ -1,9 +1,10 @@
 package edu.persianlearningapp.presentation;
-import edu.persianlearningapp.domain.LearningEvent;
 import edu.persianlearningapp.business.ContentBO;
+import edu.persianlearningapp.DTO.Chapter;
+import edu.persianlearningapp.DTO.ChapterComponent;
+import edu.persianlearningapp.DTO.ComponentContent;
+import edu.persianlearningapp.DTO.LearningEvent;
 import edu.persianlearningapp.business.ChapterBO;
-import edu.persianlearningapp.domain.ChapterComponent;
-import edu.persianlearningapp.domain.ComponentContent;
 
 import java.awt.BorderLayout;
 import java.awt.ComponentOrientation;
@@ -15,7 +16,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;//gui container
 import javax.swing.JScrollPane;//text ziada ho to scroll allow krta hai
 import javax.swing.JTextArea;
-import edu.persianlearningapp.domain.Chapter;
+
 import java.util.List;
 import java.util.ArrayList;
 import javax.swing.JOptionPane;
@@ -26,7 +27,7 @@ import edu.persianlearningapp.observer.LearningEventSource;
 import edu.persianlearningapp.observer.Observable;
 import edu.persianlearningapp.observer.Observer;
 import javax.swing.SwingUtilities;
-public class ContentManagementPanel extends JPanel implements Observer{
+public class ContentUI extends JPanel implements Observer{
 	private boolean loadingComponents = false;
     private final ContentBO contentBO;
     private final ChapterBO chapterBO;
@@ -42,12 +43,11 @@ public class ContentManagementPanel extends JPanel implements Observer{
     private final List<ChapterComponent> components = new ArrayList<>();
     private boolean loadingChapters = false;
     
-    public ContentManagementPanel(ContentBO contentBO, ChapterBO chapterBO,LearningEventSource eventSource) {
+    public ContentUI(ContentBO contentBO, ChapterBO chapterBO,LearningEventSource eventSource) {
         this.contentBO = contentBO;
         this.chapterBO = chapterBO;
         setLayout(new BorderLayout(10, 10));
 
-        //chapter component selection
         JPanel selectionPanel = new JPanel(new GridLayout(2, 2, 10, 10));
 
         selectionPanel.add(new JLabel("باب منتخب کریں"));
@@ -344,8 +344,7 @@ public class ContentManagementPanel extends JPanel implements Observer{
 	        return;
 	    }
 	
-	    LearningEvent event =
-	        ((LearningEventSource) subject).getLatestEvent();
+	    LearningEvent event =((LearningEventSource) subject).getLatestEvent();
 	
 	    if (event == null) {
 	        return;
@@ -397,8 +396,6 @@ public class ContentManagementPanel extends JPanel implements Observer{
 	    if (oldIndex >= 0 && oldIndex < components.size()) {
 	        oldComponentId = components.get(oldIndex).getId();
 	    }
-	
-	    // Remember current text and saved-content status
 	    String oldPersian = persianArea.getText();
 	    String oldUrdu = urduArea.getText();
 	    boolean oldContentExists = contentExists;
@@ -438,15 +435,12 @@ public class ContentManagementPanel extends JPanel implements Observer{
 	        }
 	
 	        if (newSelectedIndex >= 0) {
-	
-	            // Same component still exists: preserve text
 	            persianArea.setText(oldPersian);
 	            urduArea.setText(oldUrdu);
 	            contentExists = oldContentExists;
 	
 	        } else {
-	
-	            // Previously selected component no longer exists
+
 	            persianArea.setText("");
 	            urduArea.setText("");
 	            contentExists = false;
@@ -470,7 +464,6 @@ public class ContentManagementPanel extends JPanel implements Observer{
 	    int oldIndex = chapterComboBox.getSelectedIndex();
 	    int oldChapterId = -1;
 	
-	    // Remember the previously selected chapter
 	    if (oldIndex >= 0 && oldIndex < chapters.size()) {
 	        oldChapterId = chapters.get(oldIndex).getId();
 	    }
@@ -514,8 +507,6 @@ public class ContentManagementPanel extends JPanel implements Observer{
 	    } finally {
 	        loadingChapters = false;
 	    }
-	
-	    // Clear components if selected chapter was deleted
 	    if (oldChapterId > 0 &&
 	        chapterComboBox.getSelectedIndex() == -1) {
 	

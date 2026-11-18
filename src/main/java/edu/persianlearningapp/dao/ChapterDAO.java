@@ -1,7 +1,8 @@
 package edu.persianlearningapp.dao;
 
-import edu.persianlearningapp.domain.Chapter;
 import java.util.List;
+
+import edu.persianlearningapp.DTO.Chapter;
 
 public interface ChapterDAO {
     int insert(Chapter chapter);

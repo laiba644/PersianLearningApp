@@ -29,26 +29,26 @@ public class MainFrame extends JFrame {
         JTabbedPane tabs = new JTabbedPane();
 
         // Existing chapter management screen
-        ChapterManagementPanel chapterPanel =
-                new ChapterManagementPanel(chapterBO, events);
+        ChapterUI chapterPanel =
+                new ChapterUI(chapterBO, events);
 
         tabs.addTab("ابواب کا انتظام", chapterPanel);
 
         // Chapter components management screen
-        StructureManagementPanel structurePanel =
-                new StructureManagementPanel(structurebo, chapterBO, events);
+        StructureUI structurePanel =
+                new StructureUI(structurebo, chapterBO, events);
 
         tabs.addTab("اجزاء کا انتظام", structurePanel);
         
      //UC3
-        ContentManagementPanel contentPanel =
-        		new ContentManagementPanel(contentBO, chapterBO, events);
+        ContentUI contentPanel =
+        		new ContentUI(contentBO, chapterBO, events);
 
         tabs.addTab("تعلیمی مواد کا انتظام", contentPanel);
 
         // Glossary management screen (UC-04)
-        GlossaryManagementPanel glossaryPanel =
-                new GlossaryManagementPanel(glossaryBO);
+        GlossaryUI glossaryPanel =
+                new GlossaryUI(glossaryBO);
 
         tabs.addTab("لغت", glossaryPanel);
 

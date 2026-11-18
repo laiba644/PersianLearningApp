@@ -1,9 +1,10 @@
 package edu.persianlearningapp.business;
+import edu.persianlearningapp.DTO.Chapter;
+import edu.persianlearningapp.DTO.ChapterComponent;
+import edu.persianlearningapp.DTO.ComponentContent;
+import edu.persianlearningapp.DTO.GlossaryEntry;
 import edu.persianlearningapp.dao.IDALFacade;
-import edu.persianlearningapp.domain.Chapter;
-import edu.persianlearningapp.domain.ChapterComponent;
-import edu.persianlearningapp.domain.ComponentContent;
-import edu.persianlearningapp.domain.GlossaryEntry;
+
 import java.util.Collections;
 import java.util.List;
 public class StubDALFacade implements IDALFacade {

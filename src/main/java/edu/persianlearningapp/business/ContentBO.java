@@ -1,10 +1,11 @@
 package edu.persianlearningapp.business;
+import edu.persianlearningapp.DTO.ChapterComponent;
+import edu.persianlearningapp.DTO.ComponentContent;
 import edu.persianlearningapp.dao.IDALFacade;
-import edu.persianlearningapp.domain.ChapterComponent;
-import java.util.List;
-import edu.persianlearningapp.domain.ComponentContent;
 
-// UC-03 BO Faseeh implements content rules  
+import java.util.List;
+
+  
 public class ContentBO {
     private final IDALFacade dal;
     public ContentBO(IDALFacade dal) { this.dal = dal; }
@@ -64,7 +65,6 @@ public class ContentBO {
 
 	private boolean isPersianUrduText(String text) {
 	
-	    // One language field may be empty
 	    if (text == null || text.trim().isEmpty()) {
 	        return true;
 	    }
@@ -80,17 +80,12 @@ public class ContentBO {
 	        if (Character.isDigit(c)) {
 	            return false;
 	        }
-	
-	        // Accept Arabic-script letters used in Persian and Urdu
-	        if (Character.UnicodeScript.of(c)
-	                == Character.UnicodeScript.ARABIC
-	                && Character.isLetter(c)) {
+	        if (Character.UnicodeScript.of(c)== Character.UnicodeScript.ARABIC&& Character.isLetter(c)) {
 	
 	            hasLetter = true;
 	            continue;
 	        }
 	
-	        // Accept Arabic vowel marks
 	        int type = Character.getType(c);
 	
 	        if ((type == Character.NON_SPACING_MARK
@@ -99,17 +94,9 @@ public class ContentBO {
 	                == Character.UnicodeBlock.ARABIC) {
 	            continue;
 	        }
-	
-	        // Allow spaces, punctuation and joined words
-	        if (Character.isWhitespace(c)
-	                || Character.isSpaceChar(c)
-	                || c == 0x200C
-	                || c == 0x200D
-	                || ".,!?;:()[]-«»“”'\"،؛؟۔".indexOf(c) >= 0) {
+	        if (Character.isWhitespace(c)|| Character.isSpaceChar(c) || c == 0x200C || c == 0x200D|| ".,!?;:()[]-«»“”'\"،؛؟۔".indexOf(c) >= 0) {
 	            continue;
 	        }
-	
-	        // Reject English and other unsupported characters
 	        return false;
 	    }
 	

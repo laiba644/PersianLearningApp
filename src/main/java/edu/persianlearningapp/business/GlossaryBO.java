@@ -1,19 +1,15 @@
 package edu.persianlearningapp.business;
-
+import edu.persianlearningapp.DTO.Chapter;
+import edu.persianlearningapp.DTO.GlossaryEntry;
+import edu.persianlearningapp.DTO.LearningMode;
 import edu.persianlearningapp.dao.IDALFacade;
-import edu.persianlearningapp.domain.Chapter;
-import edu.persianlearningapp.domain.GlossaryEntry;
-import edu.persianlearningapp.domain.LearningMode;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-
 public class GlossaryBO {
 
-    // ----------------------------------------------------------------
-    // Dependency injected via constructor (no hard-wired DAOs here).
-    // ----------------------------------------------------------------
     private final IDALFacade dal;
     private static boolean hasLatin(String s) {
         for (int i = 0; i < s.length(); i++) {
@@ -23,8 +19,6 @@ public class GlossaryBO {
         }
         return false;
     }
-
-   
     private void requireNotDuplicate(int chapterId, String word, int ignoreEntryId) {
         for (GlossaryEntry e : dal.findGlossaryByChapterId(chapterId)) {
             if (e.getId() != ignoreEntryId && e.getPersianWord().trim().equals(word)) {
@@ -36,21 +30,11 @@ public class GlossaryBO {
         this.dal = dal;
     }
 
-    // ----------------------------------------------------------------
-    // Database column limits (taken from schema.sql, kept in one place).
-    // ----------------------------------------------------------------
-    /** Maximum length allowed for a Persian word in the database. */
     static final int MAX_PERSIAN_LENGTH = 255;
 
-    /** Maximum length allowed for an Urdu meaning in the database. */
     static final int MAX_URDU_LENGTH = 1000;
 
-    // ----------------------------------------------------------------
-    // Urdu error-message constants (NFR-US-01, NFR-US-06).
-
-    // ----------------------------------------------------------------
-
-    // (The chapter does not exist.)
+  
     static final String MSG_CHAPTER_NOT_FOUND =
         "باب موجود نہیں ہے۔";
 
@@ -76,64 +60,56 @@ public class GlossaryBO {
 
     	static final String MSG_URDU_LATIN =
     	    "اردو معنی میں انگریزی حروف نہیں ہو سکتے۔";
-    // (This entry does not exist in this chapter.)
+    
     static final String MSG_ENTRY_NOT_FOUND =
         "یہ اندراج اس باب "
         + "میں موجود نہیں۔";
-    // (This word already exists in this chapter.)
+   
     static final String MSG_DUPLICATE_WORD =
         "یہ لفظ اس باب "
         + "میں پہلے سے موجود ہے۔";
     public int addEntry(int chapterId, String persianWord, String urduMeaning) {
-        // Trim once; every check below uses the trimmed values.
+       
         String word    = trim(persianWord);
         String meaning = trim(urduMeaning);
 
-        // Validate fields (BR-03, BR-07, NFR-US-06).
         validatePersianWord(word);
         validateUrduMeaning(meaning);
 
-        // The chapter must exist before we can add an entry (FR-GL-06).
         requireChapterExists(chapterId);
         requireNotDuplicate(chapterId, word, 0);
-        // Build the entry with id=0; the database will assign the real id.
+     
         GlossaryEntry entry = new GlossaryEntry(0, chapterId, word, meaning);
 
-        // Delegate to DAO; it returns the generated entry_id (NFR-RL-01).
         return dal.insert(entry);
     }
     public void editEntry(int chapterId, int entryId,
                           String persianWord, String urduMeaning) {
-        // Trim once.
+      
         String word    = trim(persianWord);
         String meaning = trim(urduMeaning);
 
-        // Validate ALL fields first — nothing is saved until every check passes.
         validatePersianWord(word);
         validateUrduMeaning(meaning);
 
-        // Confirm the entry belongs to this chapter.
         requireEntryInChapter(chapterId, entryId);
         requireNotDuplicate(chapterId, word, entryId);
-        // All checks passed. Build the updated entry and save it.
         GlossaryEntry updated = new GlossaryEntry(entryId, chapterId, word, meaning);
         boolean saved = dal.update(updated);
 
-        // If update returns false the entry was not found / not updated.
         if (!saved) {
             throw new BusinessException(MSG_ENTRY_NOT_FOUND);
         }
     }
 
     public void deleteEntry(int chapterId, int entryId, boolean confirmed) {
-        // User did not confirm — do nothing (BR-04).
+        
         if (!confirmed) {
             return;
         }
 
-        // Verify the entry exists in this chapter before trying to delete.
         requireEntryInChapter(chapterId, entryId);
-     // Isay delete kar do. Agar DAO yeh kahe ke kuch bhi delete nahi hua, toh samjho entry pehle hi khatam ho chuki hai.
+    
         boolean deleted = dal.delete(chapterId, entryId);
         if (!deleted) {
             throw new BusinessException(MSG_ENTRY_NOT_FOUND);
@@ -152,7 +128,7 @@ public class GlossaryBO {
         if (mode == LearningMode.STUDY) {
             return dal.findGlossaryByChapterId(chapterId);
         }
-        // EXAM mode: return empty list (glossary is hidden during an exam).
+     
         return new ArrayList<GlossaryEntry>();
     }
 
@@ -192,10 +168,10 @@ public class GlossaryBO {
         List<GlossaryEntry> entries = dal.findGlossaryByChapterId(chapterId);
         for (GlossaryEntry e : entries) {
             if (e.getId() == entryId) {
-                return; // Found — all good.
+                return; 
             }
         }
-        // Not found in this chapter.
+      
         throw new BusinessException(MSG_ENTRY_NOT_FOUND);
     }
    

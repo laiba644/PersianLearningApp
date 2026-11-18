@@ -1,8 +1,9 @@
 package edu.persianlearningapp.presentation;
 import javax.swing.ListSelectionModel;
+
+import edu.persianlearningapp.DTO.Chapter;
 import edu.persianlearningapp.business.BusinessException;
 import edu.persianlearningapp.business.ChapterBO;
-import edu.persianlearningapp.domain.Chapter;
 import edu.persianlearningapp.observer.LearningEventSource;
 import edu.persianlearningapp.observer.Observable;
 import edu.persianlearningapp.observer.Observer;
@@ -23,7 +24,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
-public class ChapterManagementPanel extends JPanel implements Observer {
+public class ChapterUI extends JPanel implements Observer {
 
     private final ChapterBO chapterBO;
     private final DefaultListModel<Chapter> chapterModel = new DefaultListModel<Chapter>();
@@ -31,7 +32,7 @@ public class ChapterManagementPanel extends JPanel implements Observer {
     private final JButton viewButton = new JButton("باب دیکھیں");
     private final JButton renameButton = new JButton("عنوان تبدیل کریں");
     private final JButton deleteButton = new JButton("حذف کریں");
-    public ChapterManagementPanel( ChapterBO chapterBO, LearningEventSource eventSource) {
+    public ChapterUI( ChapterBO chapterBO, LearningEventSource eventSource) {
         this.chapterBO = chapterBO;
         setLayout(new BorderLayout(16, 16));
         setBackground(new Color(245, 247, 250));
@@ -106,8 +107,7 @@ public class ChapterManagementPanel extends JPanel implements Observer {
     }
     private JPanel createButtons() {
     	
-    	    JPanel buttons = new JPanel(
-    	            new FlowLayout(FlowLayout.CENTER, 12, 8));
+    	    JPanel buttons = new JPanel( new FlowLayout(FlowLayout.CENTER, 12, 8));
     	    buttons.setOpaque(false);
 
         JButton createButton = new JButton("نیا باب");
@@ -132,15 +132,13 @@ public class ChapterManagementPanel extends JPanel implements Observer {
             button.setForeground(new Color(35, 45, 55));
         }
 
-     // Primary action dark teal
+
         createButton.setBackground(new Color(24, 103, 98));
         createButton.setForeground(Color.WHITE);
 
-        // Refresh light blue
         refreshButton.setBackground(new Color(225, 237, 250));
         refreshButton.setForeground(new Color(30, 70, 115));
 
-        // Delete light amber
         deleteButton.setBackground(new Color(255, 237, 213));
         deleteButton.setForeground(new Color(135, 65, 15));
         return buttons;

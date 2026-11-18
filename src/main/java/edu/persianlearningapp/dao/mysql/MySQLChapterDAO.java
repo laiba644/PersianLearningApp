@@ -1,8 +1,8 @@
 package edu.persianlearningapp.dao.mysql;
 
+import edu.persianlearningapp.DTO.Chapter;
 import edu.persianlearningapp.dao.ChapterDAO;
 import edu.persianlearningapp.dao.DataAccessException;
-import edu.persianlearningapp.domain.Chapter;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -48,9 +48,7 @@ public class MySQLChapterDAO implements ChapterDAO {
                     return keys.getInt(1);
                 }
 
-                throw new DataAccessException(
-                        "The database did not return the new chapter id.",
-                        new SQLException("No generated key was returned."));
+                throw new DataAccessException("The database did not return the new chapter id.", new SQLException("No generated key was returned."));
             }
         } catch (SQLException e) {
             throw new DataAccessException("Could not create the chapter.", e);
@@ -78,8 +76,7 @@ public class MySQLChapterDAO implements ChapterDAO {
     @Override
     public Chapter findById(int chapterId) {
         try (Connection connection = DatabaseConnection.open();
-             PreparedStatement statement =
-                     connection.prepareStatement(FIND_CHAPTER_BY_ID)) {
+             PreparedStatement statement =connection.prepareStatement(FIND_CHAPTER_BY_ID)) {
 
             statement.setInt(1, chapterId);
 
@@ -97,15 +94,12 @@ public class MySQLChapterDAO implements ChapterDAO {
     @Override
     public boolean updateTitle(int chapterId, String title) {
         try (Connection connection = DatabaseConnection.open();
-             PreparedStatement statement =
-                     connection.prepareStatement(UPDATE_CHAPTER_TITLE)) {
+             PreparedStatement statement = connection.prepareStatement(UPDATE_CHAPTER_TITLE)) {
 
             statement.setString(1, title);
             statement.setInt(2, chapterId);
 
             int updatedRows = statement.executeUpdate();
-
-            // Also return true if the title was unchanged but the chapter exists.
             return updatedRows > 0 || chapterExists(chapterId);
         } catch (SQLException e) {
             throw new DataAccessException("Could not update the chapter.", e);
@@ -115,8 +109,7 @@ public class MySQLChapterDAO implements ChapterDAO {
     @Override
     public boolean deleteById(int chapterId) {
         try (Connection connection = DatabaseConnection.open();
-             PreparedStatement statement =
-                     connection.prepareStatement(DELETE_CHAPTER)) {
+             PreparedStatement statement = connection.prepareStatement(DELETE_CHAPTER)) {
 
             statement.setInt(1, chapterId);
             return statement.executeUpdate() > 0;
@@ -127,8 +120,7 @@ public class MySQLChapterDAO implements ChapterDAO {
 
     private boolean chapterExists(int chapterId) {
         try (Connection connection = DatabaseConnection.open();
-             PreparedStatement statement =
-                     connection.prepareStatement(FIND_CHAPTER_EXISTS)) {
+             PreparedStatement statement = connection.prepareStatement(FIND_CHAPTER_EXISTS)) {
 
             statement.setInt(1, chapterId);
 
@@ -144,17 +136,12 @@ public class MySQLChapterDAO implements ChapterDAO {
     @Override
     public boolean existsByTitleExceptId(
             String title, int excludedChapterId) {
-
         String sql = "SELECT 1 FROM chapters "
                 + "WHERE title = ? AND chapter_id <> ? LIMIT 1";
-
         try (Connection connection = DatabaseConnection.open();
-             PreparedStatement statement =
-                     connection.prepareStatement(sql)) {
-
+             PreparedStatement statement =connection.prepareStatement(sql)) {
             statement.setString(1, title);
             statement.setInt(2, excludedChapterId);
-
             try (ResultSet results = statement.executeQuery()) {
                 return results.next();
             }
@@ -164,13 +151,9 @@ public class MySQLChapterDAO implements ChapterDAO {
         }
     }
     private Chapter readChapter(ResultSet results) throws SQLException {
-        Chapter chapter = new Chapter(
-                results.getInt("chapter_id"),
-                results.getString("title"));
-
+        Chapter chapter = new Chapter( results.getInt("chapter_id"), results.getString("title"));
         chapter.setCreatedAt(results.getTimestamp("created_at"));
         chapter.setUpdatedAt(results.getTimestamp("updated_at"));
-
         return chapter;
     }
 }

@@ -1,4 +1,4 @@
-package edu.persianlearningapp.domain;
+package edu.persianlearningapp.DTO;
 
 public class LearningEvent {
     private final String type;
@@ -7,6 +7,10 @@ public class LearningEvent {
         this.type = type;
         this.chapterId = chapterId;
     }
-    public String getType() { return type; }
-    public int getChapterId() { return chapterId; }
+    public String getType() {
+    	return type; 
+    	}
+    public int getChapterId() { 
+    	return chapterId;
+    	}
 }

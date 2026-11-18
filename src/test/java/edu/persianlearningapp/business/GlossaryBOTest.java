@@ -1,10 +1,11 @@
 package edu.persianlearningapp.business;
 
-import edu.persianlearningapp.domain.Chapter;
-import edu.persianlearningapp.domain.GlossaryEntry;
-import edu.persianlearningapp.domain.LearningMode;
-
 import org.junit.jupiter.api.Test;
+
+import edu.persianlearningapp.DTO.Chapter;
+import edu.persianlearningapp.DTO.GlossaryEntry;
+import edu.persianlearningapp.DTO.LearningMode;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayList;

@@ -12,10 +12,13 @@ public abstract class Observable {
         if (!observers.contains(observer)) 
         	observers.add(observer);
     }
-    public void removeObserver(Observer observer) { observers.remove(observer); }
+    public void removeObserver(Observer observer) { 
+    	observers.remove(observer); 
+    	}
     protected void notifyObservers() {
         List<Observer> snapshot = new ArrayList<Observer>(observers);
-        for (Observer observer : snapshot) dispatch(observer);
+        for (Observer observer : snapshot) 
+        	dispatch(observer);
     }
     protected abstract void dispatch(Observer observer);
 }

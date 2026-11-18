@@ -1,7 +1,7 @@
 package edu.persianlearningapp.business;
+import edu.persianlearningapp.DTO.Chapter;
+import edu.persianlearningapp.DTO.LearningEvent;
 import edu.persianlearningapp.dao.IDALFacade;
-import edu.persianlearningapp.domain.Chapter;
-import edu.persianlearningapp.domain.LearningEvent;
 import edu.persianlearningapp.observer.LearningEventSource;
 import java.util.List;
 public class ChapterBO {

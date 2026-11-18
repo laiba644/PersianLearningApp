@@ -1,14 +1,14 @@
 package edu.persianlearningapp.presentation;
 
+import edu.persianlearningapp.DTO.Chapter;
+import edu.persianlearningapp.DTO.ChapterComponent;
+import edu.persianlearningapp.DTO.ComponentType;
+import edu.persianlearningapp.DTO.LearningEvent;
 import edu.persianlearningapp.business.ChapterBO;
 import edu.persianlearningapp.business.StructureBO;
-import edu.persianlearningapp.domain.Chapter;
-import edu.persianlearningapp.domain.ChapterComponent;
-import edu.persianlearningapp.domain.ComponentType;
 import edu.persianlearningapp.observer.LearningEventSource;
 import edu.persianlearningapp.observer.Observable;
 import edu.persianlearningapp.observer.Observer;
-import edu.persianlearningapp.domain.LearningEvent;
 
 import java.awt.BorderLayout;
 import java.awt.Component;
@@ -35,7 +35,7 @@ import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingUtilities;
 
-public class StructureManagementPanel extends JPanel implements Observer {
+public class StructureUI extends JPanel implements Observer {
 	private final LearningEventSource eventSource;
     private static final long serialVersionUID = 1L;
     // business layer say existing structure ko access krnay k liye or new add krnay k liye
@@ -65,7 +65,7 @@ public class StructureManagementPanel extends JPanel implements Observer {
     // data base say chapters k load honay tak k time ko mange krnay k liye
     private boolean loadingChapters;
     // observer pattern + jo start say MainFrame say objects aa rhay hain (Singleton pattern)
-    public StructureManagementPanel(
+    public StructureUI(
             StructureBO structureBO,
             ChapterBO chapterBO,
             LearningEventSource eventSource) {
