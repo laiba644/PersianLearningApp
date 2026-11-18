@@ -1,10 +1,9 @@
 package edu.persianlearningapp.presentation;
-import edu.persianlearningapp.business.ContentBO;
+import edu.persianlearningapp.business.IBusinessFacade;
 import edu.persianlearningapp.DTO.Chapter;
 import edu.persianlearningapp.DTO.ChapterComponent;
 import edu.persianlearningapp.DTO.ComponentContent;
 import edu.persianlearningapp.DTO.LearningEvent;
-import edu.persianlearningapp.business.ChapterBO;
 
 import java.awt.BorderLayout;
 import java.awt.ComponentOrientation;
@@ -29,8 +28,7 @@ import edu.persianlearningapp.observer.Observer;
 import javax.swing.SwingUtilities;
 public class ContentUI extends JPanel implements Observer{
 	private boolean loadingComponents = false;
-    private final ContentBO contentBO;
-    private final ChapterBO chapterBO;
+    private final IBusinessFacade businessFacade;
     private final JComboBox<String> chapterComboBox = new JComboBox<>();
     private final JComboBox<String> componentComboBox = new JComboBox<>();
     private final JTextArea persianArea = new JTextArea(5, 30);
@@ -43,9 +41,8 @@ public class ContentUI extends JPanel implements Observer{
     private final List<ChapterComponent> components = new ArrayList<>();
     private boolean loadingChapters = false;
     
-    public ContentUI(ContentBO contentBO, ChapterBO chapterBO,LearningEventSource eventSource) {
-        this.contentBO = contentBO;
-        this.chapterBO = chapterBO;
+    public ContentUI(IBusinessFacade businessFacade, LearningEventSource eventSource) {
+        this.businessFacade = businessFacade;
         setLayout(new BorderLayout(10, 10));
 
         JPanel selectionPanel = new JPanel(new GridLayout(2, 2, 10, 10));
@@ -151,7 +148,7 @@ public class ContentUI extends JPanel implements Observer{
 	    persianArea.setText("");
 	    urduArea.setText("");
 	    try {
-	        List<Chapter> loadedChapters = chapterBO.listChapters();
+	        List<Chapter> loadedChapters = businessFacade.listChapters();
 	
 	        for (Chapter chapter : loadedChapters) {
 	
@@ -186,7 +183,7 @@ public class ContentUI extends JPanel implements Observer{
 	    int chapterId = chapters.get(index).getId();
 	    try {
 	        List<ChapterComponent> loadedComponents =
-	                contentBO.listConfiguredComponents(chapterId);
+	                businessFacade.listConfiguredComponents(chapterId);
 	        for (ChapterComponent component : loadedComponents) {
 	            components.add(component);
 	            componentComboBox.addItem(
@@ -221,7 +218,7 @@ public class ContentUI extends JPanel implements Observer{
 	    int componentId = components.get(componentIndex).getId();
 	    try {
 	        ComponentContent content =
-	                contentBO.getContent(chapterId, componentId);
+	                businessFacade.getContent(chapterId, componentId);
 	
 	        if (content != null) {
 	        	contentExists = true;
@@ -256,7 +253,7 @@ public class ContentUI extends JPanel implements Observer{
 	    String urdu = urduArea.getText();
 	
 	    try {
-	        contentBO.saveContent(chapterId, componentId, persian, urdu);
+	        businessFacade.saveContent(chapterId, componentId, persian, urdu);
 	
 	        JOptionPane.showMessageDialog(this, "مواد کامیابی سے محفوظ ہو گیا۔");
 	
@@ -287,7 +284,7 @@ public class ContentUI extends JPanel implements Observer{
 	        return;
 	    }
 	    try {
-	        contentBO.removeContent(chapterId, componentId);
+	        businessFacade.removeContent(chapterId, componentId);
 	        JOptionPane.showMessageDialog(this, "مواد کامیابی سے ڈیلیٹ ہو گیا۔");
 	        loadContent();
 	    } catch (RuntimeException e) {
@@ -299,9 +296,6 @@ public class ContentUI extends JPanel implements Observer{
 	        );
 	    }
 	}
-    public ContentBO getContentBO() {
-        return contentBO;
-    }
     private String componentNameInUrdu(String type) {
 
         switch (type) {
@@ -404,7 +398,7 @@ public class ContentUI extends JPanel implements Observer{
 	        int chapterId = chapters.get(chapterIndex).getId();
 	
 	        List<ChapterComponent> latestComponents =
-	                contentBO.listConfiguredComponents(chapterId);
+	                businessFacade.listConfiguredComponents(chapterId);
 	
 	        int newSelectedIndex = -1;
 	
@@ -469,7 +463,7 @@ public class ContentUI extends JPanel implements Observer{
 	    }
 	
 	    try {
-	        List<Chapter> latestChapters = chapterBO.listChapters();
+	        List<Chapter> latestChapters = businessFacade.listChapters();
 	
 	        loadingChapters = true;
 	

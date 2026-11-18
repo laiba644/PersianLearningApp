@@ -6,10 +6,8 @@ import java.awt.Font;
 import java.awt.ComponentOrientation;
 
 import edu.persianlearningapp.business.IBusinessFacade;
-import edu.persianlearningapp.business.ChapterBO;
 import edu.persianlearningapp.business.GlossaryBO;
 import edu.persianlearningapp.observer.LearningEventSource;
-import edu.persianlearningapp.business.ContentBO;
 
 import javax.swing.JFrame;
 import javax.swing.JTabbedPane;
@@ -18,8 +16,7 @@ public class MainFrame extends JFrame {
 
     private static final long serialVersionUID = 1L;
 
-    public MainFrame(IBusinessFacade businessFacade, ChapterBO chapterBO,
-            ContentBO contentBO, GlossaryBO glossaryBO,
+    public MainFrame(IBusinessFacade businessFacade, GlossaryBO glossaryBO,
             LearningEventSource events)  {
         super("فارسی سیکھنے کی ایپ");
 
@@ -42,7 +39,7 @@ public class MainFrame extends JFrame {
         
      //UC3
         ContentUI contentPanel =
-        		new ContentUI(contentBO, chapterBO, events);
+        		new ContentUI(businessFacade, events);
 
         tabs.addTab("تعلیمی مواد کا انتظام", contentPanel);
 
