@@ -6,7 +6,6 @@ import java.awt.Font;
 import java.awt.ComponentOrientation;
 
 import edu.persianlearningapp.business.IBusinessFacade;
-import edu.persianlearningapp.business.GlossaryBO;
 import edu.persianlearningapp.observer.LearningEventSource;
 
 import javax.swing.JFrame;
@@ -16,7 +15,7 @@ public class MainFrame extends JFrame {
 
     private static final long serialVersionUID = 1L;
 
-    public MainFrame(IBusinessFacade businessFacade, GlossaryBO glossaryBO,
+    public MainFrame(IBusinessFacade businessFacade,
             LearningEventSource events)  {
         super("فارسی سیکھنے کی ایپ");
 
@@ -45,7 +44,7 @@ public class MainFrame extends JFrame {
 
         // Glossary management screen (UC-04)
         GlossaryUI glossaryPanel =
-                new GlossaryUI(glossaryBO);
+                new GlossaryUI(businessFacade);
 
         tabs.addTab("لغت", glossaryPanel);
 

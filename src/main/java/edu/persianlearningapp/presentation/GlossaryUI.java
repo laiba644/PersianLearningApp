@@ -3,7 +3,7 @@ package edu.persianlearningapp.presentation;
 import edu.persianlearningapp.DTO.Chapter;
 import edu.persianlearningapp.DTO.GlossaryEntry;
 import edu.persianlearningapp.business.BusinessException;
-import edu.persianlearningapp.business.GlossaryBO;
+import edu.persianlearningapp.business.IBusinessFacade;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -75,7 +75,7 @@ public class GlossaryUI extends JPanel {
         "ڈیٹا بیس میں خرابی ہے۔ "
         + "براہ کرم دوبارہ کوشش کریں۔";
     
-    private final GlossaryBO glossaryBO;
+    private final IBusinessFacade businessFacade;
 
     private final JComboBox<Chapter> chapterBox;
 
@@ -93,8 +93,8 @@ public class GlossaryUI extends JPanel {
     private JButton addBtn;
     private JButton editBtn;     
     private JButton deleteBtn;   
-    public GlossaryUI(GlossaryBO glossaryBO) {
-        this.glossaryBO = glossaryBO;
+    public GlossaryUI(IBusinessFacade businessFacade) {
+        this.businessFacade = businessFacade;
         this.rtlFont    = resolveRtlFont();
         tableModel = new DefaultTableModel(
                 new Object[]{HDR_ID, HDR_PERSIAN, HDR_URDU}, 0) {
@@ -120,9 +120,6 @@ public class GlossaryUI extends JPanel {
         loadChapters();
     }
 
-    public GlossaryBO getGlossaryBO() {
-        return glossaryBO;
-    }
 
     private JPanel buildNorthPanel() {
         JPanel north = new JPanel(new FlowLayout(FlowLayout.RIGHT));
@@ -286,7 +283,7 @@ public class GlossaryUI extends JPanel {
         loadingChapters = true;
         try {
             chapterBox.removeAllItems();
-            for (Chapter c : glossaryBO.listChapters()) {
+            for (Chapter c : businessFacade.listChapters()) {
                 chapterBox.addItem(c);
             }
             for (int i = 0; i < chapterBox.getItemCount(); i++) {
@@ -316,7 +313,7 @@ public class GlossaryUI extends JPanel {
     private void handleAdd() {
         int chapterId = currentChapterId();
         try {
-            glossaryBO.addEntry(chapterId,
+            businessFacade.addEntry(chapterId,
                                 persianField.getText(),
                                 urduField.getText());
             refreshTable();
@@ -338,7 +335,7 @@ public class GlossaryUI extends JPanel {
         int entryId   = (Integer) tableModel.getValueAt(selectedRow, COL_ENTRY_ID);
 
         try {
-            glossaryBO.editEntry(chapterId, entryId,
+            businessFacade.editEntry(chapterId, entryId,
                                  persianField.getText(),
                                  urduField.getText());
             refreshTable();
@@ -372,7 +369,7 @@ public class GlossaryUI extends JPanel {
 
         boolean confirmed = (choice == 0);
         try {
-            glossaryBO.deleteEntry(chapterId, entryId, confirmed);
+            businessFacade.deleteEntry(chapterId, entryId, confirmed);
             if (confirmed) {
                 refreshTable();
                 clearFields();
@@ -390,7 +387,7 @@ public class GlossaryUI extends JPanel {
         tableModel.setRowCount(0);
 
         try {
-            List<GlossaryEntry> entries = glossaryBO.listForAdmin(chapterId);
+            List<GlossaryEntry> entries = businessFacade.listForAdmin(chapterId);
             for (GlossaryEntry entry : entries) {
                 tableModel.addRow(new Object[]{
                     entry.getId(),

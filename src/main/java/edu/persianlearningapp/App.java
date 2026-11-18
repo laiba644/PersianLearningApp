@@ -25,7 +25,7 @@ public class App {
         BusinessFacade businessFacade = new BusinessFacade(chapterBO, structurebo, contentBO, glossaryBO);
         SwingUtilities.invokeLater(new Runnable() {
             public void run() {
-                MainFrame frame = new MainFrame(businessFacade, glossaryBO, events);
+                MainFrame frame = new MainFrame(businessFacade, events);
                 frame.setVisible(true);
             }
         });
