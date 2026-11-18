@@ -5,6 +5,7 @@ import java.awt.Container;
 import java.awt.Font;
 import java.awt.ComponentOrientation;
 
+import edu.persianlearningapp.business.IBusinessFacade;
 import edu.persianlearningapp.business.ChapterBO;
 import edu.persianlearningapp.business.GlossaryBO;
 import edu.persianlearningapp.business.StructureBO;
@@ -18,7 +19,7 @@ public class MainFrame extends JFrame {
 
     private static final long serialVersionUID = 1L;
 
-    public MainFrame(ChapterBO chapterBO, StructureBO structurebo,
+    public MainFrame(IBusinessFacade businessFacade, ChapterBO chapterBO, StructureBO structurebo,
             ContentBO contentBO, GlossaryBO glossaryBO,
             LearningEventSource events)  {
         super("فارسی سیکھنے کی ایپ");
@@ -30,7 +31,7 @@ public class MainFrame extends JFrame {
 
         // Existing chapter management screen
         ChapterUI chapterPanel =
-                new ChapterUI(chapterBO, events);
+                new ChapterUI(businessFacade, events);
 
         tabs.addTab("ابواب کا انتظام", chapterPanel);
 

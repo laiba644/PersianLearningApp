@@ -3,7 +3,7 @@ import javax.swing.ListSelectionModel;
 
 import edu.persianlearningapp.DTO.Chapter;
 import edu.persianlearningapp.business.BusinessException;
-import edu.persianlearningapp.business.ChapterBO;
+import edu.persianlearningapp.business.IBusinessFacade;
 import edu.persianlearningapp.observer.LearningEventSource;
 import edu.persianlearningapp.observer.Observable;
 import edu.persianlearningapp.observer.Observer;
@@ -26,14 +26,14 @@ import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
 public class ChapterUI extends JPanel implements Observer {
 
-    private final ChapterBO chapterBO;
+    private final IBusinessFacade businessFacade;
     private final DefaultListModel<Chapter> chapterModel = new DefaultListModel<Chapter>();
     private final JList<Chapter> chapterList = new JList<Chapter>(chapterModel);
     private final JButton viewButton = new JButton("باب دیکھیں");
     private final JButton renameButton = new JButton("عنوان تبدیل کریں");
     private final JButton deleteButton = new JButton("حذف کریں");
-    public ChapterUI( ChapterBO chapterBO, LearningEventSource eventSource) {
-        this.chapterBO = chapterBO;
+    public ChapterUI(IBusinessFacade businessFacade, LearningEventSource eventSource) {
+        this.businessFacade = businessFacade;
         setLayout(new BorderLayout(16, 16));
         setBackground(new Color(245, 247, 250));
         setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
@@ -152,7 +152,7 @@ public class ChapterUI extends JPanel implements Observer {
         }
 
         try {
-            int chapterId = chapterBO.createChapter(title);
+            int chapterId = businessFacade.createChapter(title);
             showMessage("باب محفوظ ہوگیا۔ شناخت: " + chapterId);
         } catch (BusinessException e) {
             showError(e.getMessage());
@@ -168,7 +168,7 @@ public class ChapterUI extends JPanel implements Observer {
         }
 
         try {
-            Chapter chapter = chapterBO.getChapter(selected.getId());
+            Chapter chapter = businessFacade.getChapter(selected.getId());
             showMessage("باب نمبر: " + chapter.getId()
                     + "\nعنوان: " + chapter.getTitle()
                     + "\nتخلیق کی تاریخ: " + chapter.getCreatedAt()
@@ -192,7 +192,7 @@ public class ChapterUI extends JPanel implements Observer {
         }
 
         try {
-            chapterBO.renameChapter(selected.getId(), title);
+            businessFacade.renameChapter(selected.getId(), title);
             showMessage("باب کا عنوان تبدیل ہوگیا۔");
         } catch (BusinessException e) {
             showError(e.getMessage());
@@ -223,7 +223,7 @@ public class ChapterUI extends JPanel implements Observer {
         }
 
         try {
-            chapterBO.deleteChapter(selected.getId(), true);
+            businessFacade.deleteChapter(selected.getId(), true);
             showMessage("باب حذف ہوگیا۔");
         } catch (RuntimeException e) {
             showError("باب حذف نہیں ہو سکا۔");
@@ -240,7 +240,7 @@ public class ChapterUI extends JPanel implements Observer {
 
     private void loadChapters() {
         try {
-            List<Chapter> chapters = chapterBO.listChapters();
+            List<Chapter> chapters = businessFacade.listChapters();
             chapterModel.clear();
 
             for (Chapter chapter : chapters) {
