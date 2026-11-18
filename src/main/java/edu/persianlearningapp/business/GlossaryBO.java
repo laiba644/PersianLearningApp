@@ -7,28 +7,45 @@ import edu.persianlearningapp.dao.IDALFacade;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-
+import edu.persianlearningapp.DTO.LearningEvent;
+import edu.persianlearningapp.observer.LearningEventSource;
 public class GlossaryBO {
 
-    private final IDALFacade dal;
-    private static boolean hasLatin(String s) {
-        for (int i = 0; i < s.length(); i++) {
-            if (Character.UnicodeScript.of(s.charAt(i)) == Character.UnicodeScript.LATIN) {
-                return true;
-            }
-        }
-        return false;
-    }
-    private void requireNotDuplicate(int chapterId, String word, int ignoreEntryId) {
-        for (GlossaryEntry e : dal.findGlossaryByChapterId(chapterId)) {
-            if (e.getId() != ignoreEntryId && e.getPersianWord().trim().equals(word)) {
-                throw new BusinessException(MSG_DUPLICATE_WORD);
-            }
-        }
-    }
-    public GlossaryBO(IDALFacade dal) {
-        this.dal = dal;
-    }
+	private final IDALFacade dal;
+	private final LearningEventSource eventSource;
+
+	static final String EVENT_ENTRY_ADDED   = "GLOSSARY_ENTRY_ADDED";
+	static final String EVENT_ENTRY_EDITED  = "GLOSSARY_ENTRY_EDITED";
+	static final String EVENT_ENTRY_DELETED = "GLOSSARY_ENTRY_DELETED";
+
+	public GlossaryBO(IDALFacade dal) {
+	    this(dal, new LearningEventSource());
+	}
+
+	public GlossaryBO(IDALFacade dal, LearningEventSource eventSource) {
+	    this.dal = dal;
+	    this.eventSource = eventSource;
+	}
+
+	public LearningEventSource getEventSource() {
+	    return eventSource;
+	}
+	private static boolean hasLatin(String s) {
+	    for (int i = 0; i < s.length(); i++) {
+	        if (Character.UnicodeScript.of(s.charAt(i)) == Character.UnicodeScript.LATIN) {
+	            return true;
+	        }
+	    }
+	    return false;
+	}
+
+	private void requireNotDuplicate(int chapterId, String word, int ignoreEntryId) {
+	    for (GlossaryEntry e : dal.findGlossaryByChapterId(chapterId)) {
+	        if (e.getId() != ignoreEntryId && e.getPersianWord().trim().equals(word)) {
+	            throw new BusinessException(MSG_DUPLICATE_WORD);
+	        }
+	    }
+	}
 
     static final int MAX_PERSIAN_LENGTH = 255;
 
@@ -81,7 +98,9 @@ public class GlossaryBO {
      
         GlossaryEntry entry = new GlossaryEntry(0, chapterId, word, meaning);
 
-        return dal.insert(entry);
+        int id = dal.insert(entry);
+        eventSource.publish(new LearningEvent(EVENT_ENTRY_ADDED, chapterId));
+        return id;
     }
     public void editEntry(int chapterId, int entryId,
                           String persianWord, String urduMeaning) {
@@ -100,6 +119,7 @@ public class GlossaryBO {
         if (!saved) {
             throw new BusinessException(MSG_ENTRY_NOT_FOUND);
         }
+        eventSource.publish(new LearningEvent(EVENT_ENTRY_EDITED, chapterId));
     }
 
     public void deleteEntry(int chapterId, int entryId, boolean confirmed) {
@@ -114,6 +134,7 @@ public class GlossaryBO {
         if (!deleted) {
             throw new BusinessException(MSG_ENTRY_NOT_FOUND);
         }
+        eventSource.publish(new LearningEvent(EVENT_ENTRY_DELETED, chapterId));
     }
    
     public List<Chapter> listChapters() {
