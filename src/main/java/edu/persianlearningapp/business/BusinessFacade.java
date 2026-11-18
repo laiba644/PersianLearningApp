@@ -1,0 +1,102 @@
+package edu.persianlearningapp.business;
+
+import edu.persianlearningapp.DTO.Chapter;
+import edu.persianlearningapp.DTO.ChapterComponent;
+import edu.persianlearningapp.DTO.ComponentContent;
+import edu.persianlearningapp.DTO.GlossaryEntry;
+import edu.persianlearningapp.DTO.LearningMode;
+import java.util.List;
+
+public class BusinessFacade implements IBusinessFacade {
+    private final ChapterBO chapterBO;
+    private final StructureBO structureBO;
+    private final ContentBO contentBO;
+    private final GlossaryBO glossaryBO;
+
+    public BusinessFacade(ChapterBO chapterBO, StructureBO structureBO, ContentBO contentBO, GlossaryBO glossaryBO) {
+        this.chapterBO = chapterBO;
+        this.structureBO = structureBO;
+        this.contentBO = contentBO;
+        this.glossaryBO = glossaryBO;
+    }
+
+    @Override
+    public int createChapter(String title) {
+        return chapterBO.createChapter(title);
+    }
+
+    @Override
+    public List<Chapter> listChapters() {
+        return chapterBO.listChapters();
+    }
+
+    @Override
+    public Chapter getChapter(int chapterId) {
+        return chapterBO.getChapter(chapterId);
+    }
+
+    @Override
+    public void renameChapter(int chapterId, String title) {
+        chapterBO.renameChapter(chapterId, title);
+    }
+
+    @Override
+    public void deleteChapter(int chapterId, boolean confirmed) {
+        chapterBO.deleteChapter(chapterId, confirmed);
+    }
+
+    @Override
+    public List<ChapterComponent> getStructure(int chapterId) {
+        return structureBO.getStructure(chapterId);
+    }
+
+    @Override
+    public void saveStructure(int chapterId, List<ChapterComponent> components) {
+        structureBO.saveStructure(chapterId, components);
+    }
+
+    @Override
+    public List<ChapterComponent> listConfiguredComponents(int chapterId) {
+        return contentBO.listConfiguredComponents(chapterId);
+    }
+
+    @Override
+    public ComponentContent getContent(int chapterId, int componentId) {
+        return contentBO.getContent(chapterId, componentId);
+    }
+
+    @Override
+    public void saveContent(int chapterId, int componentId, String persian, String urdu) {
+        contentBO.saveContent(chapterId, componentId, persian, urdu);
+    }
+
+    @Override
+    public void removeContent(int chapterId, int componentId) {
+        contentBO.removeContent(chapterId, componentId);
+    }
+
+    @Override
+    public int addEntry(int chapterId, String persianWord, String urduMeaning) {
+        return glossaryBO.addEntry(chapterId, persianWord, urduMeaning);
+    }
+
+    @Override
+    public void editEntry(int chapterId, int entryId, String persianWord, String urduMeaning) {
+        glossaryBO.editEntry(chapterId, entryId, persianWord, urduMeaning);
+    }
+
+    @Override
+    public void deleteEntry(int chapterId, int entryId, boolean confirmed) {
+        glossaryBO.deleteEntry(chapterId, entryId, confirmed);
+    }
+
+    @Override
+    public List<GlossaryEntry> listForAdmin(int chapterId) {
+        return glossaryBO.listForAdmin(chapterId);
+    }
+
+    @Override
+    public List<GlossaryEntry> listForLearner(int chapterId, LearningMode mode) {
+        return glossaryBO.listForLearner(chapterId, mode);
+    }
+}

@@ -16,18 +16,20 @@ public class MySQLComponentContentDAO implements ComponentContentDAO {
     				"FROM component_contents cc "+
     				"JOIN chapter_components c ON cc.component_id=c.component_id "+
     				"WHERE c.chapter_id=? AND cc.component_id=?";
-    	try(Connection connection=DatabaseConnection.open();
-    		PreparedStatement statement=connection.prepareStatement(sql)){
-    		statement.setInt(1,chapterId);
-    		statement.setInt(2,componentId);
-    		try(ResultSet result=statement.executeQuery()){
-    			if(result.next()) {
-    				return new ComponentContent(result.getInt("component_id"),result.getString("persian_content"),result.getString("urdu_content"));
-    				
-    			}
-    			return null;
-    		}
+    	try {
+    	    Connection connection = DatabaseConnection.open();
+    	    try (PreparedStatement statement=connection.prepareStatement(sql)) {
+        		statement.setInt(1,chapterId);
+        		statement.setInt(2,componentId);
+        		try(ResultSet result=statement.executeQuery()){
+        			if(result.next()) {
+        				return new ComponentContent(result.getInt("component_id"),result.getString("persian_content"),result.getString("urdu_content"));
+        				
+        			}
+        			return null;
+        		}
     		
+    	    }
     	} 
     	catch(SQLException e) {
     		throw new DataAccessException("Could not Load Content",e);
@@ -46,7 +48,8 @@ public class MySQLComponentContentDAO implements ComponentContentDAO {
 	            "ON DUPLICATE KEY UPDATE "+
 	            "persian_content = VALUES(persian_content), "+
 	            "urdu_content = VALUES(urdu_content)";
-		 try (Connection connection = DatabaseConnection.open()) {
+		 try {
+             Connection connection = DatabaseConnection.open();
 
 		        // checking keh component chp may exist krna cahiya
 		        try (PreparedStatement check = connection.prepareStatement(checkSql)) {
@@ -86,16 +89,18 @@ public class MySQLComponentContentDAO implements ComponentContentDAO {
 	            "JOIN chapter_components c ON cc.component_id = c.component_id "+
 	            "WHERE c.chapter_id = ? AND cc.component_id = ?";
 
-	    try (Connection connection = DatabaseConnection.open();
-	         PreparedStatement statement = connection.prepareStatement(sql)) {
+	    try {
+	        Connection connection = DatabaseConnection.open();
+	        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+    
+    	        statement.setInt(1, chapterId);
+    	        statement.setInt(2, componentId);
+    
+    	        int deletedRows = statement.executeUpdate();
+    
+    	        return deletedRows > 0;
 
-	        statement.setInt(1, chapterId);
-	        statement.setInt(2, componentId);
-
-	        int deletedRows = statement.executeUpdate();
-
-	        return deletedRows > 0;
-
+	        }
 	    } catch (SQLException e) {
 	        throw new DataAccessException("Could not delete content.", e);
 	    }
