@@ -4,8 +4,7 @@ import edu.persianlearningapp.DTO.Chapter;
 import edu.persianlearningapp.DTO.ChapterComponent;
 import edu.persianlearningapp.DTO.ComponentType;
 import edu.persianlearningapp.DTO.LearningEvent;
-import edu.persianlearningapp.business.ChapterBO;
-import edu.persianlearningapp.business.StructureBO;
+import edu.persianlearningapp.business.IBusinessFacade;
 import edu.persianlearningapp.observer.LearningEventSource;
 import edu.persianlearningapp.observer.Observable;
 import edu.persianlearningapp.observer.Observer;
@@ -39,8 +38,7 @@ public class StructureUI extends JPanel implements Observer {
 	private final LearningEventSource eventSource;
     private static final long serialVersionUID = 1L;
     // business layer say existing structure ko access krnay k liye or new add krnay k liye
-    private final StructureBO structureBO;
-    private final ChapterBO chapterBO;
+    private final IBusinessFacade businessFacade;
     // swing 
     private final JComboBox<String> chapterComboBox =
             new JComboBox<String>();
@@ -66,12 +64,10 @@ public class StructureUI extends JPanel implements Observer {
     private boolean loadingChapters;
     // observer pattern + jo start say MainFrame say objects aa rhay hain (Singleton pattern)
     public StructureUI(
-            StructureBO structureBO,
-            ChapterBO chapterBO,
+            IBusinessFacade businessFacade,
             LearningEventSource eventSource) {
 
-        this.structureBO = structureBO;
-        this.chapterBO = chapterBO;
+        this.businessFacade = businessFacade;
         this.eventSource = eventSource;
         componentTypeComboBox.removeItem(ComponentType.EXERCISES);
         setLayout(new BorderLayout(10, 10));
@@ -320,7 +316,7 @@ public class StructureUI extends JPanel implements Observer {
 
         try {
             // Fetch first, so a database error does not clear the list.
-            List<Chapter> chapters = chapterBO.listChapters();
+            List<Chapter> chapters = businessFacade.listChapters();
 
             loadingChapters = true;
 
@@ -515,7 +511,7 @@ public class StructureUI extends JPanel implements Observer {
             int chapterId = getSelectedChapterId();
 
             List<ChapterComponent> components =
-                    structureBO.getStructure(chapterId);
+                    businessFacade.getStructure(chapterId);
 
             for (ChapterComponent component : components) {
                 componentModel.addElement(component);
@@ -628,7 +624,7 @@ public class StructureUI extends JPanel implements Observer {
                 components.add(componentModel.get(i));
             }
 
-            structureBO.saveStructure(chapterId, components);
+            businessFacade.saveStructure(chapterId, components);
             loadSelectedStructure();
 
             eventSource.publish(
