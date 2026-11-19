@@ -5,6 +5,7 @@ import edu.persianlearningapp.DTO.ChapterComponentDTO;
 import edu.persianlearningapp.DTO.ComponentContentDTO;
 import edu.persianlearningapp.DTO.GlossaryEntryDTO;
 import edu.persianlearningapp.DTO.LearningMode;
+import edu.persianlearningapp.DTO.ExerciseConfiguration;
 import java.util.List;
 import edu.persianlearningapp.observer.Observer;
 public class BusinessFacade implements IBusinessFacade {
@@ -12,12 +13,15 @@ public class BusinessFacade implements IBusinessFacade {
     private final StructureBO structureBO;
     private final ContentBO contentBO;
     private final GlossaryBO glossaryBO;
-
-    public BusinessFacade(ChapterBO chapterBO, StructureBO structureBO, ContentBO contentBO, GlossaryBO glossaryBO) {
+    private final ExerciseConfigurationBO exerciseConfigurationBO;
+    private final QuestionOrderBO questionOrderBO;
+    public BusinessFacade(ChapterBO chapterBO, StructureBO structureBO, ContentBO contentBO, GlossaryBO glossaryBO, ExerciseConfigurationBO exerciseConfigurationBO, QuestionOrderBO questionOrderBO) {
         this.chapterBO = chapterBO;
         this.structureBO = structureBO;
         this.contentBO = contentBO;
         this.glossaryBO = glossaryBO;
+        this.exerciseConfigurationBO = exerciseConfigurationBO;
+        this.questionOrderBO = questionOrderBO;
     }
 
     @Override
@@ -100,6 +104,26 @@ public class BusinessFacade implements IBusinessFacade {
         return glossaryBO.listForLearner(chapterId, mode);
     }
     @Override
+    public ExerciseConfiguration getExerciseConfiguration(int chapterId) {
+        return exerciseConfigurationBO.getConfiguration(chapterId);
+    }
+
+    @Override
+    public void saveExerciseConfiguration(ExerciseConfiguration configuration) {
+        exerciseConfigurationBO.saveConfiguration(configuration);
+    }
+
+    @Override
+    public List<Integer> getQuestionOrder(int chapterId) {
+        return questionOrderBO.getQuestionOrder(chapterId);
+    }
+
+    @Override
+    public void saveQuestionOrder(int chapterId, List<Integer> questionIds) {
+        questionOrderBO.saveQuestionOrder(chapterId, questionIds);
+    }
+
+    @Override
     public void addObserver(Observer observer) {
         glossaryBO.getEventSource().addObserver(observer);
     }
@@ -109,3 +133,4 @@ public class BusinessFacade implements IBusinessFacade {
         glossaryBO.getEventSource().removeObserver(observer);
     }
 }
+

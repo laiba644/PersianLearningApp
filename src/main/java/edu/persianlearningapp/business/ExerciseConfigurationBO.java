@@ -1,0 +1,31 @@
+package edu.persianlearningapp.business;
+import edu.persianlearningapp.DTO.ExerciseConfiguration;
+import edu.persianlearningapp.dao.IDALFacade;
+public class ExerciseConfigurationBO {
+    private final IDALFacade dal;
+    public ExerciseConfigurationBO(IDALFacade dal) {
+        this.dal = dal;
+    }
+    public ExerciseConfiguration getConfiguration(int chapterId) {
+        requireExistingChapter(chapterId);
+        return dal.findExerciseConfiguration(chapterId);
+    }
+    public void saveConfiguration(ExerciseConfiguration configuration) {
+        if (configuration == null) {
+            throw new BusinessException(
+                    "باب کی مشقوں کا انتخاب فراہم کریں۔");
+        }
+        requireExistingChapter(configuration.getChapterId());
+        dal.saveExerciseConfiguration(configuration);
+    }
+    private void requireExistingChapter(int chapterId) {
+        if (chapterId <= 0) {
+            throw new BusinessException(
+                    "باب کی شناخت صفر سے بڑی ہونی چاہیے۔");
+        }
+        if (dal.findById(chapterId) == null) {
+            throw new BusinessException(
+                    "منتخب باب موجود نہیں ہے۔");
+        }
+    }
+}

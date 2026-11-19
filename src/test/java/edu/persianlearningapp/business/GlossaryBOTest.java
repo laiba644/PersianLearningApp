@@ -439,7 +439,9 @@ public class GlossaryBOTest {
     @Test
     public void addEntry_notifiesObserver() {
         StubDALFacade stub = new StubDALFacade() {
-            @Override public Chapter findById(int id) { return new Chapter(1, "Ch"); }
+        	@Override 
+        	public ChapterDTO findById(int id) { return new ChapterDTO(1, "Ch");
+        	}
             @Override public int insert(GlossaryEntryDTO e) { return 1; }
         };
 
