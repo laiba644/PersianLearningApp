@@ -1,5 +1,5 @@
 package edu.persianlearningapp.business;
-import edu.persianlearningapp.DTO.Chapter;
+import edu.persianlearningapp.DTO.ChapterDTO;
 import edu.persianlearningapp.DTO.GlossaryEntry;
 import edu.persianlearningapp.DTO.LearningMode;
 import edu.persianlearningapp.dao.IDALFacade;
@@ -116,7 +116,7 @@ public class GlossaryBO {
         }
     }
    
-    public List<Chapter> listChapters() {
+    public List<ChapterDTO> listChapters() {
         return dal.findAll();
     }
 
@@ -159,7 +159,7 @@ public class GlossaryBO {
         }
     }
     private void requireChapterExists(int chapterId) {
-        Chapter chapter = dal.findById(chapterId);
+        ChapterDTO chapter = dal.findById(chapterId);
         if (chapter == null) {
             throw new BusinessException(MSG_CHAPTER_NOT_FOUND);
         }

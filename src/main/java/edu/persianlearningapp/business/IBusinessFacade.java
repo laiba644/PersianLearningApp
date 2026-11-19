@@ -1,6 +1,6 @@
 package edu.persianlearningapp.business;
 
-import edu.persianlearningapp.DTO.Chapter;
+import edu.persianlearningapp.DTO.ChapterDTO;
 import edu.persianlearningapp.DTO.ChapterComponent;
 import edu.persianlearningapp.DTO.ComponentContent;
 import edu.persianlearningapp.DTO.GlossaryEntry;
@@ -9,8 +9,8 @@ import java.util.List;
 
 public interface IBusinessFacade {
     int createChapter(String title);
-    List<Chapter> listChapters();
-    Chapter getChapter(int chapterId);
+    List<ChapterDTO> listChapters();
+    ChapterDTO getChapter(int chapterId);
     void renameChapter(int chapterId, String title);
     void deleteChapter(int chapterId, boolean confirmed);
 

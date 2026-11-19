@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public class Chapter {
+public class ChapterDTO {
     private int id;
     private String title;
     private Timestamp createdAt;
@@ -13,7 +13,7 @@ public class Chapter {
     private final List<ChapterComponent> components = new ArrayList<ChapterComponent>();
     private final List<GlossaryEntry> glossaryEntries = new ArrayList<GlossaryEntry>();
 
-    public Chapter(int id, String title) {
+    public ChapterDTO(int id, String title) {
         this.id = id;
         this.title = title;
     }

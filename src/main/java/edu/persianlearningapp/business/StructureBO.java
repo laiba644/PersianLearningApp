@@ -1,7 +1,7 @@
 
 package edu.persianlearningapp.business;
 
-import edu.persianlearningapp.DTO.Chapter;
+import edu.persianlearningapp.DTO.ChapterDTO;
 import edu.persianlearningapp.DTO.ChapterComponent;
 import edu.persianlearningapp.DTO.ComponentType;
 import edu.persianlearningapp.dao.IDALFacade;
@@ -97,7 +97,7 @@ public class StructureBO {
         dal.replaceStructure(chapterId, validatedComponents);
     }
     private void requireChapterExists(int chapterId) {
-        Chapter chapter = dal.findById(chapterId);
+        ChapterDTO chapter = dal.findById(chapterId);
         if (chapter == null) {
             throw new BusinessException(
                     "Chapter not found: " + chapterId);

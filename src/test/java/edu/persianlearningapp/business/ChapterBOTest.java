@@ -8,7 +8,7 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import edu.persianlearningapp.DTO.Chapter;
+import edu.persianlearningapp.DTO.ChapterDTO;
 import edu.persianlearningapp.observer.LearningEventSource;
 import edu.persianlearningapp.observer.Observable;
 import edu.persianlearningapp.observer.Observer;
@@ -97,7 +97,7 @@ public class ChapterBOTest {
         dal.addChapter(1, "Chapter One");
         dal.addChapter(2, "Chapter Two");
 
-        List<Chapter> chapters = chapterBO.listChapters();
+        List<ChapterDTO> chapters = chapterBO.listChapters();
 
         assertEquals(2, chapters.size());
         assertEquals("Chapter One", chapters.get(0).getTitle());
@@ -108,7 +108,7 @@ public class ChapterBOTest {
     public void getChapterReturnsChapterWhenItExists() {
         dal.addChapter(5, "Existing Chapter");
 
-        Chapter result = chapterBO.getChapter(5);
+        ChapterDTO result = chapterBO.getChapter(5);
 
         assertEquals(5, result.getId());
         assertEquals("Existing Chapter", result.getTitle());
@@ -121,7 +121,7 @@ public class ChapterBOTest {
 
     @Test
     public void renameChapterRejectsBlankTitleAndKeepsOldTitle() {
-        Chapter existing = dal.addChapter(3, "Original Title");
+        ChapterDTO existing = dal.addChapter(3, "Original Title");
 
         assertThrows(BusinessException.class,
                 () -> chapterBO.renameChapter(3, "   "));
@@ -185,27 +185,27 @@ public class ChapterBOTest {
      * It records chapter operations and does not use MySQL.
      */
     private static class RecordingDAL extends StubDALFacade {
-        private final List<Chapter> chapters = new ArrayList<Chapter>();
-        private Chapter insertedChapter;
+        private final List<ChapterDTO> chapters = new ArrayList<ChapterDTO>();
+        private ChapterDTO insertedChapter;
         private int insertCalls;
         private int updateCalls;
         private int deleteCalls;
 
         @Override
-        public int insert(Chapter chapter) {
+        public int insert(ChapterDTO chapter) {
             insertCalls++;
             insertedChapter = chapter;
             return 1;
         }
 
         @Override
-        public List<Chapter> findAll() {
-            return new ArrayList<Chapter>(chapters);
+        public List<ChapterDTO> findAll() {
+            return new ArrayList<ChapterDTO>(chapters);
         }
 
         @Override
-        public Chapter findById(int chapterId) {
-            for (Chapter chapter : chapters) {
+        public ChapterDTO findById(int chapterId) {
+            for (ChapterDTO chapter : chapters) {
                 if (chapter.getId() == chapterId) {
                     return chapter;
                 }
@@ -216,7 +216,7 @@ public class ChapterBOTest {
         @Override
         public boolean updateTitle(int chapterId, String title) {
             updateCalls++;
-            Chapter chapter = findById(chapterId);
+            ChapterDTO chapter = findById(chapterId);
             if (chapter == null) {
                 return false;
             }
@@ -227,12 +227,12 @@ public class ChapterBOTest {
         @Override
         public boolean deleteById(int chapterId) {
             deleteCalls++;
-            Chapter chapter = findById(chapterId);
+            ChapterDTO chapter = findById(chapterId);
             return chapter != null && chapters.remove(chapter);
         }
 
-        private Chapter addChapter(int id, String title) {
-            Chapter chapter = new Chapter(id, title);
+        private ChapterDTO addChapter(int id, String title) {
+            ChapterDTO chapter = new ChapterDTO(id, title);
             chapters.add(chapter);
             return chapter;
         }

@@ -1,6 +1,6 @@
 package edu.persianlearningapp.business;
 
-import edu.persianlearningapp.DTO.Chapter;
+import edu.persianlearningapp.DTO.ChapterDTO;
 import edu.persianlearningapp.DTO.ChapterComponent;
 import edu.persianlearningapp.DTO.ComponentContent;
 import edu.persianlearningapp.DTO.GlossaryEntry;
@@ -26,12 +26,12 @@ public class BusinessFacade implements IBusinessFacade {
     }
 
     @Override
-    public List<Chapter> listChapters() {
+    public List<ChapterDTO> listChapters() {
         return chapterBO.listChapters();
     }
 
     @Override
-    public Chapter getChapter(int chapterId) {
+    public ChapterDTO getChapter(int chapterId) {
         return chapterBO.getChapter(chapterId);
     }
 

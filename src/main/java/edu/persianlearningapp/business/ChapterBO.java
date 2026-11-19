@@ -1,5 +1,5 @@
 package edu.persianlearningapp.business;
-import edu.persianlearningapp.DTO.Chapter;
+import edu.persianlearningapp.DTO.ChapterDTO;
 import edu.persianlearningapp.DTO.LearningEvent;
 import edu.persianlearningapp.dao.IDALFacade;
 import edu.persianlearningapp.observer.LearningEventSource;
@@ -15,17 +15,17 @@ public class ChapterBO {
     public int createChapter(String title) {
         String cleanTitle = validateAndCleanTitle(title);
         requireUniqueTitle(cleanTitle, 0);
-        Chapter chapter = new Chapter(0, cleanTitle);
+        ChapterDTO chapter = new ChapterDTO(0, cleanTitle);
         int chapterId = dal.insert(chapter);
         events.publish(new LearningEvent("CHAPTER_CREATED", chapterId));
         return chapterId;
     }
-    public List<Chapter> listChapters() {
+    public List<ChapterDTO> listChapters() {
         return dal.findAll();
     }
-    public Chapter getChapter(int chapterId) {
+    public ChapterDTO getChapter(int chapterId) {
         requirePositiveId(chapterId);
-        Chapter chapter = dal.findById(chapterId);
+        ChapterDTO chapter = dal.findById(chapterId);
         if (chapter == null) {
             throw new BusinessException("باب موجود نہیں ہے۔ شناخت: " + chapterId);
         }
