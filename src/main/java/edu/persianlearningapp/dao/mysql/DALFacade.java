@@ -10,11 +10,13 @@ public class DALFacade implements IDALFacade {
     private final ComponentDAO components;
     private final ComponentContentDAO content;
     private final GlossaryDAO glossary;
-    public DALFacade(ChapterDAO chapters, ComponentDAO components, ComponentContentDAO content, GlossaryDAO glossary) {
+    private final IExerciseConfigurationDAO configuration;
+    public DALFacade(ChapterDAO chapters, ComponentDAO components, ComponentContentDAO content, GlossaryDAO glossary,  IExerciseConfigurationDAO configuration) {
         this.chapters = chapters;
         this.components = components;
         this.content = content;
         this.glossary = glossary;
+        this.configuration = configuration;
     }
     public int insert(ChapterDTO value) { 
     	return chapters.insert(value);
@@ -63,5 +65,13 @@ public class DALFacade implements IDALFacade {
             String title, int excludedChapterId) {
 
         return chapters.existsByTitleExceptId(title, excludedChapterId);
+    }
+    @Override
+    public ExerciseConfiguration findExerciseConfiguration(int chapterId) {
+        return configuration.findExerciseConfiguration(chapterId);
+    }
+    @Override
+    public void saveExerciseConfiguration(ExerciseConfiguration value) {
+        configuration.saveExerciseConfiguration(value);
     }
 }
