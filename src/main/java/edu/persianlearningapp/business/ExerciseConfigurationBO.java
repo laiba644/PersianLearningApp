@@ -1,19 +1,14 @@
 package edu.persianlearningapp.business;
 import edu.persianlearningapp.DTO.ExerciseConfiguration;
 import edu.persianlearningapp.dao.IDALFacade;
-import edu.persianlearningapp.dao.IExerciseConfigurationDAO;
 public class ExerciseConfigurationBO {
     private final IDALFacade dal;
-    private final IExerciseConfigurationDAO configurationDAO;
-    public ExerciseConfigurationBO(
-            IDALFacade dal,
-            IExerciseConfigurationDAO configurationDAO) {
+    public ExerciseConfigurationBO(IDALFacade dal) {
         this.dal = dal;
-        this.configurationDAO = configurationDAO;
     }
     public ExerciseConfiguration getConfiguration(int chapterId) {
         requireExistingChapter(chapterId);
-        return configurationDAO.findExerciseConfiguration(chapterId);
+        return dal.findExerciseConfiguration(chapterId);
     }
     public void saveConfiguration(ExerciseConfiguration configuration) {
         if (configuration == null) {
@@ -21,7 +16,7 @@ public class ExerciseConfigurationBO {
                     "باب کی مشقوں کا انتخاب فراہم کریں۔");
         }
         requireExistingChapter(configuration.getChapterId());
-        configurationDAO.saveExerciseConfiguration(configuration);
+        dal.saveExerciseConfiguration(configuration);
     }
     private void requireExistingChapter(int chapterId) {
         if (chapterId <= 0) {
