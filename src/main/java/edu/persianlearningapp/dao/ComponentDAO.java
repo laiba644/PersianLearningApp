@@ -2,10 +2,10 @@ package edu.persianlearningapp.dao;
 
 import java.util.List;
 
-import edu.persianlearningapp.DTO.ChapterComponent;
+import edu.persianlearningapp.DTO.ChapterComponentDTO;
 
 /** UC-02 persistence contract: selected component types and their order. */
 public interface ComponentDAO {
-    List<ChapterComponent> findComponentsByChapterId(int chapterId);
-    void replaceStructure(int chapterId, List<ChapterComponent> components);
+    List<ChapterComponentDTO> findComponentsByChapterId(int chapterId);
+    void replaceStructure(int chapterId, List<ChapterComponentDTO> components);
 }

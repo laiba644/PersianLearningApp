@@ -21,7 +21,7 @@ import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import edu.persianlearningapp.DTO.LearningEvent;
+import edu.persianlearningapp.DTO.LearningEventDTO;
 import edu.persianlearningapp.observer.LearningEventSource;
 import edu.persianlearningapp.observer.Observable;
 import edu.persianlearningapp.observer.Observer;
@@ -203,7 +203,7 @@ public class ExerciseConfigurationUI extends JPanel implements Observer {
         if (subject != events) {
             return;
         }
-        LearningEvent event = events.getLatestEvent();
+        LearningEventDTO event = events.getLatestEvent();
         if (event == null) {
             return;
         }

@@ -1,13 +1,13 @@
 package edu.persianlearningapp.business;
 
 import edu.persianlearningapp.DTO.ChapterDTO;
-import edu.persianlearningapp.DTO.ChapterComponent;
-import edu.persianlearningapp.DTO.ComponentContent;
-import edu.persianlearningapp.DTO.GlossaryEntry;
+import edu.persianlearningapp.DTO.ChapterComponentDTO;
+import edu.persianlearningapp.DTO.ComponentContentDTO;
+import edu.persianlearningapp.DTO.GlossaryEntryDTO;
 import edu.persianlearningapp.DTO.LearningMode;
 import edu.persianlearningapp.DTO.ExerciseConfiguration;
 import java.util.List;
-
+import edu.persianlearningapp.observer.Observer;
 public class BusinessFacade implements IBusinessFacade {
     private final ChapterBO chapterBO;
     private final StructureBO structureBO;
@@ -50,22 +50,22 @@ public class BusinessFacade implements IBusinessFacade {
     }
 
     @Override
-    public List<ChapterComponent> getStructure(int chapterId) {
+    public List<ChapterComponentDTO> getStructure(int chapterId) {
         return structureBO.getStructure(chapterId);
     }
 
     @Override
-    public void saveStructure(int chapterId, List<ChapterComponent> components) {
+    public void saveStructure(int chapterId, List<ChapterComponentDTO> components) {
         structureBO.saveStructure(chapterId, components);
     }
 
     @Override
-    public List<ChapterComponent> listConfiguredComponents(int chapterId) {
+    public List<ChapterComponentDTO> listConfiguredComponents(int chapterId) {
         return contentBO.listConfiguredComponents(chapterId);
     }
 
     @Override
-    public ComponentContent getContent(int chapterId, int componentId) {
+    public ComponentContentDTO getContent(int chapterId, int componentId) {
         return contentBO.getContent(chapterId, componentId);
     }
 
@@ -95,21 +95,24 @@ public class BusinessFacade implements IBusinessFacade {
     }
 
     @Override
-    public List<GlossaryEntry> listForAdmin(int chapterId) {
+    public List<GlossaryEntryDTO> listForAdmin(int chapterId) {
         return glossaryBO.listForAdmin(chapterId);
     }
 
     @Override
-    public List<GlossaryEntry> listForLearner(int chapterId, LearningMode mode) {
+    public List<GlossaryEntryDTO> listForLearner(int chapterId, LearningMode mode) {
         return glossaryBO.listForLearner(chapterId, mode);
     }
     @Override
     public ExerciseConfiguration getExerciseConfiguration(int chapterId) {
         return exerciseConfigurationBO.getConfiguration(chapterId);
     }
+
     @Override
     public void saveExerciseConfiguration(ExerciseConfiguration configuration) {
-}
+        exerciseConfigurationBO.saveConfiguration(configuration);
+    }
+
     @Override
     public List<Integer> getQuestionOrder(int chapterId) {
         return questionOrderBO.getQuestionOrder(chapterId);
@@ -119,4 +122,15 @@ public class BusinessFacade implements IBusinessFacade {
     public void saveQuestionOrder(int chapterId, List<Integer> questionIds) {
         questionOrderBO.saveQuestionOrder(chapterId, questionIds);
     }
+
+    @Override
+    public void addObserver(Observer observer) {
+        glossaryBO.getEventSource().addObserver(observer);
+    }
+
+    @Override
+    public void removeObserver(Observer observer) {
+        glossaryBO.getEventSource().removeObserver(observer);
+    }
 }
+

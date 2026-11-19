@@ -1,7 +1,7 @@
 package edu.persianlearningapp.presentation;
 
 import edu.persianlearningapp.DTO.ChapterDTO;
-import edu.persianlearningapp.DTO.GlossaryEntry;
+import edu.persianlearningapp.DTO.GlossaryEntryDTO;
 import edu.persianlearningapp.business.BusinessException;
 import edu.persianlearningapp.business.IBusinessFacade;
 
@@ -20,7 +20,11 @@ import edu.persianlearningapp.dao.DataAccessException;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
-public class GlossaryUI extends JPanel {
+import edu.persianlearningapp.DTO.LearningEventDTO;
+import edu.persianlearningapp.observer.LearningEventSource;
+import edu.persianlearningapp.observer.Observable;
+import edu.persianlearningapp.observer.Observer;
+public class GlossaryUI extends JPanel implements Observer {
 
     private static final int COL_ENTRY_ID     = 0;  // hidden column
     private static final int COL_PERSIAN_WORD = 1;
@@ -118,8 +122,23 @@ public class GlossaryUI extends JPanel {
         add(buildSouthPanel(), BorderLayout.SOUTH);
         updateButtons();
         loadChapters();
+        businessFacade.addObserver(this);
     }
-
+    @Override
+    public void update(Observable subject) {     
+        LearningEventDTO event = ((LearningEventSource) subject).getLatestEvent();
+        if (event == null || !event.getType().startsWith("GLOSSARY_")) {
+            return;
+        }
+        SwingUtilities.invokeLater(new Runnable() {
+            @Override
+            public void run() {
+                if (event.getChapterId() == currentChapterId()) {
+                    refreshTable();
+                }
+            }
+        });
+    }
 
     private JPanel buildNorthPanel() {
         JPanel north = new JPanel(new FlowLayout(FlowLayout.RIGHT));
@@ -316,7 +335,7 @@ public class GlossaryUI extends JPanel {
             businessFacade.addEntry(chapterId,
                                 persianField.getText(),
                                 urduField.getText());
-            refreshTable();
+            
             clearFields();
         } catch (BusinessException ex) {
             showError(ex.getMessage());
@@ -338,7 +357,7 @@ public class GlossaryUI extends JPanel {
             businessFacade.editEntry(chapterId, entryId,
                                  persianField.getText(),
                                  urduField.getText());
-            refreshTable();
+           
             clearFields();
         } catch (BusinessException ex) {
             showError(ex.getMessage());
@@ -371,7 +390,7 @@ public class GlossaryUI extends JPanel {
         try {
             businessFacade.deleteEntry(chapterId, entryId, confirmed);
             if (confirmed) {
-                refreshTable();
+               
                 clearFields();
             }
         } catch (BusinessException ex) {
@@ -387,8 +406,8 @@ public class GlossaryUI extends JPanel {
         tableModel.setRowCount(0);
 
         try {
-            List<GlossaryEntry> entries = businessFacade.listForAdmin(chapterId);
-            for (GlossaryEntry entry : entries) {
+            List<GlossaryEntryDTO> entries = businessFacade.listForAdmin(chapterId);
+            for (GlossaryEntryDTO entry : entries) {
                 tableModel.addRow(new Object[]{
                     entry.getId(),
                     entry.getPersianWord(),

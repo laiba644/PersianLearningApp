@@ -1,11 +1,11 @@
 package edu.persianlearningapp.DTO;
 
-public class ComponentContent {
+public class ComponentContentDTO {
     private int componentId;
     private String persianContent;
     private String urduContent;
 
-    public ComponentContent(int componentId, String persianContent, String urduContent) {
+    public ComponentContentDTO(int componentId, String persianContent, String urduContent) {
         this.componentId = componentId;
         this.persianContent = persianContent;
         this.urduContent = urduContent;

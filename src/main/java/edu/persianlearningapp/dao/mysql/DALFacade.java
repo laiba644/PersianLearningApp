@@ -35,13 +35,13 @@ public class DALFacade implements IDALFacade {
     public boolean deleteById(int id) { 
     	return chapters.deleteById(id);
     	}
-    public List<ChapterComponent> findComponentsByChapterId(int id) { 
+    public List<ChapterComponentDTO> findComponentsByChapterId(int id) { 
     	return components.findComponentsByChapterId(id); 
     	}
-    public void replaceStructure(int id, List<ChapterComponent> values) { 
+    public void replaceStructure(int id, List<ChapterComponentDTO> values) { 
     	components.replaceStructure(id, values); 
     	}
-    public ComponentContent findContent(int chapterId, int componentId) { 
+    public ComponentContentDTO findContent(int chapterId, int componentId) { 
     	return content.findContent(chapterId, componentId);
     	}
     public boolean saveContent(int chapterId, int componentId, String persian, String urdu) { 
@@ -50,13 +50,13 @@ public class DALFacade implements IDALFacade {
     public boolean deleteContent(int chapterId, int componentId) {
     	return content.deleteContent(chapterId, componentId); 
     	}
-    public List<GlossaryEntry> findGlossaryByChapterId(int id) { 
+    public List<GlossaryEntryDTO> findGlossaryByChapterId(int id) { 
     	return glossary.findGlossaryByChapterId(id);
     	}
-    public int insert(GlossaryEntry value) { 
+    public int insert(GlossaryEntryDTO value) { 
     	return glossary.insert(value); 
     	}
-    public boolean update(GlossaryEntry value) {
+    public boolean update(GlossaryEntryDTO value) {
     	return glossary.update(value);
     	}
     public boolean delete(int chapterId, int entryId) {

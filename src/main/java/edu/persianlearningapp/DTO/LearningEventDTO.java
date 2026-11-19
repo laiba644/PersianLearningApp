@@ -1,9 +1,9 @@
 package edu.persianlearningapp.DTO;
 
-public class LearningEvent {
+public class LearningEventDTO {
     private final String type;
     private final int chapterId;
-    public LearningEvent(String type, int chapterId) {
+    public LearningEventDTO(String type, int chapterId) {
         this.type = type;
         this.chapterId = chapterId;
     }

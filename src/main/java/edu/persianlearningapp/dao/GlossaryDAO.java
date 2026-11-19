@@ -2,11 +2,11 @@ package edu.persianlearningapp.dao;
 
 import java.util.List;
 
-import edu.persianlearningapp.DTO.GlossaryEntry;
+import edu.persianlearningapp.DTO.GlossaryEntryDTO;
 
 public interface GlossaryDAO {
-    List<GlossaryEntry> findGlossaryByChapterId(int chapterId);
-    int insert(GlossaryEntry entry);
-    boolean update(GlossaryEntry entry);
+    List<GlossaryEntryDTO> findGlossaryByChapterId(int chapterId);
+    int insert(GlossaryEntryDTO entry);
+    boolean update(GlossaryEntryDTO entry);
     boolean delete(int chapterId, int entryId);
 }
