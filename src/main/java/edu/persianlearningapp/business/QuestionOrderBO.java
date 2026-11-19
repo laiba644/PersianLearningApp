@@ -1,6 +1,5 @@
 package edu.persianlearningapp.business;
 import edu.persianlearningapp.dao.IDALFacade;
-import edu.persianlearningapp.dao.IQuestionOrderDAO;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -8,14 +7,12 @@ import java.util.Set;
 
 public class QuestionOrderBO {
     private final IDALFacade dal;
-    private final IQuestionOrderDAO questionOrderDAO;
-    public QuestionOrderBO(IDALFacade dal, IQuestionOrderDAO questionOrderDAO) {
+    public QuestionOrderBO(IDALFacade dal) {
         this.dal = dal;
-        this.questionOrderDAO = questionOrderDAO;
     }
     public List<Integer> getQuestionOrder(int chapterId) {
         requireExistingChapter(chapterId);
-        return questionOrderDAO.findQuestionIdsInOrder(chapterId);
+        return dal.findQuestionIdsInOrder(chapterId);
     }
     public void saveQuestionOrder(int chapterId, List<Integer> questionIds) {
         requireExistingChapter(chapterId);
@@ -32,12 +29,12 @@ public class QuestionOrderBO {
                 throw new BusinessException("ایک سوال ترتیب میں دوبارہ شامل نہیں ہو سکتا۔");
             }
         }
-        List<Integer> savedIds = questionOrderDAO.findQuestionIdsInOrder(chapterId);
+        List<Integer> savedIds = dal.findQuestionIdsInOrder(chapterId);
         Set<Integer> existingIds = new HashSet<Integer>(savedIds);
         if (!uniqueIds.equals(existingIds)) {
             throw new BusinessException("ترتیب میں اسی باب کے تمام سوالات ایک ایک بار شامل کریں۔");
         }
-        questionOrderDAO.saveQuestionOrder(chapterId, newOrder);
+        dal.saveQuestionOrder(chapterId, newOrder);
     }
     private void requireExistingChapter(int chapterId) {
         if (chapterId <= 0) {
