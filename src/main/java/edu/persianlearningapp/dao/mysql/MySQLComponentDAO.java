@@ -29,23 +29,26 @@ public class MySQLComponentDAO implements ComponentDAO {
         List<ChapterComponent> components =
                 new ArrayList<ChapterComponent>();
 
-        try (Connection connection = DatabaseConnection.open();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
+        try {
+            Connection connection = DatabaseConnection.open();
 
-            statement.setInt(1, chapterId);
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
 
-            try (ResultSet result = statement.executeQuery()) {
-                while (result.next()) {
-                    components.add(new ChapterComponent(
-                            result.getInt("component_id"),
-                            result.getInt("chapter_id"),
-                            result.getString("component_type"),
-                            result.getInt("display_order")
-                    ));
+                statement.setInt(1, chapterId);
+
+                try (ResultSet result = statement.executeQuery()) {
+                    while (result.next()) {
+                        components.add(new ChapterComponent(
+                                result.getInt("component_id"),
+                                result.getInt("chapter_id"),
+                                result.getString("component_type"),
+                                result.getInt("display_order")
+                        ));
+                    }
                 }
-            }
 
-            return components;
+                return components;
+            }
 
         } catch (SQLException e) {
             throw new DataAccessException(
@@ -90,12 +93,17 @@ public class MySQLComponentDAO implements ComponentDAO {
               + "SET display_order = ? "
               + "WHERE chapter_id = ? AND component_type = ?";
 
-        try (Connection connection = DatabaseConnection.open()) {
+        try {
+            Connection connection = DatabaseConnection.open();
 
             boolean originalAutoCommit = connection.getAutoCommit();
+            Throwable transactionFailure = null;
 
             try {
-                connection.setAutoCommit(false);
+                // Start a transaction only if this method owns it.
+                if (originalAutoCommit) {
+                    connection.setAutoCommit(false);
+                }
 
                 Map<String, ChapterComponent> existing =
                         new HashMap<String, ChapterComponent>();
@@ -127,6 +135,7 @@ public class MySQLComponentDAO implements ComponentDAO {
                     if (component == null
                             || component.getComponentType() == null
                             || component.getDisplayOrder() <= 0) {
+
                         throw new IllegalArgumentException(
                                 "Invalid chapter component.");
                     }
@@ -141,6 +150,7 @@ public class MySQLComponentDAO implements ComponentDAO {
                 // Move existing orders out of the way before assigning new ones.
                 try (PreparedStatement statement =
                              connection.prepareStatement(shiftSql)) {
+
                     statement.setInt(1, chapterId);
                     statement.executeUpdate();
                 }
@@ -149,6 +159,7 @@ public class MySQLComponentDAO implements ComponentDAO {
                 // deleted by the database's ON DELETE CASCADE constraint.
                 try (PreparedStatement statement =
                              connection.prepareStatement(deleteSql)) {
+
                     for (String existingType : existing.keySet()) {
                         if (!requestedTypes.contains(existingType)) {
                             statement.setInt(1, chapterId);
@@ -156,12 +167,14 @@ public class MySQLComponentDAO implements ComponentDAO {
                             statement.addBatch();
                         }
                     }
+
                     statement.executeBatch();
                 }
 
                 // Insert only new types. Existing component IDs are preserved.
                 try (PreparedStatement statement =
                              connection.prepareStatement(insertSql)) {
+
                     int temporaryOrder = Integer.MIN_VALUE;
 
                     for (ChapterComponent component : components) {
@@ -182,6 +195,7 @@ public class MySQLComponentDAO implements ComponentDAO {
                 // Apply the final display order.
                 try (PreparedStatement statement =
                              connection.prepareStatement(updateOrderSql)) {
+
                     for (ChapterComponent component : components) {
                         statement.setInt(
                                 1, component.getDisplayOrder());
@@ -194,21 +208,40 @@ public class MySQLComponentDAO implements ComponentDAO {
                     statement.executeBatch();
                 }
 
-                connection.commit();
+                // Commit only if this method started the transaction.
+                if (originalAutoCommit) {
+                    connection.commit();
+                }
 
             } catch (SQLException | RuntimeException e) {
-                try {
-                    connection.rollback();
-                } catch (SQLException rollbackError) {
-                    e.addSuppressed(rollbackError);
+
+                transactionFailure = e;
+
+                // Roll back only the transaction owned by this method.
+                if (originalAutoCommit) {
+                    try {
+                        connection.rollback();
+                    } catch (SQLException rollbackError) {
+                        e.addSuppressed(rollbackError);
+                    }
                 }
+
                 throw e;
 
             } finally {
-                try {
-                    connection.setAutoCommit(originalAutoCommit);
-                } catch (SQLException ignored) {
-                    // The connection is about to close.
+
+                // Restore the original auto-commit setting.
+                // If another method owns the transaction, do not change it.
+                if (originalAutoCommit) {
+                    try {
+                        connection.setAutoCommit(true);
+                    } catch (SQLException restoreError) {
+                        if (transactionFailure != null) {
+                            transactionFailure.addSuppressed(restoreError);
+                        } else {
+                            throw restoreError;
+                        }
+                    }
                 }
             }
 

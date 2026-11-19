@@ -1,6 +1,6 @@
 package edu.persianlearningapp.presentation;
 
-import edu.persianlearningapp.DTO.Chapter;
+import edu.persianlearningapp.DTO.ChapterDTO;
 import edu.persianlearningapp.DTO.GlossaryEntry;
 import edu.persianlearningapp.business.BusinessException;
 import edu.persianlearningapp.business.IBusinessFacade;
@@ -77,7 +77,7 @@ public class GlossaryUI extends JPanel {
     
     private final IBusinessFacade businessFacade;
 
-    private final JComboBox<Chapter> chapterBox;
+    private final JComboBox<ChapterDTO> chapterBox;
 
     private boolean loadingChapters = false;
 
@@ -249,8 +249,8 @@ public class GlossaryUI extends JPanel {
         });
         return btn;
     }
-    private JComboBox<Chapter> buildChapterBox() {
-        JComboBox<Chapter> box = new JComboBox<Chapter>();
+    private JComboBox<ChapterDTO> buildChapterBox() {
+        JComboBox<ChapterDTO> box = new JComboBox<ChapterDTO>();
         box.setFont(rtlFont);
         box.setEditable(false);
         box.setComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
@@ -260,8 +260,8 @@ public class GlossaryUI extends JPanel {
                     int index, boolean isSelected, boolean cellHasFocus) {
                 JLabel label = (JLabel) super.getListCellRendererComponent(
                         list, value, index, isSelected, cellHasFocus);
-                if (value instanceof Chapter) {
-                    Chapter c = (Chapter) value;
+                if (value instanceof ChapterDTO) {
+                    ChapterDTO c = (ChapterDTO) value;
                     label.setText(c.getId() + " - " + c.getTitle());
                 }
                 label.setHorizontalAlignment(SwingConstants.CENTER);
@@ -283,7 +283,7 @@ public class GlossaryUI extends JPanel {
         loadingChapters = true;
         try {
             chapterBox.removeAllItems();
-            for (Chapter c : businessFacade.listChapters()) {
+            for (ChapterDTO c : businessFacade.listChapters()) {
                 chapterBox.addItem(c);
             }
             for (int i = 0; i < chapterBox.getItemCount(); i++) {
@@ -413,7 +413,7 @@ public class GlossaryUI extends JPanel {
     }
 
     private int currentChapterId() {
-        Chapter c = (Chapter) chapterBox.getSelectedItem();
+        ChapterDTO c = (ChapterDTO) chapterBox.getSelectedItem();
         if (c == null) {
             return -1;
         } else {

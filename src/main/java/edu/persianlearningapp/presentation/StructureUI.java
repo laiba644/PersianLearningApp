@@ -1,6 +1,6 @@
 package edu.persianlearningapp.presentation;
 
-import edu.persianlearningapp.DTO.Chapter;
+import edu.persianlearningapp.DTO.ChapterDTO;
 import edu.persianlearningapp.DTO.ChapterComponent;
 import edu.persianlearningapp.DTO.ComponentType;
 import edu.persianlearningapp.DTO.LearningEvent;
@@ -316,7 +316,7 @@ public class StructureUI extends JPanel implements Observer {
 
         try {
             // Fetch first, so a database error does not clear the list.
-            List<Chapter> chapters = businessFacade.listChapters();
+            List<ChapterDTO> chapters = businessFacade.listChapters();
 
             loadingChapters = true;
 
@@ -325,7 +325,7 @@ public class StructureUI extends JPanel implements Observer {
 
             int selectedIndex = 0;
 
-            for (Chapter chapter : chapters) {
+            for (ChapterDTO chapter : chapters) {
                 chapterComboBox.addItem(
                         chapter.getTitle() + "  |  " + chapter.getId());
 

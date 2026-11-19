@@ -16,13 +16,13 @@ public class DALFacade implements IDALFacade {
         this.content = content;
         this.glossary = glossary;
     }
-    public int insert(Chapter value) { 
+    public int insert(ChapterDTO value) { 
     	return chapters.insert(value);
     	}
-    public List<Chapter> findAll() { 
+    public List<ChapterDTO> findAll() { 
     	return chapters.findAll();
     	}
-    public Chapter findById(int id) {
+    public ChapterDTO findById(int id) {
     	return chapters.findById(id); 
     	}
     public boolean updateTitle(int id, String title) {

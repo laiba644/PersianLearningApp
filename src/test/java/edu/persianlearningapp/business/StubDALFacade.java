@@ -1,5 +1,5 @@
 package edu.persianlearningapp.business;
-import edu.persianlearningapp.DTO.Chapter;
+import edu.persianlearningapp.DTO.ChapterDTO;
 import edu.persianlearningapp.DTO.ChapterComponent;
 import edu.persianlearningapp.DTO.ComponentContent;
 import edu.persianlearningapp.DTO.GlossaryEntry;
@@ -9,9 +9,9 @@ import java.util.Collections;
 import java.util.List;
 public class StubDALFacade implements IDALFacade {
     // UC-01
-    public int insert(Chapter chapter) { return 1; }
-    public List<Chapter> findAll() { return Collections.<Chapter>emptyList(); }
-    public Chapter findById(int chapterId) { return null; }
+    public int insert(ChapterDTO chapter) { return 1; }
+    public List<ChapterDTO> findAll() { return Collections.<ChapterDTO>emptyList(); }
+    public ChapterDTO findById(int chapterId) { return null; }
     public boolean updateTitle(int chapterId, String title) { return false; }
     public boolean deleteById(int chapterId) { return false; }
     @Override

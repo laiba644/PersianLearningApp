@@ -2,7 +2,7 @@ package edu.persianlearningapp.business;
 
 import org.junit.jupiter.api.Test;
 
-import edu.persianlearningapp.DTO.Chapter;
+import edu.persianlearningapp.DTO.ChapterDTO;
 import edu.persianlearningapp.DTO.GlossaryEntry;
 import edu.persianlearningapp.DTO.LearningMode;
 
@@ -37,8 +37,8 @@ public class GlossaryBOTest {
     private StubDALFacade stubWithChapter1() {
         return new StubDALFacade() {
             @Override
-            public Chapter findById(int id) {
-                return (id == 1) ? new Chapter(1, "Test Chapter") : null;
+            public ChapterDTO findById(int id) {
+                return (id == 1) ? new ChapterDTO(1, "Test Chapter") : null;
             }
         };
     }
@@ -56,8 +56,8 @@ public class GlossaryBOTest {
         // Stub: chapter 1 exists; insert returns id 42.
         StubDALFacade stub = new StubDALFacade() {
             @Override
-            public Chapter findById(int id) {
-                return new Chapter(1, "Ch");
+            public ChapterDTO findById(int id) {
+                return new ChapterDTO(1, "Ch");
             }
             @Override
             public int insert(GlossaryEntry entry) {
@@ -148,7 +148,7 @@ public class GlossaryBOTest {
         String word255 = repeat("a", GlossaryBO.MAX_PERSIAN_LENGTH);
 
         StubDALFacade stub = new StubDALFacade() {
-            @Override public Chapter findById(int id) { return new Chapter(1, "Ch"); }
+            @Override public ChapterDTO findById(int id) { return new ChapterDTO(1, "Ch"); }
             @Override public int insert(GlossaryEntry e) { return 1; }
         };
 
@@ -179,7 +179,7 @@ public class GlossaryBOTest {
         String meaning1000 = repeat("a", GlossaryBO.MAX_URDU_LENGTH);
 
         StubDALFacade stub = new StubDALFacade() {
-            @Override public Chapter findById(int id) { return new Chapter(1, "Ch"); }
+            @Override public ChapterDTO findById(int id) { return new ChapterDTO(1, "Ch"); }
             @Override public int insert(GlossaryEntry e) { return 1; }
         };
 
@@ -232,7 +232,7 @@ public class GlossaryBOTest {
         store.add(new GlossaryEntry(10, 1, "old-word", "old-meaning"));
 
         StubDALFacade stub = new StubDALFacade() {
-            @Override public Chapter findById(int id) { return new Chapter(1, "Ch"); }
+            @Override public ChapterDTO findById(int id) { return new ChapterDTO(1, "Ch"); }
 
             @Override
             public List<GlossaryEntry> findGlossaryByChapterId(int chapterId) {
@@ -481,7 +481,7 @@ public class GlossaryBOTest {
         GlossaryEntry[] captured = {null};
 
         StubDALFacade stub = new StubDALFacade() {
-            @Override public Chapter findById(int id) { return new Chapter(1, "Ch"); }
+            @Override public ChapterDTO findById(int id) { return new ChapterDTO(1, "Ch"); }
             @Override
             public int insert(GlossaryEntry entry) {
                 captured[0] = entry;

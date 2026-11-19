@@ -1,7 +1,7 @@
 package edu.persianlearningapp.presentation;
 import javax.swing.ListSelectionModel;
 
-import edu.persianlearningapp.DTO.Chapter;
+import edu.persianlearningapp.DTO.ChapterDTO;
 import edu.persianlearningapp.business.BusinessException;
 import edu.persianlearningapp.business.IBusinessFacade;
 import edu.persianlearningapp.observer.LearningEventSource;
@@ -27,8 +27,8 @@ import javax.swing.SwingUtilities;
 public class ChapterUI extends JPanel implements Observer {
 
     private final IBusinessFacade businessFacade;
-    private final DefaultListModel<Chapter> chapterModel = new DefaultListModel<Chapter>();
-    private final JList<Chapter> chapterList = new JList<Chapter>(chapterModel);
+    private final DefaultListModel<ChapterDTO> chapterModel = new DefaultListModel<ChapterDTO>();
+    private final JList<ChapterDTO> chapterList = new JList<ChapterDTO>(chapterModel);
     private final JButton viewButton = new JButton("باب دیکھیں");
     private final JButton renameButton = new JButton("عنوان تبدیل کریں");
     private final JButton deleteButton = new JButton("حذف کریں");
@@ -61,7 +61,7 @@ public class ChapterUI extends JPanel implements Observer {
                 JLabel label = (JLabel) super.getListCellRendererComponent(
                         list, value, index, selected, focused);
 
-                Chapter chapter = (Chapter) value;
+                ChapterDTO chapter = (ChapterDTO) value;
                 label.setText(chapter.getId() + "  |  " + chapter.getTitle());
                 label.setHorizontalAlignment(JLabel.RIGHT);
                 label.setBorder(BorderFactory.createCompoundBorder(
@@ -162,13 +162,13 @@ public class ChapterUI extends JPanel implements Observer {
     }
 
     private void viewChapter() {
-        Chapter selected = selectedChapter();
+        ChapterDTO selected = selectedChapter();
         if (selected == null) {
             return;
         }
 
         try {
-            Chapter chapter = businessFacade.getChapter(selected.getId());
+            ChapterDTO chapter = businessFacade.getChapter(selected.getId());
             showMessage("باب نمبر: " + chapter.getId()
                     + "\nعنوان: " + chapter.getTitle()
                     + "\nتخلیق کی تاریخ: " + chapter.getCreatedAt()
@@ -179,7 +179,7 @@ public class ChapterUI extends JPanel implements Observer {
     }
 
     private void renameChapter() {
-        Chapter selected = selectedChapter();
+        ChapterDTO selected = selectedChapter();
         if (selected == null) {
             return;
         }
@@ -202,7 +202,7 @@ public class ChapterUI extends JPanel implements Observer {
     }
 
     private void deleteChapter() {
-        Chapter selected = selectedChapter();
+        ChapterDTO selected = selectedChapter();
         if (selected == null) {
             return;
         }
@@ -230,8 +230,8 @@ public class ChapterUI extends JPanel implements Observer {
         }
     }
 
-    private Chapter selectedChapter() {
-        Chapter selected = chapterList.getSelectedValue();
+    private ChapterDTO selectedChapter() {
+        ChapterDTO selected = chapterList.getSelectedValue();
         if (selected == null) {
             showError("پہلے فہرست سے ایک باب منتخب کریں۔");
         }
@@ -240,10 +240,10 @@ public class ChapterUI extends JPanel implements Observer {
 
     private void loadChapters() {
         try {
-            List<Chapter> chapters = businessFacade.listChapters();
+            List<ChapterDTO> chapters = businessFacade.listChapters();
             chapterModel.clear();
 
-            for (Chapter chapter : chapters) {
+            for (ChapterDTO chapter : chapters) {
                 chapterModel.addElement(chapter);
             }
         } catch (RuntimeException e) {

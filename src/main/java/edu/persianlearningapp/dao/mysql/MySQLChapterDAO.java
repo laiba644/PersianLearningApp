@@ -1,6 +1,6 @@
 package edu.persianlearningapp.dao.mysql;
 
-import edu.persianlearningapp.DTO.Chapter;
+import edu.persianlearningapp.DTO.ChapterDTO;
 import edu.persianlearningapp.dao.ChapterDAO;
 import edu.persianlearningapp.dao.DataAccessException;
 
@@ -26,7 +26,7 @@ public class MySQLChapterDAO implements ChapterDAO {
     private static final String DELETE_CHAPTER =
             "DELETE FROM chapters WHERE chapter_id = ?";
     @Override
-    public int insert(Chapter chapter) {
+    public int insert(ChapterDTO chapter) {
         try {
             Connection connection = DatabaseConnection.open();
             try (PreparedStatement statement = connection.prepareStatement(
@@ -46,8 +46,8 @@ public class MySQLChapterDAO implements ChapterDAO {
     }
 
     @Override
-    public List<Chapter> findAll() {
-        List<Chapter> chapters = new ArrayList<Chapter>();
+    public List<ChapterDTO> findAll() {
+        List<ChapterDTO> chapters = new ArrayList<ChapterDTO>();
         try {
             Connection connection = DatabaseConnection.open();
             try (PreparedStatement statement = connection.prepareStatement(FIND_ALL_CHAPTERS);
@@ -62,7 +62,7 @@ public class MySQLChapterDAO implements ChapterDAO {
         }
     }
     @Override
-    public Chapter findById(int chapterId) {
+    public ChapterDTO findById(int chapterId) {
         try {
             Connection connection = DatabaseConnection.open();
             try (PreparedStatement statement = connection.prepareStatement(FIND_CHAPTER_BY_ID)) {
@@ -136,8 +136,8 @@ public class MySQLChapterDAO implements ChapterDAO {
         	throw new DataAccessException("Could not check the chapter title.", e);
         }
     }
-    private Chapter readChapter(ResultSet results) throws SQLException {
-        Chapter chapter = new Chapter(results.getInt("chapter_id"),results.getString("title"));
+    private ChapterDTO readChapter(ResultSet results) throws SQLException {
+        ChapterDTO chapter = new ChapterDTO(results.getInt("chapter_id"),results.getString("title"));
         chapter.setCreatedAt(results.getTimestamp("created_at"));
         chapter.setUpdatedAt(results.getTimestamp("updated_at"));
         return chapter;

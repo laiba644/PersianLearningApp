@@ -1,6 +1,6 @@
 package edu.persianlearningapp.presentation;
 import edu.persianlearningapp.business.IBusinessFacade;
-import edu.persianlearningapp.DTO.Chapter;
+import edu.persianlearningapp.DTO.ChapterDTO;
 import edu.persianlearningapp.DTO.ChapterComponent;
 import edu.persianlearningapp.DTO.ComponentContent;
 import edu.persianlearningapp.DTO.LearningEvent;
@@ -37,7 +37,7 @@ public class ContentUI extends JPanel implements Observer{
     private final JButton deleteButton = new JButton("مواد ختم کریں");
     private final JButton refreshButton = new JButton("تازہ کریں");
     private boolean contentExists = false;
-    private final List<Chapter> chapters = new ArrayList<>();
+    private final List<ChapterDTO> chapters = new ArrayList<>();
     private final List<ChapterComponent> components = new ArrayList<>();
     private boolean loadingChapters = false;
     
@@ -148,9 +148,9 @@ public class ContentUI extends JPanel implements Observer{
 	    persianArea.setText("");
 	    urduArea.setText("");
 	    try {
-	        List<Chapter> loadedChapters = businessFacade.listChapters();
+	        List<ChapterDTO> loadedChapters = businessFacade.listChapters();
 	
-	        for (Chapter chapter : loadedChapters) {
+	        for (ChapterDTO chapter : loadedChapters) {
 	
 	            chapters.add(chapter);
 	
@@ -463,7 +463,7 @@ public class ContentUI extends JPanel implements Observer{
 	    }
 	
 	    try {
-	        List<Chapter> latestChapters = businessFacade.listChapters();
+	        List<ChapterDTO> latestChapters = businessFacade.listChapters();
 	
 	        loadingChapters = true;
 	
@@ -472,7 +472,7 @@ public class ContentUI extends JPanel implements Observer{
 	
 	        int newIndex = -1;
 	
-	        for (Chapter chapter : latestChapters) {
+	        for (ChapterDTO chapter : latestChapters) {
 	
 	            if (chapter.getId() == oldChapterId) {
 	                newIndex = chapters.size();
