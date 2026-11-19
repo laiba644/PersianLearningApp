@@ -6,7 +6,7 @@ import edu.persianlearningapp.DTO.ComponentContent;
 import edu.persianlearningapp.DTO.GlossaryEntry;
 import edu.persianlearningapp.DTO.LearningMode;
 import java.util.List;
-
+import edu.persianlearningapp.observer.Observer;
 public class BusinessFacade implements IBusinessFacade {
     private final ChapterBO chapterBO;
     private final StructureBO structureBO;
@@ -98,5 +98,14 @@ public class BusinessFacade implements IBusinessFacade {
     @Override
     public List<GlossaryEntry> listForLearner(int chapterId, LearningMode mode) {
         return glossaryBO.listForLearner(chapterId, mode);
+    }
+    @Override
+    public void addObserver(Observer observer) {
+        glossaryBO.getEventSource().addObserver(observer);
+    }
+
+    @Override
+    public void removeObserver(Observer observer) {
+        glossaryBO.getEventSource().removeObserver(observer);
     }
 }

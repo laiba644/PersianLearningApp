@@ -6,7 +6,7 @@ import edu.persianlearningapp.DTO.ComponentContent;
 import edu.persianlearningapp.DTO.GlossaryEntry;
 import edu.persianlearningapp.DTO.LearningMode;
 import java.util.List;
-
+import edu.persianlearningapp.observer.Observer;
 public interface IBusinessFacade {
     int createChapter(String title);
     List<ChapterDTO> listChapters();
@@ -27,4 +27,6 @@ public interface IBusinessFacade {
     void deleteEntry(int chapterId, int entryId, boolean confirmed);
     List<GlossaryEntry> listForAdmin(int chapterId);
     List<GlossaryEntry> listForLearner(int chapterId, LearningMode mode);
+    void addObserver(Observer observer);
+    void removeObserver(Observer observer);
 }
