@@ -15,8 +15,7 @@ public class MainFrame extends JFrame {
 
     private static final long serialVersionUID = 1L;
 
-    public MainFrame(IBusinessFacade businessFacade,
-            LearningEventSource events)  {
+    public MainFrame(IBusinessFacade businessFacade,LearningEventSource events)  {
         super("فارسی سیکھنے کی ایپ");
 
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -25,29 +24,29 @@ public class MainFrame extends JFrame {
         JTabbedPane tabs = new JTabbedPane();
 
         // Existing chapter management screen
-        ChapterUI chapterPanel =
-                new ChapterUI(businessFacade, events);
+        ChapterUI chapterPanel =new ChapterUI(businessFacade, events);
 
         tabs.addTab("ابواب کا انتظام", chapterPanel);
 
         // Chapter components management screen
-        StructureUI structurePanel =
-                new StructureUI(businessFacade, events);
+        StructureUI structurePanel = new StructureUI(businessFacade, events);
 
         tabs.addTab("اجزاء کا انتظام", structurePanel);
         
      //UC3
-        ContentUI contentPanel =
-        		new ContentUI(businessFacade, events);
+        ContentUI contentPanel =new ContentUI(businessFacade, events);
 
         tabs.addTab("تعلیمی مواد کا انتظام", contentPanel);
 
         // Glossary management screen (UC-04)
-        GlossaryUI glossaryPanel =
-                new GlossaryUI(businessFacade);
+        GlossaryUI glossaryPanel = new GlossaryUI(businessFacade);
 
+        
         tabs.addTab("لغت", glossaryPanel);
 
+        ExerciseConfigurationUI exercisePanel = new ExerciseConfigurationUI(businessFacade, events);
+        tabs.addTab("مشقوں کا انتخاب", exercisePanel);
+        
         setContentPane(tabs);
 
         setFontRecursively(
