@@ -7,4 +7,5 @@ public interface DAOFactory {
     GlossaryDAO createGlossaryDAO();
     IDALFacade createDALFacade();
     IExerciseConfigurationDAO createExerciseConfigurationDAO();
+    IQuestionOrderDAO createQuestionOrderDAO();
 }

@@ -45,4 +45,12 @@ public class StubDALFacade implements IDALFacade {
     @Override
     public void saveExerciseConfiguration(ExerciseConfiguration configuration) {
     }
+    @Override
+    public List<Integer> findQuestionIdsInOrder(int chapterId) {
+        return Collections.<Integer>emptyList();
+    }
+
+    @Override
+    public void saveQuestionOrder(int chapterId, List<Integer> questionIds) {
+    }
 }
