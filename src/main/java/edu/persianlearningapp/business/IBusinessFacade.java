@@ -30,4 +30,6 @@ public interface IBusinessFacade {
     List<GlossaryEntry> listForLearner(int chapterId, LearningMode mode);
     ExerciseConfiguration getExerciseConfiguration(int chapterId);
     void saveExerciseConfiguration(ExerciseConfiguration configuration);
+    List<Integer> getQuestionOrder(int chapterId);
+    void saveQuestionOrder(int chapterId, List<Integer> questionIds);
 }

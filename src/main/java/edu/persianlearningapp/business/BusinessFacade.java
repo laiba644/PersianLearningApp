@@ -14,12 +14,14 @@ public class BusinessFacade implements IBusinessFacade {
     private final ContentBO contentBO;
     private final GlossaryBO glossaryBO;
     private final ExerciseConfigurationBO exerciseConfigurationBO;
-    public BusinessFacade(ChapterBO chapterBO, StructureBO structureBO, ContentBO contentBO, GlossaryBO glossaryBO, ExerciseConfigurationBO exerciseConfigurationBO) {
+    private final QuestionOrderBO questionOrderBO;
+    public BusinessFacade(ChapterBO chapterBO, StructureBO structureBO, ContentBO contentBO, GlossaryBO glossaryBO, ExerciseConfigurationBO exerciseConfigurationBO, QuestionOrderBO questionOrderBO) {
         this.chapterBO = chapterBO;
         this.structureBO = structureBO;
         this.contentBO = contentBO;
         this.glossaryBO = glossaryBO;
         this.exerciseConfigurationBO = exerciseConfigurationBO;
+        this.questionOrderBO = questionOrderBO;
     }
 
     @Override
@@ -107,6 +109,14 @@ public class BusinessFacade implements IBusinessFacade {
     }
     @Override
     public void saveExerciseConfiguration(ExerciseConfiguration configuration) {
-        exerciseConfigurationBO.saveConfiguration(configuration);
+}
+    @Override
+    public List<Integer> getQuestionOrder(int chapterId) {
+        return questionOrderBO.getQuestionOrder(chapterId);
+    }
+
+    @Override
+    public void saveQuestionOrder(int chapterId, List<Integer> questionIds) {
+        questionOrderBO.saveQuestionOrder(chapterId, questionIds);
     }
 }
