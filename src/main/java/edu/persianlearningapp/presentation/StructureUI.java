@@ -1,9 +1,9 @@
 package edu.persianlearningapp.presentation;
 
 import edu.persianlearningapp.DTO.ChapterDTO;
-import edu.persianlearningapp.DTO.ChapterComponent;
+import edu.persianlearningapp.DTO.ChapterComponentDTO;
 import edu.persianlearningapp.DTO.ComponentType;
-import edu.persianlearningapp.DTO.LearningEvent;
+import edu.persianlearningapp.DTO.LearningEventDTO;
 import edu.persianlearningapp.business.IBusinessFacade;
 import edu.persianlearningapp.observer.LearningEventSource;
 import edu.persianlearningapp.observer.Observable;
@@ -48,11 +48,11 @@ public class StructureUI extends JPanel implements Observer {
 
     private final JTextField displayOrderField = new JTextField(10);
 
-    private final DefaultListModel<ChapterComponent> componentModel =
-            new DefaultListModel<ChapterComponent>();
+    private final DefaultListModel<ChapterComponentDTO> componentModel =
+            new DefaultListModel<ChapterComponentDTO>();
 
-    private final JList<ChapterComponent> componentList =
-            new JList<ChapterComponent>(componentModel);
+    private final JList<ChapterComponentDTO> componentList =
+            new JList<ChapterComponentDTO>(componentModel);
     // buttons ki list
     private final JButton addButton = new JButton("جزو شامل کریں");
     private final JButton deleteButton = new JButton("جزو حذف کریں");
@@ -100,7 +100,7 @@ public class StructureUI extends JPanel implements Observer {
             if (!event.getValueIsAdjusting()) {
                 updateActionButtons();
 
-                ChapterComponent selected = componentList.getSelectedValue();
+                ChapterComponentDTO selected = componentList.getSelectedValue();
 
                 if (selected != null) {
                     componentTypeComboBox.setSelectedItem(
@@ -151,7 +151,7 @@ public class StructureUI extends JPanel implements Observer {
         try {
             int chapterId = getSelectedChapterId();
 
-            ChapterComponent existing = componentModel.get(selectedIndex);
+            ChapterComponentDTO existing = componentModel.get(selectedIndex);
 
             ComponentType selectedType =
                     (ComponentType) componentTypeComboBox.getSelectedItem();
@@ -181,7 +181,7 @@ public class StructureUI extends JPanel implements Observer {
                     continue;
                 }
 
-                ChapterComponent other = componentModel.get(i);
+                ChapterComponentDTO other = componentModel.get(i);
 
                 if (other.getComponentType().equals(selectedType.name())) {
                     showError("یہ جزو پہلے ہی شامل ہے۔");
@@ -194,7 +194,7 @@ public class StructureUI extends JPanel implements Observer {
                 }
             }
 
-            ChapterComponent updated = new ChapterComponent(
+            ChapterComponentDTO updated = new ChapterComponentDTO(
                     existing.getId(),
                     chapterId,
                     selectedType.name(),
@@ -254,8 +254,8 @@ public class StructureUI extends JPanel implements Observer {
                         super.getListCellRendererComponent(
                                 list, value, index, selected, focused);
 
-                if (value instanceof ChapterComponent) {
-                    ChapterComponent item = (ChapterComponent) value;
+                if (value instanceof ChapterComponentDTO) {
+                    ChapterComponentDTO item = (ChapterComponentDTO) value;
 
                     ComponentType type = ComponentType.valueOf(
                             item.getComponentType());
@@ -510,10 +510,10 @@ public class StructureUI extends JPanel implements Observer {
         try {
             int chapterId = getSelectedChapterId();
 
-            List<ChapterComponent> components =
+            List<ChapterComponentDTO> components =
                     businessFacade.getStructure(chapterId);
 
-            for (ChapterComponent component : components) {
+            for (ChapterComponentDTO component : components) {
                 componentModel.addElement(component);
             }
 
@@ -554,7 +554,7 @@ public class StructureUI extends JPanel implements Observer {
             }
 
             for (int i = 0; i < componentModel.size(); i++) {
-                ChapterComponent current = componentModel.get(i);
+                ChapterComponentDTO current = componentModel.get(i);
 
                 if (current.getComponentType().equals(type.name())) {
                     showError("یہ جزو پہلے ہی شامل ہے۔");
@@ -567,7 +567,7 @@ public class StructureUI extends JPanel implements Observer {
                 }
             }
 
-            componentModel.addElement(new ChapterComponent(
+            componentModel.addElement(new ChapterComponentDTO(
                     0, chapterId, type.name(), order));
 
             sortComponents();
@@ -594,19 +594,19 @@ public class StructureUI extends JPanel implements Observer {
     }
 
     private void sortComponents() {
-        List<ChapterComponent> sorted =
-                new ArrayList<ChapterComponent>();
+        List<ChapterComponentDTO> sorted =
+                new ArrayList<ChapterComponentDTO>();
 
         for (int i = 0; i < componentModel.size(); i++) {
             sorted.add(componentModel.get(i));
         }
 
         sorted.sort(Comparator.comparingInt(
-                ChapterComponent::getDisplayOrder));
+                ChapterComponentDTO::getDisplayOrder));
 
         componentModel.clear();
 
-        for (ChapterComponent component : sorted) {
+        for (ChapterComponentDTO component : sorted) {
             componentModel.addElement(component);
         }
 
@@ -617,8 +617,8 @@ public class StructureUI extends JPanel implements Observer {
         try {
             int chapterId = getSelectedChapterId();
 
-            List<ChapterComponent> components =
-                    new ArrayList<ChapterComponent>();
+            List<ChapterComponentDTO> components =
+                    new ArrayList<ChapterComponentDTO>();
 
             for (int i = 0; i < componentModel.size(); i++) {
                 components.add(componentModel.get(i));
@@ -628,7 +628,7 @@ public class StructureUI extends JPanel implements Observer {
             loadSelectedStructure();
 
             eventSource.publish(
-                new LearningEvent("STRUCTURE_UPDATED", chapterId)
+                new LearningEventDTO("STRUCTURE_UPDATED", chapterId)
             );
 
             JOptionPane.showMessageDialog(

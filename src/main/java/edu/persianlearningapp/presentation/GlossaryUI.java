@@ -1,7 +1,7 @@
 package edu.persianlearningapp.presentation;
 
 import edu.persianlearningapp.DTO.ChapterDTO;
-import edu.persianlearningapp.DTO.GlossaryEntry;
+import edu.persianlearningapp.DTO.GlossaryEntryDTO;
 import edu.persianlearningapp.business.BusinessException;
 import edu.persianlearningapp.business.IBusinessFacade;
 
@@ -20,7 +20,7 @@ import edu.persianlearningapp.dao.DataAccessException;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
-import edu.persianlearningapp.DTO.LearningEvent;
+import edu.persianlearningapp.DTO.LearningEventDTO;
 import edu.persianlearningapp.observer.LearningEventSource;
 import edu.persianlearningapp.observer.Observable;
 import edu.persianlearningapp.observer.Observer;
@@ -126,7 +126,7 @@ public class GlossaryUI extends JPanel implements Observer {
     }
     @Override
     public void update(Observable subject) {     
-        LearningEvent event = ((LearningEventSource) subject).getLatestEvent();
+        LearningEventDTO event = ((LearningEventSource) subject).getLatestEvent();
         if (event == null || !event.getType().startsWith("GLOSSARY_")) {
             return;
         }
@@ -406,8 +406,8 @@ public class GlossaryUI extends JPanel implements Observer {
         tableModel.setRowCount(0);
 
         try {
-            List<GlossaryEntry> entries = businessFacade.listForAdmin(chapterId);
-            for (GlossaryEntry entry : entries) {
+            List<GlossaryEntryDTO> entries = businessFacade.listForAdmin(chapterId);
+            for (GlossaryEntryDTO entry : entries) {
                 tableModel.addRow(new Object[]{
                     entry.getId(),
                     entry.getPersianWord(),

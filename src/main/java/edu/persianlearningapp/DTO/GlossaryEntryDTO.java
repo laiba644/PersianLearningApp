@@ -1,12 +1,12 @@
 package edu.persianlearningapp.DTO;
 
-public class GlossaryEntry {
+public class GlossaryEntryDTO {
     private int id;
     private int chapterId;
     private String persianWord;
     private String urduMeaning;
 
-    public GlossaryEntry(int id, int chapterId, String persianWord, String urduMeaning) {
+    public GlossaryEntryDTO(int id, int chapterId, String persianWord, String urduMeaning) {
         this.id = id;
         this.chapterId = chapterId;
         this.persianWord = persianWord;

@@ -1,6 +1,6 @@
 package edu.persianlearningapp.business;
-import edu.persianlearningapp.DTO.ChapterComponent;
-import edu.persianlearningapp.DTO.ComponentContent;
+import edu.persianlearningapp.DTO.ChapterComponentDTO;
+import edu.persianlearningapp.DTO.ComponentContentDTO;
 import edu.persianlearningapp.dao.IDALFacade;
 
 import java.util.List;
@@ -9,7 +9,7 @@ import java.util.List;
 public class ContentBO {
     private final IDALFacade dal;
     public ContentBO(IDALFacade dal) { this.dal = dal; }
-    public List<ChapterComponent> listConfiguredComponents(int chapterId) { 
+    public List<ChapterComponentDTO> listConfiguredComponents(int chapterId) { 
     	if(chapterId<=0) {
     		throw new BusinessException("Invalid chp ID.");
     	}
@@ -23,10 +23,10 @@ public class ContentBO {
     		throw new BusinessException("invalid componentID");
     		
     	}
-    	List<ChapterComponent> components=listConfiguredComponents(chapterId);
+    	List<ChapterComponentDTO> components=listConfiguredComponents(chapterId);
     	
     	boolean found=false;
-    	for(ChapterComponent component:components) {
+    	for(ChapterComponentDTO component:components) {
     		if(component.getId()==componentId) {
     			found=true;
     			break;
@@ -109,10 +109,10 @@ public class ContentBO {
             throw new BusinessException("Invalid component ID.");
         }
 
-        List<ChapterComponent> components = listConfiguredComponents(chapterId);
+        List<ChapterComponentDTO> components = listConfiguredComponents(chapterId);
 
         boolean found = false;
-        for (ChapterComponent component : components) {
+        for (ChapterComponentDTO component : components) {
             if (component.getId() == componentId) {
                 found = true;
                 break;
@@ -127,15 +127,15 @@ public class ContentBO {
         }	
     }
 // jab admin kye component gui say select kray ga tou getContent sara data fetch krva kay day ga
-	public ComponentContent getContent(int chapterId, int componentId) {
+	public ComponentContentDTO getContent(int chapterId, int componentId) {
 	
 	    if (componentId <= 0) {
 	        throw new BusinessException("Invalid component ID.");
 	    }
 	
-	    List<ChapterComponent> components = listConfiguredComponents(chapterId);
+	    List<ChapterComponentDTO> components = listConfiguredComponents(chapterId);
 	
-	    for (ChapterComponent component : components) {
+	    for (ChapterComponentDTO component : components) {
 	        if (component.getId() == componentId) {
 	            return dal.findContent(chapterId, componentId);
 	        }

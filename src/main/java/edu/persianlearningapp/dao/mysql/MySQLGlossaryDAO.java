@@ -1,6 +1,6 @@
 package edu.persianlearningapp.dao.mysql;
 
-import edu.persianlearningapp.DTO.GlossaryEntry;
+import edu.persianlearningapp.DTO.GlossaryEntryDTO;
 import edu.persianlearningapp.dao.DataAccessException;
 import edu.persianlearningapp.dao.GlossaryDAO;
 
@@ -33,15 +33,15 @@ public class MySQLGlossaryDAO implements GlossaryDAO {
             "DELETE FROM glossary_entries "
             + "WHERE entry_id = ? AND chapter_id = ?";
     @Override
-    public List<GlossaryEntry> findGlossaryByChapterId(int chapterId) {
-        List<GlossaryEntry> results = new ArrayList<GlossaryEntry>();
+    public List<GlossaryEntryDTO> findGlossaryByChapterId(int chapterId) {
+        List<GlossaryEntryDTO> results = new ArrayList<GlossaryEntryDTO>();
         try {
             Connection conn = DatabaseConnection.open();
             try (PreparedStatement ps = conn.prepareStatement(SQL_FIND_BY_CHAPTER)) {
                 ps.setInt(1, chapterId);
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
-                        results.add(new GlossaryEntry(rs.getInt("entry_id"),
+                        results.add(new GlossaryEntryDTO(rs.getInt("entry_id"),
                                 rs.getInt("chapter_id"),
                                 rs.getString("persian_word"),
                                 rs.getString("urdu_meaning")));
@@ -56,7 +56,7 @@ public class MySQLGlossaryDAO implements GlossaryDAO {
     }
 
     @Override
-    public int insert(GlossaryEntry entry) {
+    public int insert(GlossaryEntryDTO entry) {
         try {
             Connection conn = DatabaseConnection.open();
             try (PreparedStatement ps = conn.prepareStatement(
@@ -79,7 +79,7 @@ public class MySQLGlossaryDAO implements GlossaryDAO {
     }
 
     @Override
-    public boolean update(GlossaryEntry entry) {
+    public boolean update(GlossaryEntryDTO entry) {
         try {
             Connection conn = DatabaseConnection.open();
             try (PreparedStatement ps = conn.prepareStatement(SQL_UPDATE)) {

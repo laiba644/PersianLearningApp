@@ -1,6 +1,6 @@
 package edu.persianlearningapp.business;
 import edu.persianlearningapp.DTO.ChapterDTO;
-import edu.persianlearningapp.DTO.LearningEvent;
+import edu.persianlearningapp.DTO.LearningEventDTO;
 import edu.persianlearningapp.dao.IDALFacade;
 import edu.persianlearningapp.observer.LearningEventSource;
 import java.util.List;
@@ -17,7 +17,7 @@ public class ChapterBO {
         requireUniqueTitle(cleanTitle, 0);
         ChapterDTO chapter = new ChapterDTO(0, cleanTitle);
         int chapterId = dal.insert(chapter);
-        events.publish(new LearningEvent("CHAPTER_CREATED", chapterId));
+        events.publish(new LearningEventDTO("CHAPTER_CREATED", chapterId));
         return chapterId;
     }
     public List<ChapterDTO> listChapters() {
@@ -40,7 +40,7 @@ public class ChapterBO {
         if (!updated) {
             throw new BusinessException("باب موجود نہیں ہے۔ شناخت: " + chapterId);
         }
-        events.publish(new LearningEvent("CHAPTER_UPDATED", chapterId));
+        events.publish(new LearningEventDTO("CHAPTER_UPDATED", chapterId));
     }
     public void deleteChapter(int chapterId, boolean confirmed) {
         requirePositiveId(chapterId);
@@ -51,7 +51,7 @@ public class ChapterBO {
         if (!deleted) {
             throw new BusinessException("باب موجود نہیں ہے۔ شناخت: " + chapterId);
         }
-        events.publish(new LearningEvent("CHAPTER_DELETED", chapterId));
+        events.publish(new LearningEventDTO("CHAPTER_DELETED", chapterId));
     }
     private void requireUniqueTitle(String title, int excludedChapterId) {
         if (dal.existsByTitleExceptId(title, excludedChapterId)) {

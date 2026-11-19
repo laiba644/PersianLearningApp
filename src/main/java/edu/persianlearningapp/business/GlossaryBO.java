@@ -1,13 +1,13 @@
 package edu.persianlearningapp.business;
 import edu.persianlearningapp.DTO.ChapterDTO;
-import edu.persianlearningapp.DTO.GlossaryEntry;
+import edu.persianlearningapp.DTO.GlossaryEntryDTO;
 import edu.persianlearningapp.DTO.LearningMode;
 import edu.persianlearningapp.dao.IDALFacade;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import edu.persianlearningapp.DTO.LearningEvent;
+import edu.persianlearningapp.DTO.LearningEventDTO;
 import edu.persianlearningapp.observer.LearningEventSource;
 public class GlossaryBO {
 
@@ -40,7 +40,7 @@ public class GlossaryBO {
 	}
 
 	private void requireNotDuplicate(int chapterId, String word, int ignoreEntryId) {
-	    for (GlossaryEntry e : dal.findGlossaryByChapterId(chapterId)) {
+	    for (GlossaryEntryDTO e : dal.findGlossaryByChapterId(chapterId)) {
 	        if (e.getId() != ignoreEntryId && e.getPersianWord().trim().equals(word)) {
 	            throw new BusinessException(MSG_DUPLICATE_WORD);
 	        }
@@ -96,10 +96,10 @@ public class GlossaryBO {
         requireChapterExists(chapterId);
         requireNotDuplicate(chapterId, word, 0);
      
-        GlossaryEntry entry = new GlossaryEntry(0, chapterId, word, meaning);
+        GlossaryEntryDTO entry = new GlossaryEntryDTO(0, chapterId, word, meaning);
 
         int id = dal.insert(entry);
-        eventSource.publish(new LearningEvent(EVENT_ENTRY_ADDED, chapterId));
+        eventSource.publish(new LearningEventDTO(EVENT_ENTRY_ADDED, chapterId));
         return id;
     }
     public void editEntry(int chapterId, int entryId,
@@ -113,13 +113,13 @@ public class GlossaryBO {
 
         requireEntryInChapter(chapterId, entryId);
         requireNotDuplicate(chapterId, word, entryId);
-        GlossaryEntry updated = new GlossaryEntry(entryId, chapterId, word, meaning);
+        GlossaryEntryDTO updated = new GlossaryEntryDTO(entryId, chapterId, word, meaning);
         boolean saved = dal.update(updated);
 
         if (!saved) {
             throw new BusinessException(MSG_ENTRY_NOT_FOUND);
         }
-        eventSource.publish(new LearningEvent(EVENT_ENTRY_EDITED, chapterId));
+        eventSource.publish(new LearningEventDTO(EVENT_ENTRY_EDITED, chapterId));
     }
 
     public void deleteEntry(int chapterId, int entryId, boolean confirmed) {
@@ -134,23 +134,23 @@ public class GlossaryBO {
         if (!deleted) {
             throw new BusinessException(MSG_ENTRY_NOT_FOUND);
         }
-        eventSource.publish(new LearningEvent(EVENT_ENTRY_DELETED, chapterId));
+        eventSource.publish(new LearningEventDTO(EVENT_ENTRY_DELETED, chapterId));
     }
    
     public List<ChapterDTO> listChapters() {
         return dal.findAll();
     }
 
-    public List<GlossaryEntry> listForAdmin(int chapterId) {
+    public List<GlossaryEntryDTO> listForAdmin(int chapterId) {
         return dal.findGlossaryByChapterId(chapterId);
     }
 
-    public List<GlossaryEntry> listForLearner(int chapterId, LearningMode mode) {
+    public List<GlossaryEntryDTO> listForLearner(int chapterId, LearningMode mode) {
         if (mode == LearningMode.STUDY) {
             return dal.findGlossaryByChapterId(chapterId);
         }
      
-        return new ArrayList<GlossaryEntry>();
+        return new ArrayList<GlossaryEntryDTO>();
     }
 
     private static String trim(String value) {
@@ -186,8 +186,8 @@ public class GlossaryBO {
         }
     }
     private void requireEntryInChapter(int chapterId, int entryId) {
-        List<GlossaryEntry> entries = dal.findGlossaryByChapterId(chapterId);
-        for (GlossaryEntry e : entries) {
+        List<GlossaryEntryDTO> entries = dal.findGlossaryByChapterId(chapterId);
+        for (GlossaryEntryDTO e : entries) {
             if (e.getId() == entryId) {
                 return; 
             }

@@ -3,7 +3,7 @@ package edu.persianlearningapp.business;
 import org.junit.jupiter.api.Test;
 
 import edu.persianlearningapp.DTO.ChapterDTO;
-import edu.persianlearningapp.DTO.GlossaryEntry;
+import edu.persianlearningapp.DTO.GlossaryEntryDTO;
 import edu.persianlearningapp.DTO.LearningMode;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -35,7 +35,7 @@ public class GlossaryBOTest {
                 return new ChapterDTO(1, "Ch");
             }
             @Override
-            public int insert(GlossaryEntry entry) {
+            public int insert(GlossaryEntryDTO entry) {
                 return 42;
             }
         };
@@ -107,7 +107,7 @@ public class GlossaryBOTest {
 
         StubDALFacade stub = new StubDALFacade() {
             @Override public ChapterDTO findById(int id) { return new ChapterDTO(1, "Ch"); }
-            @Override public int insert(GlossaryEntry e) { return 1; }
+            @Override public int insert(GlossaryEntryDTO e) { return 1; }
         };
 
         GlossaryBO bo = new GlossaryBO(stub);
@@ -135,7 +135,7 @@ public class GlossaryBOTest {
 
         StubDALFacade stub = new StubDALFacade() {
             @Override public ChapterDTO findById(int id) { return new ChapterDTO(1, "Ch"); }
-            @Override public int insert(GlossaryEntry e) { return 1; }
+            @Override public int insert(GlossaryEntryDTO e) { return 1; }
         };
 
         GlossaryBO bo = new GlossaryBO(stub);
@@ -172,18 +172,18 @@ public class GlossaryBOTest {
     public void editEntry_valid_updatesEntry() {
         // The store holds the entry we are going to edit.
         MemoryStore store = new MemoryStore();
-        store.add(new GlossaryEntry(10, 1, "old-word", "old-meaning"));
+        store.add(new GlossaryEntryDTO(10, 1, "old-word", "old-meaning"));
 
         StubDALFacade stub = new StubDALFacade() {
             @Override public ChapterDTO findById(int id) { return new ChapterDTO(1, "Ch"); }
 
             @Override
-            public List<GlossaryEntry> findGlossaryByChapterId(int chapterId) {
+            public List<GlossaryEntryDTO> findGlossaryByChapterId(int chapterId) {
                 return store.allForChapter(chapterId);
             }
 
             @Override
-            public boolean update(GlossaryEntry entry) {
+            public boolean update(GlossaryEntryDTO entry) {
                 store.replace(entry);   // save new values in memory
                 return true;
             }
@@ -194,7 +194,7 @@ public class GlossaryBOTest {
             "آب",             
             "پانی"); 
 
-        GlossaryEntry saved = store.findById(10);
+        GlossaryEntryDTO saved = store.findById(10);
         assertNotNull(saved, "Entry must still exist after edit.");
         assertEquals("آب",             saved.getPersianWord());
         assertEquals("پانی", saved.getUrduMeaning());
@@ -205,15 +205,15 @@ public class GlossaryBOTest {
         boolean[] updateCalled = {false};
 
         MemoryStore store = new MemoryStore();
-        store.add(new GlossaryEntry(10, 1, "original-word", "original-meaning"));
+        store.add(new GlossaryEntryDTO(10, 1, "original-word", "original-meaning"));
 
         StubDALFacade stub = new StubDALFacade() {
             @Override
-            public List<GlossaryEntry> findGlossaryByChapterId(int id) {
+            public List<GlossaryEntryDTO> findGlossaryByChapterId(int id) {
                 return store.allForChapter(id);
             }
             @Override
-            public boolean update(GlossaryEntry entry) {
+            public boolean update(GlossaryEntryDTO entry) {
                 updateCalled[0] = true;  // should never reach here
                 return true;
             }
@@ -233,13 +233,13 @@ public class GlossaryBOTest {
     public void editEntry_entryBelongsToOtherChapter_throws() {
         StubDALFacade stub = new StubDALFacade() {
             @Override
-            public List<GlossaryEntry> findGlossaryByChapterId(int chapterId) {
+            public List<GlossaryEntryDTO> findGlossaryByChapterId(int chapterId) {
                 if (chapterId == 99) {
-                    List<GlossaryEntry> list = new ArrayList<GlossaryEntry>();
-                    list.add(new GlossaryEntry(10, 99, "word", "meaning"));
+                    List<GlossaryEntryDTO> list = new ArrayList<GlossaryEntryDTO>();
+                    list.add(new GlossaryEntryDTO(10, 99, "word", "meaning"));
                     return list;
                 }
-                return Collections.<GlossaryEntry>emptyList();
+                return Collections.<GlossaryEntryDTO>emptyList();
             }
         };
 
@@ -257,9 +257,9 @@ public class GlossaryBOTest {
 
         StubDALFacade stub = new StubDALFacade() {
             @Override
-            public List<GlossaryEntry> findGlossaryByChapterId(int id) {
-                List<GlossaryEntry> list = new ArrayList<GlossaryEntry>();
-                list.add(new GlossaryEntry(5, 1, "word", "meaning"));
+            public List<GlossaryEntryDTO> findGlossaryByChapterId(int id) {
+                List<GlossaryEntryDTO> list = new ArrayList<GlossaryEntryDTO>();
+                list.add(new GlossaryEntryDTO(5, 1, "word", "meaning"));
                 return list;
             }
             @Override
@@ -308,20 +308,20 @@ public class GlossaryBOTest {
     public void listForAdmin_returnsOnlyRequestedChaptersEntries() {
         StubDALFacade stub = new StubDALFacade() {
             @Override
-            public List<GlossaryEntry> findGlossaryByChapterId(int chapterId) {
-                List<GlossaryEntry> list = new ArrayList<GlossaryEntry>();
+            public List<GlossaryEntryDTO> findGlossaryByChapterId(int chapterId) {
+                List<GlossaryEntryDTO> list = new ArrayList<GlossaryEntryDTO>();
                 if (chapterId == 1) {
-                    list.add(new GlossaryEntry(1, 1, "word-A", "meaning-A"));
-                    list.add(new GlossaryEntry(2, 1, "word-B", "meaning-B"));
+                    list.add(new GlossaryEntryDTO(1, 1, "word-A", "meaning-A"));
+                    list.add(new GlossaryEntryDTO(2, 1, "word-B", "meaning-B"));
                 } else if (chapterId == 2) {
-                    list.add(new GlossaryEntry(3, 2, "word-C", "meaning-C"));
+                    list.add(new GlossaryEntryDTO(3, 2, "word-C", "meaning-C"));
                 }
                 return list;
             }
         };
 
         GlossaryBO bo = new GlossaryBO(stub);
-        List<GlossaryEntry> result = bo.listForAdmin(1);
+        List<GlossaryEntryDTO> result = bo.listForAdmin(1);
 
         assertEquals(2, result.size(), "listForAdmin(1) must return exactly 2 entries.");
         assertEquals(1, result.get(0).getChapterId());
@@ -331,15 +331,15 @@ public class GlossaryBOTest {
     public void listForLearner_studyMode_returnsEntries() {
         StubDALFacade stub = new StubDALFacade() {
             @Override
-            public List<GlossaryEntry> findGlossaryByChapterId(int id) {
-                List<GlossaryEntry> list = new ArrayList<GlossaryEntry>();
-                list.add(new GlossaryEntry(1, 1, "word", "meaning"));
+            public List<GlossaryEntryDTO> findGlossaryByChapterId(int id) {
+                List<GlossaryEntryDTO> list = new ArrayList<GlossaryEntryDTO>();
+                list.add(new GlossaryEntryDTO(1, 1, "word", "meaning"));
                 return list;
             }
         };
 
         GlossaryBO bo = new GlossaryBO(stub);
-        List<GlossaryEntry> result = bo.listForLearner(1, LearningMode.STUDY);
+        List<GlossaryEntryDTO> result = bo.listForLearner(1, LearningMode.STUDY);
 
         assertFalse(result.isEmpty(), "STUDY mode must return glossary entries.");
     }
@@ -348,15 +348,15 @@ public class GlossaryBOTest {
         // Even if the DAO has entries, EXAM mode must hide them.
         StubDALFacade stub = new StubDALFacade() {
             @Override
-            public List<GlossaryEntry> findGlossaryByChapterId(int id) {
-                List<GlossaryEntry> list = new ArrayList<GlossaryEntry>();
-                list.add(new GlossaryEntry(1, 1, "word", "meaning"));
+            public List<GlossaryEntryDTO> findGlossaryByChapterId(int id) {
+                List<GlossaryEntryDTO> list = new ArrayList<GlossaryEntryDTO>();
+                list.add(new GlossaryEntryDTO(1, 1, "word", "meaning"));
                 return list;
             }
         };
 
         GlossaryBO bo = new GlossaryBO(stub);
-        List<GlossaryEntry> result = bo.listForLearner(1, LearningMode.EXAM);
+        List<GlossaryEntryDTO> result = bo.listForLearner(1, LearningMode.EXAM);
 
         assertTrue(result.isEmpty(), "EXAM mode must return an empty list.");
     }
@@ -365,12 +365,12 @@ public class GlossaryBOTest {
         final String persian = "آزمایش"; // آزمایش
         final String urdu    = "اِمتحان"; // اِمتحان
 
-        GlossaryEntry[] captured = {null};
+        GlossaryEntryDTO[] captured = {null};
 
         StubDALFacade stub = new StubDALFacade() {
             @Override public ChapterDTO findById(int id) { return new ChapterDTO(1, "Ch"); }
             @Override
-            public int insert(GlossaryEntry entry) {
+            public int insert(GlossaryEntryDTO entry) {
                 captured[0] = entry;
                 return 1;
             }
@@ -387,15 +387,15 @@ public class GlossaryBOTest {
     }
     private static class MemoryStore {
 
-        private final List<GlossaryEntry> entries = new ArrayList<GlossaryEntry>();
+        private final List<GlossaryEntryDTO> entries = new ArrayList<GlossaryEntryDTO>();
 
-        void add(GlossaryEntry entry) {
+        void add(GlossaryEntryDTO entry) {
             entries.add(entry);
         }
 
-        List<GlossaryEntry> allForChapter(int chapterId) {
-            List<GlossaryEntry> result = new ArrayList<GlossaryEntry>();
-            for (GlossaryEntry e : entries) {
+        List<GlossaryEntryDTO> allForChapter(int chapterId) {
+            List<GlossaryEntryDTO> result = new ArrayList<GlossaryEntryDTO>();
+            for (GlossaryEntryDTO e : entries) {
                 if (e.getChapterId() == chapterId) {
                     result.add(e);
                 }
@@ -403,15 +403,15 @@ public class GlossaryBOTest {
             return result;
         }
 
-        GlossaryEntry findById(int id) {
-            for (GlossaryEntry e : entries) {
+        GlossaryEntryDTO findById(int id) {
+            for (GlossaryEntryDTO e : entries) {
                 if (e.getId() == id) {
                     return e;
                 }
             }
             return null;
         }
-        void replace(GlossaryEntry updated) {
+        void replace(GlossaryEntryDTO updated) {
             for (int i = 0; i < entries.size(); i++) {
                 if (entries.get(i).getId() == updated.getId()) {
                     entries.set(i, updated);
@@ -440,7 +440,7 @@ public class GlossaryBOTest {
     public void addEntry_notifiesObserver() {
         StubDALFacade stub = new StubDALFacade() {
             @Override public Chapter findById(int id) { return new Chapter(1, "Ch"); }
-            @Override public int insert(GlossaryEntry e) { return 1; }
+            @Override public int insert(GlossaryEntryDTO e) { return 1; }
         };
 
         LearningEventSource source = new LearningEventSource();

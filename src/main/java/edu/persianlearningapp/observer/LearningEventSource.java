@@ -1,13 +1,13 @@
 package edu.persianlearningapp.observer;
 
-import edu.persianlearningapp.DTO.LearningEvent;
+import edu.persianlearningapp.DTO.LearningEventDTO;
 
 public class LearningEventSource extends Observable {
-    private LearningEvent latestEvent;
-    public LearningEvent getLatestEvent() { 
+    private LearningEventDTO latestEvent;
+    public LearningEventDTO getLatestEvent() { 
     	return latestEvent; 
     	}
-    public void publish(LearningEvent event) {
+    public void publish(LearningEventDTO event) {
         if (event == null) 
         	throw new IllegalArgumentException("event cannot be null");
         latestEvent = event;

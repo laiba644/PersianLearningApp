@@ -1,8 +1,8 @@
 package edu.persianlearningapp.business;
 import edu.persianlearningapp.DTO.ChapterDTO;
-import edu.persianlearningapp.DTO.ChapterComponent;
-import edu.persianlearningapp.DTO.ComponentContent;
-import edu.persianlearningapp.DTO.GlossaryEntry;
+import edu.persianlearningapp.DTO.ChapterComponentDTO;
+import edu.persianlearningapp.DTO.ComponentContentDTO;
+import edu.persianlearningapp.DTO.GlossaryEntryDTO;
 import edu.persianlearningapp.dao.IDALFacade;
 
 import java.util.Collections;
@@ -20,15 +20,15 @@ public class StubDALFacade implements IDALFacade {
         return false;
     }
     // UC-02
-    public List<ChapterComponent> findComponentsByChapterId(int chapterId) { return Collections.<ChapterComponent>emptyList(); }
-    public void replaceStructure(int chapterId, List<ChapterComponent> components) { }
+    public List<ChapterComponentDTO> findComponentsByChapterId(int chapterId) { return Collections.<ChapterComponentDTO>emptyList(); }
+    public void replaceStructure(int chapterId, List<ChapterComponentDTO> components) { }
     // UC-03
-    public ComponentContent findContent(int chapterId, int componentId) { return null; }
+    public ComponentContentDTO findContent(int chapterId, int componentId) { return null; }
     public boolean saveContent(int chapterId, int componentId, String persian, String urdu) { return false; }
     public boolean deleteContent(int chapterId, int componentId) { return false; }
     // UC-04
-    public List<GlossaryEntry> findGlossaryByChapterId(int chapterId) { return Collections.<GlossaryEntry>emptyList(); }
-    public int insert(GlossaryEntry entry) { return 1; }
-    public boolean update(GlossaryEntry entry) { return false; }
+    public List<GlossaryEntryDTO> findGlossaryByChapterId(int chapterId) { return Collections.<GlossaryEntryDTO>emptyList(); }
+    public int insert(GlossaryEntryDTO entry) { return 1; }
+    public boolean update(GlossaryEntryDTO entry) { return false; }
     public boolean delete(int chapterId, int entryId) { return false; }
 }

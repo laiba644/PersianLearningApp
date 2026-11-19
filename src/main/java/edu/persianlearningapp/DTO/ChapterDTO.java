@@ -10,8 +10,8 @@ public class ChapterDTO {
     private String title;
     private Timestamp createdAt;
     private Timestamp updatedAt;
-    private final List<ChapterComponent> components = new ArrayList<ChapterComponent>();
-    private final List<GlossaryEntry> glossaryEntries = new ArrayList<GlossaryEntry>();
+    private final List<ChapterComponentDTO> components = new ArrayList<ChapterComponentDTO>();
+    private final List<GlossaryEntryDTO> glossaryEntries = new ArrayList<GlossaryEntryDTO>();
 
     public ChapterDTO(int id, String title) {
         this.id = id;
@@ -41,16 +41,16 @@ public class ChapterDTO {
     public void setUpdatedAt(Timestamp updatedAt) {
     	this.updatedAt = updatedAt;
     	}
-    public List<ChapterComponent> getComponents() {
+    public List<ChapterComponentDTO> getComponents() {
     	return Collections.unmodifiableList(components); 
     	}
-    public void addComponent(ChapterComponent component) { 
+    public void addComponent(ChapterComponentDTO component) { 
     	components.add(component); 
     	}
-    public List<GlossaryEntry> getGlossaryEntries() { 
+    public List<GlossaryEntryDTO> getGlossaryEntries() { 
     	return Collections.unmodifiableList(glossaryEntries); 
     	}
-    public void addGlossaryEntry(GlossaryEntry entry) { 
+    public void addGlossaryEntry(GlossaryEntryDTO entry) { 
     	glossaryEntries.add(entry);
     	}
 }

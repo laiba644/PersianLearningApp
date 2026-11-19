@@ -2,7 +2,7 @@
 package edu.persianlearningapp.business;
 
 import edu.persianlearningapp.DTO.ChapterDTO;
-import edu.persianlearningapp.DTO.ChapterComponent;
+import edu.persianlearningapp.DTO.ChapterComponentDTO;
 import edu.persianlearningapp.DTO.ComponentType;
 import edu.persianlearningapp.dao.IDALFacade;
 
@@ -23,10 +23,10 @@ public class StructureBO {
         }
         this.dal = dal;
     }
-    public List<ChapterComponent> getStructure(int chapterId) {
+    public List<ChapterComponentDTO> getStructure(int chapterId) {
         requirePositiveId(chapterId);
         requireChapterExists(chapterId);
-        List<ChapterComponent> components =
+        List<ChapterComponentDTO> components =
                 dal.findComponentsByChapterId(chapterId);
 
         if (components == null) {
@@ -37,7 +37,7 @@ public class StructureBO {
     }
     public void saveStructure(
             int chapterId,
-            List<ChapterComponent> components) {
+            List<ChapterComponentDTO> components) {
 
         requirePositiveId(chapterId);
         requireChapterExists(chapterId);
@@ -47,10 +47,10 @@ public class StructureBO {
                     "Chapter components are required.");
         }
 
-        List<ChapterComponent> validatedComponents =new ArrayList<ChapterComponent>();
+        List<ChapterComponentDTO> validatedComponents =new ArrayList<ChapterComponentDTO>();
         Set<String> usedTypes = new HashSet<String>();
         Set<Integer> usedOrders = new HashSet<Integer>();
-        for (ChapterComponent component : components) {
+        for (ChapterComponentDTO component : components) {
             if (component == null) {
                 throw new BusinessException(
                         "A chapter component cannot be null.");
@@ -83,13 +83,13 @@ public class StructureBO {
                         "Display order values must be unique.");
             }
             validatedComponents.add(
-                    new ChapterComponent( 0,chapterId,componentType.name(),displayOrder));
+                    new ChapterComponentDTO( 0,chapterId,componentType.name(),displayOrder));
         }
         Collections.sort(
                 validatedComponents,
-                new Comparator<ChapterComponent>() {
+                new Comparator<ChapterComponentDTO>() {
                     @Override
-                    public int compare(ChapterComponent first,ChapterComponent second) {
+                    public int compare(ChapterComponentDTO first,ChapterComponentDTO second) {
                     	return Integer.compare(first.getDisplayOrder(),second.getDisplayOrder());
                     }
                 });
