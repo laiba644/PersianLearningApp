@@ -5,6 +5,7 @@ import edu.persianlearningapp.DTO.ChapterComponent;
 import edu.persianlearningapp.DTO.ComponentContent;
 import edu.persianlearningapp.DTO.GlossaryEntry;
 import edu.persianlearningapp.DTO.LearningMode;
+import edu.persianlearningapp.DTO.ExerciseConfiguration;
 import java.util.List;
 
 public interface IBusinessFacade {
@@ -27,4 +28,6 @@ public interface IBusinessFacade {
     void deleteEntry(int chapterId, int entryId, boolean confirmed);
     List<GlossaryEntry> listForAdmin(int chapterId);
     List<GlossaryEntry> listForLearner(int chapterId, LearningMode mode);
+    ExerciseConfiguration getExerciseConfiguration(int chapterId);
+    void saveExerciseConfiguration(ExerciseConfiguration configuration);
 }

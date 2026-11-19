@@ -12,6 +12,7 @@ import edu.persianlearningapp.dao.IDALFacade;
 import edu.persianlearningapp.dao.mysql.MySQLDAOFactory;
 import edu.persianlearningapp.observer.LearningEventSource;
 import edu.persianlearningapp.presentation.MainFrame;
+import edu.persianlearningapp.business.ExerciseConfigurationBO;
 
 public class App {
     public static void main(String[] args) {
@@ -22,7 +23,8 @@ public class App {
         StructureBO structurebo = new StructureBO(dal);
         ContentBO contentBO = new ContentBO(dal);
         GlossaryBO glossaryBO = new GlossaryBO(dal);
-        BusinessFacade businessFacade = new BusinessFacade(chapterBO, structurebo, contentBO, glossaryBO);
+        ExerciseConfigurationBO exerciseConfigurationBO =new ExerciseConfigurationBO(dal);
+        BusinessFacade businessFacade = new BusinessFacade(chapterBO, structurebo, contentBO, glossaryBO, exerciseConfigurationBO);
         SwingUtilities.invokeLater(new Runnable() {
             public void run() {
                 MainFrame frame = new MainFrame(businessFacade, events);
