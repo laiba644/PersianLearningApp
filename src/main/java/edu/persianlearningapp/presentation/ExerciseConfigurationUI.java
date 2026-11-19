@@ -26,6 +26,7 @@ import edu.persianlearningapp.observer.LearningEventSource;
 import edu.persianlearningapp.observer.Observable;
 import edu.persianlearningapp.observer.Observer;
 import javax.swing.SwingUtilities;
+import java.awt.FlowLayout;
 
 public class ExerciseConfigurationUI extends JPanel implements Observer {
     private static final long serialVersionUID = 1L;
@@ -67,7 +68,9 @@ public class ExerciseConfigurationUI extends JPanel implements Observer {
         add(optionsPanel, BorderLayout.CENTER);
         JPanel bottomPanel = new JPanel(new BorderLayout(0, 10));
         bottomPanel.add(new JLabel("باب بدلنے یا فہرست تازہ کرنے سے پہلے انتخاب محفوظ کریں۔", JLabel.CENTER), BorderLayout.NORTH);
-        bottomPanel.add(saveButton, BorderLayout.SOUTH);
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
+        buttonPanel.add(saveButton);
+        bottomPanel.add(buttonPanel, BorderLayout.SOUTH);
         add(bottomPanel, BorderLayout.SOUTH);
         chapterBox.addActionListener(event -> {
             if (!loadingChapters) {
