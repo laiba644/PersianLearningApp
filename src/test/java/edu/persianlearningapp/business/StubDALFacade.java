@@ -7,7 +7,7 @@ import edu.persianlearningapp.DTO.ExerciseConfigurationDTO;
 import edu.persianlearningapp.dao.IDALFacade;
 import java.util.Collections;
 import java.util.List;
-
+import edu.persianlearningapp.DTO.UC5MultipleChoiceQuestionDTO;
 public class StubDALFacade implements IDALFacade {
     // UC-01
     public int insert(ChapterDTO chapter) { return 1; }
@@ -61,5 +61,29 @@ public class StubDALFacade implements IDALFacade {
     }
     @Override
     public void saveQuestionOrder(int chapterId, List<Integer> questionIds) {
+    }
+    @Override
+    public int insertQuestion(UC5MultipleChoiceQuestionDTO question) {
+        throw new UnsupportedOperationException("MCQ insert must be defined by the test.");
+    }
+
+    @Override
+    public List<UC5MultipleChoiceQuestionDTO> findQuestionsByChapterId(int chapterId) {
+        return Collections.emptyList();
+    }
+
+    @Override
+    public UC5MultipleChoiceQuestionDTO findQuestionById(int chapterId, int questionId) {
+        return null;
+    }
+
+    @Override
+    public boolean updateQuestion(UC5MultipleChoiceQuestionDTO question) {
+        throw new UnsupportedOperationException("MCQ update must be defined by the test.");
+    }
+
+    @Override
+    public boolean deleteQuestion(int chapterId, int questionId) {
+        throw new UnsupportedOperationException("MCQ delete must be defined by the test.");
     }
 }

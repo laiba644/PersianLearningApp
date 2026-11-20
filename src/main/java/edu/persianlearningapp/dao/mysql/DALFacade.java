@@ -12,13 +12,15 @@ public class DALFacade implements IDALFacade {
     private final GlossaryDAO glossary;
     private final IExerciseConfigurationDAO configuration;
     private final IQuestionOrderDAO questionOrder;
-    public DALFacade(ChapterDAO chapters, ComponentDAO components, ComponentContentDAO content, GlossaryDAO glossary, IExerciseConfigurationDAO configuration, IQuestionOrderDAO questionOrder) {
+    private final IUC5MultipleChoiceDAO mcq;
+    public DALFacade(ChapterDAO chapters, ComponentDAO components, ComponentContentDAO content, GlossaryDAO glossary, IExerciseConfigurationDAO configuration, IQuestionOrderDAO questionOrder, IUC5MultipleChoiceDAO mcq) {
         this.chapters = chapters;
         this.components = components;
         this.content = content;
         this.glossary = glossary;
         this.configuration = configuration;
         this.questionOrder = questionOrder;
+        this.mcq = mcq;
     }
     public int insert(ChapterDTO value) { 
     	return chapters.insert(value);
@@ -84,5 +86,29 @@ public class DALFacade implements IDALFacade {
     @Override
     public void saveQuestionOrder(int chapterId, List<Integer> questionIds) {
         questionOrder.saveQuestionOrder(chapterId, questionIds);
+    }
+    @Override
+    public int insertQuestion(UC5MultipleChoiceQuestionDTO question) {
+        return mcq.insertQuestion(question);
+    }
+
+    @Override
+    public List<UC5MultipleChoiceQuestionDTO> findQuestionsByChapterId(int chapterId) {
+        return mcq.findQuestionsByChapterId(chapterId);
+    }
+
+    @Override
+    public UC5MultipleChoiceQuestionDTO findQuestionById(int chapterId, int questionId) {
+        return mcq.findQuestionById(chapterId, questionId);
+    }
+
+    @Override
+    public boolean updateQuestion(UC5MultipleChoiceQuestionDTO question) {
+        return mcq.updateQuestion(question);
+    }
+
+    @Override
+    public boolean deleteQuestion(int chapterId, int questionId) {
+        return mcq.deleteQuestion(chapterId, questionId);
     }
 }
