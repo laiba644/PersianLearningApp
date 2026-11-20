@@ -69,11 +69,11 @@ public class DALFacade implements IDALFacade {
         return chapters.existsByTitleExceptId(title, excludedChapterId);
     }
     @Override
-    public ExerciseConfiguration findExerciseConfiguration(int chapterId) {
+    public ExerciseConfigurationDTO findExerciseConfiguration(int chapterId) {
         return configuration.findExerciseConfiguration(chapterId);
     }
     @Override
-    public void saveExerciseConfiguration(ExerciseConfiguration value) {
+    public void saveExerciseConfiguration(ExerciseConfigurationDTO value) {
         configuration.saveExerciseConfiguration(value);
     }
     @Override

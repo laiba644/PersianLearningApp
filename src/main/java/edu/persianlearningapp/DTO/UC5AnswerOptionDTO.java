@@ -1,11 +1,11 @@
 package edu.persianlearningapp.DTO;
 
-public class UC5AnswerOption {
+public class UC5AnswerOptionDTO {
     private short optionId;
     private String optionText;
     private short displayOrder;
     private boolean correct;
-    public UC5AnswerOption(short optionId, String optionText, short displayOrder, boolean correct) {
+    public UC5AnswerOptionDTO(short optionId, String optionText, short displayOrder, boolean correct) {
         this.optionId = optionId;
         this.optionText = optionText;
         this.displayOrder = displayOrder;

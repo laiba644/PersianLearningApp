@@ -3,7 +3,7 @@ import edu.persianlearningapp.DTO.ChapterDTO;
 import edu.persianlearningapp.DTO.ChapterComponentDTO;
 import edu.persianlearningapp.DTO.ComponentContentDTO;
 import edu.persianlearningapp.DTO.GlossaryEntryDTO;
-import edu.persianlearningapp.DTO.ExerciseConfiguration;
+import edu.persianlearningapp.DTO.ExerciseConfigurationDTO;
 import edu.persianlearningapp.dao.IDALFacade;
 import java.util.Collections;
 import java.util.List;
@@ -49,11 +49,11 @@ public class StubDALFacade implements IDALFacade {
 
     // Shared exercise configuration and question ordering
     @Override
-    public ExerciseConfiguration findExerciseConfiguration(int chapterId) {
-        return new ExerciseConfiguration(chapterId);
+    public ExerciseConfigurationDTO findExerciseConfiguration(int chapterId) {
+        return new ExerciseConfigurationDTO(chapterId);
     }
     @Override
-    public void saveExerciseConfiguration(ExerciseConfiguration configuration) {
+    public void saveExerciseConfiguration(ExerciseConfigurationDTO configuration) {
     }
     @Override
     public List<Integer> findQuestionIdsInOrder(int chapterId) {

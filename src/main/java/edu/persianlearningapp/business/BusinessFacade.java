@@ -5,7 +5,7 @@ import edu.persianlearningapp.DTO.ChapterComponentDTO;
 import edu.persianlearningapp.DTO.ComponentContentDTO;
 import edu.persianlearningapp.DTO.GlossaryEntryDTO;
 import edu.persianlearningapp.DTO.LearningMode;
-import edu.persianlearningapp.DTO.ExerciseConfiguration;
+import edu.persianlearningapp.DTO.ExerciseConfigurationDTO;
 import java.util.List;
 import edu.persianlearningapp.observer.Observer;
 public class BusinessFacade implements IBusinessFacade {
@@ -104,12 +104,12 @@ public class BusinessFacade implements IBusinessFacade {
         return glossaryBO.listForLearner(chapterId, mode);
     }
     @Override
-    public ExerciseConfiguration getExerciseConfiguration(int chapterId) {
+    public ExerciseConfigurationDTO getExerciseConfiguration(int chapterId) {
         return exerciseConfigurationBO.getConfiguration(chapterId);
     }
 
     @Override
-    public void saveExerciseConfiguration(ExerciseConfiguration configuration) {
+    public void saveExerciseConfiguration(ExerciseConfigurationDTO configuration) {
         exerciseConfigurationBO.saveConfiguration(configuration);
     }
 

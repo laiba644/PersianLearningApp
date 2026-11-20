@@ -1,6 +1,6 @@
 package edu.persianlearningapp.presentation;
 import edu.persianlearningapp.DTO.ChapterDTO;
-import edu.persianlearningapp.DTO.ExerciseConfiguration;
+import edu.persianlearningapp.DTO.ExerciseConfigurationDTO;
 import edu.persianlearningapp.DTO.ExerciseTypeEnum;
 import edu.persianlearningapp.business.BusinessException;
 import edu.persianlearningapp.business.IBusinessFacade;
@@ -143,7 +143,7 @@ public class ExerciseConfigurationUI extends JPanel implements Observer {
             return;
         }
         try {
-            ExerciseConfiguration configuration = businessFacade.getExerciseConfiguration(chapter.getId());
+            ExerciseConfigurationDTO configuration = businessFacade.getExerciseConfiguration(chapter.getId());
             for (ExerciseTypeEnum type : choices.keySet()) {
                 choices.get(type).setSelected(configuration.hasExerciseType(type));
             }
@@ -161,7 +161,7 @@ public class ExerciseConfigurationUI extends JPanel implements Observer {
             showError("پہلے ایک باب منتخب کریں۔");
             return;
         }
-        ExerciseConfiguration configuration = new ExerciseConfiguration(chapter.getId());
+        ExerciseConfigurationDTO configuration = new ExerciseConfigurationDTO(chapter.getId());
         for (ExerciseTypeEnum type : choices.keySet()) {
             if (choices.get(type).isSelected()) {
                 configuration.addExerciseType(type);
