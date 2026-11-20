@@ -9,6 +9,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.sql.Statement;
 import java.util.List;
 
 public class UC5MySQLMultipleChoiceDAO implements IUC5MultipleChoiceDAO {
@@ -16,6 +17,9 @@ public class UC5MySQLMultipleChoiceDAO implements IUC5MultipleChoiceDAO {
     private static final String FIND_ALL =SELECT_QUESTIONS + " ORDER BY q.display_order, q.question_id, o.display_order";
     private static final String FIND_ONE =SELECT_QUESTIONS + " AND q.question_id = ? ORDER BY o.display_order";
     private static final String DELETE_QUESTION ="DELETE FROM exercise_questions " + "WHERE chapter_id = ? AND question_id = ? "+ "AND exercise_type = 'MULTIPLE_CHOICE'";
+    private static final String LOCK_CHAPTER = "SELECT chapter_id FROM chapters WHERE chapter_id = ? FOR UPDATE";
+    private static final String INSERT_QUESTION = "INSERT INTO exercise_questions (chapter_id, exercise_type, prompt, display_order) VALUES (?, 'MULTIPLE_CHOICE', ?, ?)";
+    private static final String INSERT_OPTION = "INSERT INTO question_options (question_id, option_text, display_order, is_correct) VALUES (?, ?, ?, ?)";
     @Override
     public List<UC5MultipleChoiceQuestionDTO> findQuestionsByChapterId(int chapterId) {
         try {
@@ -73,7 +77,49 @@ public class UC5MySQLMultipleChoiceDAO implements IUC5MultipleChoiceDAO {
     }
     @Override
     public int insertQuestion(UC5MultipleChoiceQuestionDTO question) {
-        throw new UnsupportedOperationException("MCQ insert is not implemented yet.");
+        try {
+            Connection connection = DatabaseConnection.open();
+            if (!connection.getAutoCommit()) {
+                throw new SQLException("Another transaction is already active.");
+            }
+            connection.setAutoCommit(false);
+            boolean transactionFinished = false;
+            Throwable failure = null;
+            try {
+                lockChapter(connection, question.getChapterId());
+                int questionId = insertQuestionRow(connection, question);
+                insertOptions(connection, questionId, question.getOptions());
+                connection.commit();
+                transactionFinished = true;
+                return questionId;
+            } catch (SQLException | RuntimeException e) {
+                failure = e;
+                try {
+                    connection.rollback();
+                    transactionFinished = true;
+                } catch (SQLException rollbackError) {
+                    e.addSuppressed(rollbackError);
+                    closeFailedConnection(connection, e);
+                }
+                throw e;
+            } finally {
+                if (transactionFinished) {
+                    try {
+                        connection.setAutoCommit(true);
+                    } catch (SQLException resetError) {
+                        closeFailedConnection(connection, resetError);
+
+                        if (failure != null) {
+                            failure.addSuppressed(resetError);
+                        } else {
+                            throw resetError;
+                        }
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not save the MCQ question.", e);
+        }
     }
     @Override
     public boolean updateQuestion(UC5MultipleChoiceQuestionDTO question) {
@@ -92,6 +138,52 @@ public class UC5MySQLMultipleChoiceDAO implements IUC5MultipleChoiceDAO {
             }
         } catch (SQLException e) {
             throw new DataAccessException("Could not delete the MCQ question.", e);
+        }
+    }
+    private void lockChapter(Connection connection, int chapterId) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(LOCK_CHAPTER)) {
+            statement.setInt(1, chapterId);
+            try (ResultSet results = statement.executeQuery()) {
+                if (!results.next()) {
+                    throw new SQLException("The selected chapter does not exist.");
+                }
+            }
+        }
+    }
+    private int insertQuestionRow(Connection connection, UC5MultipleChoiceQuestionDTO question) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(INSERT_QUESTION, Statement.RETURN_GENERATED_KEYS)) {
+            statement.setInt(1, question.getChapterId());
+            statement.setString(2, question.getPrompt());
+            statement.setInt(3, question.getDisplayOrder());
+            if (statement.executeUpdate() != 1) {
+                throw new SQLException("The question was not inserted.");
+            }
+            try (ResultSet keys = statement.getGeneratedKeys()) {
+                if (keys.next()) {
+                    return keys.getInt(1);
+                }
+                throw new SQLException("The database did not return the question ID.");
+            }
+        }
+    }
+    private void insertOptions(Connection connection, int questionId, List<UC5AnswerOptionDTO> options) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(INSERT_OPTION)) {
+            for (UC5AnswerOptionDTO option : options) {
+                statement.setInt(1, questionId);
+                statement.setString(2, option.getOptionText());
+                statement.setShort(3, option.getDisplayOrder());
+                statement.setBoolean(4, option.isCorrect());
+                if (statement.executeUpdate() != 1) {
+                    throw new SQLException("An answer option was not inserted.");
+                }
+            }
+        }
+    }
+    private void closeFailedConnection(Connection connection, Throwable originalError) {
+        try {
+            connection.close();
+        } catch (SQLException closeError) {
+            originalError.addSuppressed(closeError);
         }
     }
 }
