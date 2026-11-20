@@ -10,6 +10,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.sql.Statement;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.List;
 
 public class UC5MySQLMultipleChoiceDAO implements IUC5MultipleChoiceDAO {
@@ -20,6 +22,12 @@ public class UC5MySQLMultipleChoiceDAO implements IUC5MultipleChoiceDAO {
     private static final String LOCK_CHAPTER = "SELECT chapter_id FROM chapters WHERE chapter_id = ? FOR UPDATE";
     private static final String INSERT_QUESTION = "INSERT INTO exercise_questions (chapter_id, exercise_type, prompt, display_order) VALUES (?, 'MULTIPLE_CHOICE', ?, ?)";
     private static final String INSERT_OPTION = "INSERT INTO question_options (question_id, option_text, display_order, is_correct) VALUES (?, ?, ?, ?)";
+    private static final String LOCK_QUESTION = "SELECT question_id FROM exercise_questions WHERE chapter_id = ? AND question_id = ? AND exercise_type = 'MULTIPLE_CHOICE' FOR UPDATE";
+    private static final String UPDATE_PROMPT = "UPDATE exercise_questions SET prompt = ? WHERE chapter_id = ? AND question_id = ? AND exercise_type = 'MULTIPLE_CHOICE'";
+    private static final String LOCK_OPTIONS = "SELECT option_id, display_order FROM question_options WHERE question_id = ? FOR UPDATE";
+    private static final String TEMPORARY_OPTION_ORDER = "UPDATE question_options SET display_order = -display_order WHERE question_id = ?";
+    private static final String UPDATE_OPTION = "UPDATE question_options SET option_text = ?, display_order = ?, is_correct = ? WHERE question_id = ? AND option_id = ?";
+    private static final String DELETE_OPTION = "DELETE FROM question_options WHERE question_id = ? AND option_id = ?";
     @Override
     public List<UC5MultipleChoiceQuestionDTO> findQuestionsByChapterId(int chapterId) {
         try {
@@ -123,7 +131,50 @@ public class UC5MySQLMultipleChoiceDAO implements IUC5MultipleChoiceDAO {
     }
     @Override
     public boolean updateQuestion(UC5MultipleChoiceQuestionDTO question) {
-        throw new UnsupportedOperationException("MCQ update is not implemented yet.");
+        try {
+            Connection connection = DatabaseConnection.open();
+            if (!connection.getAutoCommit()) {
+                throw new SQLException("Another transaction is already active.");
+            }
+            connection.setAutoCommit(false);
+            boolean transactionFinished = false;
+            Throwable failure = null;
+            try {
+                lockChapter(connection, question.getChapterId());
+                boolean found = lockExistingQuestion(connection, question);
+                if (found) {
+                    updateQuestionData(connection, question);
+                }
+                connection.commit();
+                transactionFinished = true;
+                return found;
+            } catch (SQLException | RuntimeException e) {
+                failure = e;
+                try {
+                    connection.rollback();
+                    transactionFinished = true;
+                } catch (SQLException rollbackError) {
+                    e.addSuppressed(rollbackError);
+                    closeFailedConnection(connection, e);
+                }
+                throw e;
+            } finally {
+                if (transactionFinished) {
+                    try {
+                        connection.setAutoCommit(true);
+                    } catch (SQLException resetError) {
+                        closeFailedConnection(connection, resetError);
+                        if (failure != null) {
+                            failure.addSuppressed(resetError);
+                        } else {
+                            throw resetError;
+                        }
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not update the MCQ question.", e);
+        }
     }
     @Override
     public boolean deleteQuestion(int chapterId, int questionId) {
@@ -185,5 +236,98 @@ public class UC5MySQLMultipleChoiceDAO implements IUC5MultipleChoiceDAO {
         } catch (SQLException closeError) {
             originalError.addSuppressed(closeError);
         }
+    }
+    private boolean lockExistingQuestion(Connection connection, UC5MultipleChoiceQuestionDTO question) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(LOCK_QUESTION)) {
+            statement.setInt(1, question.getChapterId());
+            statement.setInt(2, question.getQuestionId());
+
+            try (ResultSet results = statement.executeQuery()) {
+                return results.next();
+            }
+        }
+    }
+
+    private Set<Short> loadSavedOptionIds(Connection connection, int questionId) throws SQLException {
+        Set<Short> savedIds = new HashSet<Short>();
+
+        try (PreparedStatement statement = connection.prepareStatement(LOCK_OPTIONS)) {
+            statement.setInt(1, questionId);
+
+            try (ResultSet results = statement.executeQuery()) {
+                while (results.next()) {
+                    if (results.getShort("display_order") <= 0) {
+                        throw new SQLException("Saved option positions must be positive.");
+                    }
+
+                    savedIds.add(results.getShort("option_id"));
+                }
+            }
+        }
+
+        return savedIds;
+    }
+    private void updateQuestionData(Connection connection, UC5MultipleChoiceQuestionDTO question) throws SQLException {
+        int questionId = question.getQuestionId();
+        Set<Short> savedIds = loadSavedOptionIds(connection, questionId);
+        Set<Short> retainedIds = new HashSet<Short>();
+        Set<Short> positions = new HashSet<Short>();
+        for (UC5AnswerOptionDTO option : question.getOptions()) {
+            if (option == null) {
+                throw new SQLException("An answer option is missing.");
+            }
+            short optionId = option.getOptionId();
+            short position = option.getDisplayOrder();
+            if (position <= 0 || !positions.add(position)) {
+                throw new SQLException("Option positions must be positive and unique.");
+            }
+            if (optionId < 0) {
+                throw new SQLException("An option ID cannot be negative.");
+            }
+            if (optionId > 0) {
+                if (!savedIds.contains(optionId) || !retainedIds.add(optionId)) {
+                    throw new SQLException("An option ID is duplicated or does not belong to this question.");
+                }
+            }
+        }
+        try (PreparedStatement statement = connection.prepareStatement(UPDATE_PROMPT)) {
+            statement.setString(1, question.getPrompt());
+            statement.setInt(2, question.getChapterId());
+            statement.setInt(3, questionId);
+            statement.executeUpdate();
+        }
+        try (PreparedStatement statement = connection.prepareStatement(TEMPORARY_OPTION_ORDER)) {
+            statement.setInt(1, questionId);
+            statement.executeUpdate();
+        }
+        try (PreparedStatement statement = connection.prepareStatement(DELETE_OPTION)) {
+            for (short savedId : savedIds) {
+                if (!retainedIds.contains(savedId)) {
+                    statement.setInt(1, questionId);
+                    statement.setShort(2, savedId);
+                    if (statement.executeUpdate() != 1) {
+                        throw new SQLException("An old answer option could not be deleted.");
+                    }
+                }
+            }
+        }
+        List<UC5AnswerOptionDTO> newOptions = new ArrayList<UC5AnswerOptionDTO>();
+        try (PreparedStatement statement = connection.prepareStatement(UPDATE_OPTION)) {
+            for (UC5AnswerOptionDTO option : question.getOptions()) {
+                if (option.getOptionId() == 0) {
+                    newOptions.add(option);
+                } else {
+                    statement.setString(1, option.getOptionText());
+                    statement.setShort(2, option.getDisplayOrder());
+                    statement.setBoolean(3, option.isCorrect());
+                    statement.setInt(4, questionId);
+                    statement.setShort(5, option.getOptionId());
+                    if (statement.executeUpdate() != 1) {
+                        throw new SQLException("An answer option could not be updated.");
+                    }
+                }
+            }
+        }
+        insertOptions(connection, questionId, newOptions);
     }
 }
