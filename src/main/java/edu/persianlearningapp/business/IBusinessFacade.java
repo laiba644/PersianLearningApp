@@ -1,5 +1,5 @@
 package edu.persianlearningapp.business;
-
+import edu.persianlearningapp.DTO.UC5MultipleChoiceQuestionDTO;
 import edu.persianlearningapp.DTO.ChapterDTO;
 import edu.persianlearningapp.DTO.ChapterComponentDTO;
 import edu.persianlearningapp.DTO.ComponentContentDTO;
@@ -34,4 +34,9 @@ public interface IBusinessFacade {
     void saveQuestionOrder(int chapterId, List<Integer> questionIds);
     void addObserver(Observer observer);
     void removeObserver(Observer observer);
+    int createMCQ(UC5MultipleChoiceQuestionDTO question);
+    List<UC5MultipleChoiceQuestionDTO> listMCQs(int chapterId);
+    UC5MultipleChoiceQuestionDTO getMCQ(int chapterId, int questionId);
+    void updateMCQ(UC5MultipleChoiceQuestionDTO question);
+    void deleteMCQ(int chapterId, int questionId, boolean confirmed);
 }

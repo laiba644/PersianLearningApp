@@ -1,5 +1,6 @@
 package edu.persianlearningapp;
-
+import edu.persianlearningapp.business.IUC5MultipleChoiceBO;
+import edu.persianlearningapp.business.UC5MultipleChoiceBO;
 import javax.swing.SwingUtilities;
 
 import edu.persianlearningapp.business.BusinessFacade;
@@ -25,7 +26,8 @@ public class App {
         GlossaryBO glossaryBO = new GlossaryBO(dal);
         ExerciseConfigurationBO exerciseConfigurationBO =new ExerciseConfigurationBO(dal);
         QuestionOrderBO questionOrderBO = new QuestionOrderBO(dal);
-        BusinessFacade businessFacade = new BusinessFacade(chapterBO, structurebo, contentBO, glossaryBO, exerciseConfigurationBO, questionOrderBO);
+        IUC5MultipleChoiceBO mcqBO = new UC5MultipleChoiceBO(dal, dal);
+        BusinessFacade businessFacade = new BusinessFacade(chapterBO, structurebo, contentBO, glossaryBO, exerciseConfigurationBO, questionOrderBO, mcqBO);
         SwingUtilities.invokeLater(new Runnable() {
             public void run() {
                 MainFrame frame = new MainFrame(businessFacade, events);
