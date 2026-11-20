@@ -15,6 +15,7 @@ public class UC5MySQLMultipleChoiceDAO implements IUC5MultipleChoiceDAO {
     private static final String SELECT_QUESTIONS ="SELECT q.question_id, q.chapter_id, q.prompt, q.display_order AS question_order, "+ "o.option_id, o.option_text, o.display_order AS option_order, o.is_correct " + "FROM exercise_questions q "+ "LEFT JOIN question_options o ON o.question_id = q.question_id "+ "WHERE q.chapter_id = ? AND q.exercise_type = 'MULTIPLE_CHOICE'";
     private static final String FIND_ALL =SELECT_QUESTIONS + " ORDER BY q.display_order, q.question_id, o.display_order";
     private static final String FIND_ONE =SELECT_QUESTIONS + " AND q.question_id = ? ORDER BY o.display_order";
+    private static final String DELETE_QUESTION ="DELETE FROM exercise_questions " + "WHERE chapter_id = ? AND question_id = ? "+ "AND exercise_type = 'MULTIPLE_CHOICE'";
     @Override
     public List<UC5MultipleChoiceQuestionDTO> findQuestionsByChapterId(int chapterId) {
         try {
@@ -54,13 +55,7 @@ public class UC5MySQLMultipleChoiceDAO implements IUC5MultipleChoiceDAO {
         while (results.next()) {
             int questionId = results.getInt("question_id");
             if (currentQuestion == null || currentQuestion.getQuestionId() != questionId) {
-                currentQuestion = new UC5MultipleChoiceQuestionDTO.Builder()
-                        .questionId(questionId)
-                        .chapterId(results.getInt("chapter_id"))
-                        .prompt(results.getString("prompt"))
-                        .displayOrder(results.getInt("question_order"))
-                        .build();
-
+                currentQuestion = new UC5MultipleChoiceQuestionDTO.Builder().questionId(questionId).chapterId(results.getInt("chapter_id")).prompt(results.getString("prompt")).displayOrder(results.getInt("question_order")).build();
                 questions.add(currentQuestion);
             }
             short optionId = results.getShort("option_id");
@@ -86,6 +81,17 @@ public class UC5MySQLMultipleChoiceDAO implements IUC5MultipleChoiceDAO {
     }
     @Override
     public boolean deleteQuestion(int chapterId, int questionId) {
-        throw new UnsupportedOperationException("MCQ delete is not implemented yet.");
+        try {
+            Connection connection = DatabaseConnection.open();
+
+            try (PreparedStatement statement = connection.prepareStatement(DELETE_QUESTION)) {
+                statement.setInt(1, chapterId);
+                statement.setInt(2, questionId);
+
+                return statement.executeUpdate() > 0;
+            }
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not delete the MCQ question.", e);
+        }
     }
 }
