@@ -15,15 +15,15 @@ import org.junit.jupiter.api.Test;
 import edu.persianlearningapp.DTO.ChapterDTO;
 import edu.persianlearningapp.DTO.ChapterComponentDTO;
 
-public class StructureBOTest {
+public class UC2StructureBOTest {
 
     private StructureFakeDALFacade dal;
-    private StructureBO bo;
+    private IUC2StructureBO bo;
 
     @BeforeEach
     void setUp() {
         dal = new StructureFakeDALFacade();
-        bo = new StructureBO(dal);
+        bo = new UC2StructureBO(dal);
 
         dal.addChapter(1, "Chapter One");
     }
@@ -268,7 +268,7 @@ public class StructureBOTest {
         );
     }
 
-    // Fake DAL for StructureBO unit tests
+    // Fake DAL for IUC2StructureBO unit tests
 
     private static class StructureFakeDALFacade
             extends StubDALFacade {

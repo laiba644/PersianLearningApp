@@ -10,17 +10,17 @@ import edu.persianlearningapp.DTO.UC8TranslationQuestionDTO;
 import java.util.List;
 import edu.persianlearningapp.observer.Observer;
 public class BusinessFacade implements IBusinessFacade {
-    private final ChapterBO chapterBO;
-    private final StructureBO structureBO;
-    private final ContentBO contentBO;
-    private final GlossaryBO glossaryBO;
+    private final IUC1ChapterBO chapterBO;
+    private final IUC2StructureBO structureBO;
+    private final IUC3ContentBO contentBO;
+    private final IUC4GlossaryBO glossaryBO;
     private final ExerciseConfigurationBO exerciseConfigurationBO;
     private final QuestionOrderBO questionOrderBO;
 private final IUC5MultipleChoiceBO mcqBO;
 private final UC8TranslationBO translationBO;
 
-public BusinessFacade(ChapterBO chapterBO, StructureBO structureBO,
-        ContentBO contentBO, GlossaryBO glossaryBO,
+public BusinessFacade(IUC1ChapterBO chapterBO, IUC2StructureBO structureBO,
+        IUC3ContentBO contentBO, IUC4GlossaryBO glossaryBO,
         ExerciseConfigurationBO exerciseConfigurationBO,
         QuestionOrderBO questionOrderBO, IUC5MultipleChoiceBO mcqBO,
         UC8TranslationBO translationBO) {

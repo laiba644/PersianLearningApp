@@ -9,7 +9,7 @@ import java.util.Collections;
 import java.util.List;
 import edu.persianlearningapp.DTO.LearningEventDTO;
 import edu.persianlearningapp.observer.LearningEventSource;
-public class GlossaryBO {
+public class UC4GlossaryBO implements IUC4GlossaryBO {
 
 	private final IDALFacade dal;
 	private final LearningEventSource eventSource;
@@ -18,15 +18,16 @@ public class GlossaryBO {
 	static final String EVENT_ENTRY_EDITED  = "GLOSSARY_ENTRY_EDITED";
 	static final String EVENT_ENTRY_DELETED = "GLOSSARY_ENTRY_DELETED";
 
-	public GlossaryBO(IDALFacade dal) {
+	public UC4GlossaryBO(IDALFacade dal) {
 	    this(dal, new LearningEventSource());
 	}
 
-	public GlossaryBO(IDALFacade dal, LearningEventSource eventSource) {
+	public UC4GlossaryBO(IDALFacade dal, LearningEventSource eventSource) {
 	    this.dal = dal;
 	    this.eventSource = eventSource;
 	}
 
+	@Override
 	public LearningEventSource getEventSource() {
 	    return eventSource;
 	}
@@ -85,6 +86,7 @@ public class GlossaryBO {
     static final String MSG_DUPLICATE_WORD =
         "یہ لفظ اس باب "
         + "میں پہلے سے موجود ہے۔";
+    @Override
     public int addEntry(int chapterId, String persianWord, String urduMeaning) {
        
         String word    = trim(persianWord);
@@ -102,6 +104,7 @@ public class GlossaryBO {
         eventSource.publish(new LearningEventDTO(EVENT_ENTRY_ADDED, chapterId));
         return id;
     }
+    @Override
     public void editEntry(int chapterId, int entryId,
                           String persianWord, String urduMeaning) {
       
@@ -122,6 +125,7 @@ public class GlossaryBO {
         eventSource.publish(new LearningEventDTO(EVENT_ENTRY_EDITED, chapterId));
     }
 
+    @Override
     public void deleteEntry(int chapterId, int entryId, boolean confirmed) {
         
         if (!confirmed) {
@@ -137,14 +141,17 @@ public class GlossaryBO {
         eventSource.publish(new LearningEventDTO(EVENT_ENTRY_DELETED, chapterId));
     }
    
+    @Override
     public List<ChapterDTO> listChapters() {
         return dal.findAll();
     }
 
+    @Override
     public List<GlossaryEntryDTO> listForAdmin(int chapterId) {
         return dal.findGlossaryByChapterId(chapterId);
     }
 
+    @Override
     public List<GlossaryEntryDTO> listForLearner(int chapterId, LearningMode mode) {
         if (mode == LearningMode.STUDY) {
             return dal.findGlossaryByChapterId(chapterId);

@@ -15,7 +15,7 @@ import edu.persianlearningapp.observer.LearningEventSource;
 import edu.persianlearningapp.observer.Observable;
 import edu.persianlearningapp.observer.Observer;
 
-public class GlossaryBOTest {
+public class UC4GlossaryBOTest {
 
   
     private StubDALFacade stubWithChapter1() {
@@ -40,7 +40,7 @@ public class GlossaryBOTest {
             }
         };
 
-        GlossaryBO bo = new GlossaryBO(stub);
+        IUC4GlossaryBO bo = new UC4GlossaryBO(stub);
 
         int id = bo.addEntry(1,
             "کتاب",
@@ -50,7 +50,7 @@ public class GlossaryBOTest {
     }
     @Test
     public void addEntry_blankPersian_throwsBusinessException() {
-        GlossaryBO bo = new GlossaryBO(stubWithChapter1());
+        IUC4GlossaryBO bo = new UC4GlossaryBO(stubWithChapter1());
 
         BusinessException ex = assertThrows(BusinessException.class, () ->
             
@@ -58,40 +58,40 @@ public class GlossaryBOTest {
                 "اردو معنی")
         );
 
-        assertEquals(GlossaryBO.MSG_PERSIAN_BLANK, ex.getMessage(),
+        assertEquals(UC4GlossaryBO.MSG_PERSIAN_BLANK, ex.getMessage(),
             "Error message must exactly match the Persian-blank constant.");
     }
 
     @Test
     public void addEntry_blankUrdu_throwsBusinessException() {
-        GlossaryBO bo = new GlossaryBO(stubWithChapter1());
+        IUC4GlossaryBO bo = new UC4GlossaryBO(stubWithChapter1());
 
         BusinessException ex = assertThrows(BusinessException.class, () ->
             // (tree in Persian) is valid; Urdu is blank.
             bo.addEntry(1, "درخت", "")
         );
 
-        assertEquals(GlossaryBO.MSG_URDU_BLANK, ex.getMessage(),
+        assertEquals(UC4GlossaryBO.MSG_URDU_BLANK, ex.getMessage(),
             "Error message must exactly match the Urdu-blank constant.");
     }
 
    
     @Test
     public void addEntry_bothBlank_throwsPersianBlankFirst() {
-        GlossaryBO bo = new GlossaryBO(stubWithChapter1());
+        IUC4GlossaryBO bo = new UC4GlossaryBO(stubWithChapter1());
 
         BusinessException ex = assertThrows(BusinessException.class, () ->
             bo.addEntry(1, "", "")
         );
 
-        assertEquals(GlossaryBO.MSG_PERSIAN_BLANK, ex.getMessage(),
+        assertEquals(UC4GlossaryBO.MSG_PERSIAN_BLANK, ex.getMessage(),
             "Persian word is validated before Urdu meaning.");
     }
 
    
     @Test
     public void addEntry_whitespaceOnly_treatedAsBlank() {
-        GlossaryBO bo = new GlossaryBO(stubWithChapter1());
+        IUC4GlossaryBO bo = new UC4GlossaryBO(stubWithChapter1());
 
         assertThrows(BusinessException.class, () ->
             bo.addEntry(1, "\t\n", "\t\n"),
@@ -103,14 +103,14 @@ public class GlossaryBOTest {
     @Test
     public void addEntry_persianAtMaxLength_succeeds() {
         // Build a 255-character string using the letter 'a'.
-    	String word255 = repeat("ب", GlossaryBO.MAX_PERSIAN_LENGTH);
+    	String word255 = repeat("ب", UC4GlossaryBO.MAX_PERSIAN_LENGTH);
 
         StubDALFacade stub = new StubDALFacade() {
             @Override public ChapterDTO findById(int id) { return new ChapterDTO(1, "Ch"); }
             @Override public int insert(GlossaryEntryDTO e) { return 1; }
         };
 
-        GlossaryBO bo = new GlossaryBO(stub);
+        IUC4GlossaryBO bo = new UC4GlossaryBO(stub);
         assertDoesNotThrow(() ->
         bo.addEntry(1, word255, "معنی")
         );
@@ -118,27 +118,27 @@ public class GlossaryBOTest {
 
     @Test
     public void addEntry_persianOneOverMaxLength_throws() {
-        String word256 = repeat("ب", GlossaryBO.MAX_PERSIAN_LENGTH + 1);
+        String word256 = repeat("ب", UC4GlossaryBO.MAX_PERSIAN_LENGTH + 1);
 
-        GlossaryBO bo = new GlossaryBO(stubWithChapter1());
+        IUC4GlossaryBO bo = new UC4GlossaryBO(stubWithChapter1());
 
         BusinessException ex = assertThrows(BusinessException.class, () ->
             bo.addEntry(1, word256, "معنی")
         );
 
-        assertEquals(GlossaryBO.MSG_PERSIAN_TOO_LONG, ex.getMessage());
+        assertEquals(UC4GlossaryBO.MSG_PERSIAN_TOO_LONG, ex.getMessage());
     }
 
     @Test
     public void addEntry_urduAtMaxLength_succeeds() {
-        String meaning1000 = repeat("ب", GlossaryBO.MAX_URDU_LENGTH);
+        String meaning1000 = repeat("ب", UC4GlossaryBO.MAX_URDU_LENGTH);
 
         StubDALFacade stub = new StubDALFacade() {
             @Override public ChapterDTO findById(int id) { return new ChapterDTO(1, "Ch"); }
             @Override public int insert(GlossaryEntryDTO e) { return 1; }
         };
 
-        GlossaryBO bo = new GlossaryBO(stub);
+        IUC4GlossaryBO bo = new UC4GlossaryBO(stub);
         assertDoesNotThrow(() ->
             bo.addEntry(1, "لفظ", meaning1000)
         );
@@ -146,27 +146,27 @@ public class GlossaryBOTest {
 
     @Test
     public void addEntry_urduOneOverMaxLength_throws() {
-        String meaning1001 = repeat("ب", GlossaryBO.MAX_URDU_LENGTH + 1);
+        String meaning1001 = repeat("ب", UC4GlossaryBO.MAX_URDU_LENGTH + 1);
 
-        GlossaryBO bo = new GlossaryBO(stubWithChapter1());
+        IUC4GlossaryBO bo = new UC4GlossaryBO(stubWithChapter1());
 
         BusinessException ex = assertThrows(BusinessException.class, () ->
             bo.addEntry(1, "لفظ", meaning1001)
         );
 
-        assertEquals(GlossaryBO.MSG_URDU_TOO_LONG, ex.getMessage());
+        assertEquals(UC4GlossaryBO.MSG_URDU_TOO_LONG, ex.getMessage());
     }
 
     @Test
     public void addEntry_chapterNotFound_throws() {
         // Default StubDALFacade.findById returns null for every id.
-        GlossaryBO bo = new GlossaryBO(new StubDALFacade());
+        IUC4GlossaryBO bo = new UC4GlossaryBO(new StubDALFacade());
 
         BusinessException ex = assertThrows(BusinessException.class, () ->
             bo.addEntry(99, "لفظ", "معنی")
         );
 
-        assertEquals(GlossaryBO.MSG_CHAPTER_NOT_FOUND, ex.getMessage());
+        assertEquals(UC4GlossaryBO.MSG_CHAPTER_NOT_FOUND, ex.getMessage());
     }
     @Test
     public void editEntry_valid_updatesEntry() {
@@ -189,7 +189,7 @@ public class GlossaryBOTest {
             }
         };
 
-        GlossaryBO bo = new GlossaryBO(stub);
+        IUC4GlossaryBO bo = new UC4GlossaryBO(stub);
         bo.editEntry(1, 10,
             "آب",             
             "پانی"); 
@@ -219,7 +219,7 @@ public class GlossaryBOTest {
             }
         };
 
-        GlossaryBO bo = new GlossaryBO(stub);
+        IUC4GlossaryBO bo = new UC4GlossaryBO(stub);
 
         assertThrows(BusinessException.class, () ->
             bo.editEntry(1, 10, "", "valid meaning")
@@ -243,13 +243,13 @@ public class GlossaryBOTest {
             }
         };
 
-        GlossaryBO bo = new GlossaryBO(stub);
+        IUC4GlossaryBO bo = new UC4GlossaryBO(stub);
 
         BusinessException ex = assertThrows(BusinessException.class, () ->
             bo.editEntry(1, 10, "لفظ", "معنی")
         );
 
-        assertEquals(GlossaryBO.MSG_ENTRY_NOT_FOUND, ex.getMessage());
+        assertEquals(UC4GlossaryBO.MSG_ENTRY_NOT_FOUND, ex.getMessage());
     }
     @Test
     public void deleteEntry_confirmed_callsDelete() {
@@ -269,7 +269,7 @@ public class GlossaryBOTest {
             }
         };
 
-        GlossaryBO bo = new GlossaryBO(stub);
+        IUC4GlossaryBO bo = new UC4GlossaryBO(stub);
         bo.deleteEntry(1, 5, true); 
 
         assertTrue(deleteCalled[0], "delete() must be called when confirmed=true.");
@@ -286,7 +286,7 @@ public class GlossaryBOTest {
             }
         };
 
-        GlossaryBO bo = new GlossaryBO(stub);
+        IUC4GlossaryBO bo = new UC4GlossaryBO(stub);
         bo.deleteEntry(1, 5, false); // confirmed = false
 
         assertFalse(deleteCalled[0], "delete() must NOT be called when confirmed=false.");
@@ -295,13 +295,13 @@ public class GlossaryBOTest {
     @Test
     public void deleteEntry_unknownEntry_throws() {
         // The chapter's glossary is empty — entry 99 is not there.
-        GlossaryBO bo = new GlossaryBO(new StubDALFacade());
+        IUC4GlossaryBO bo = new UC4GlossaryBO(new StubDALFacade());
 
         BusinessException ex = assertThrows(BusinessException.class, () ->
             bo.deleteEntry(1, 99, true)
         );
 
-        assertEquals(GlossaryBO.MSG_ENTRY_NOT_FOUND, ex.getMessage());
+        assertEquals(UC4GlossaryBO.MSG_ENTRY_NOT_FOUND, ex.getMessage());
     }
 
     @Test
@@ -320,7 +320,7 @@ public class GlossaryBOTest {
             }
         };
 
-        GlossaryBO bo = new GlossaryBO(stub);
+        IUC4GlossaryBO bo = new UC4GlossaryBO(stub);
         List<GlossaryEntryDTO> result = bo.listForAdmin(1);
 
         assertEquals(2, result.size(), "listForAdmin(1) must return exactly 2 entries.");
@@ -338,7 +338,7 @@ public class GlossaryBOTest {
             }
         };
 
-        GlossaryBO bo = new GlossaryBO(stub);
+        IUC4GlossaryBO bo = new UC4GlossaryBO(stub);
         List<GlossaryEntryDTO> result = bo.listForLearner(1, LearningMode.STUDY);
 
         assertFalse(result.isEmpty(), "STUDY mode must return glossary entries.");
@@ -355,7 +355,7 @@ public class GlossaryBOTest {
             }
         };
 
-        GlossaryBO bo = new GlossaryBO(stub);
+        IUC4GlossaryBO bo = new UC4GlossaryBO(stub);
         List<GlossaryEntryDTO> result = bo.listForLearner(1, LearningMode.EXAM);
 
         assertTrue(result.isEmpty(), "EXAM mode must return an empty list.");
@@ -376,7 +376,7 @@ public class GlossaryBOTest {
             }
         };
 
-        GlossaryBO bo = new GlossaryBO(stub);
+        IUC4GlossaryBO bo = new UC4GlossaryBO(stub);
         bo.addEntry(1, persian, urdu);
 
         assertNotNull(captured[0], "insert() must have been called.");
@@ -452,7 +452,7 @@ public class GlossaryBOTest {
             public void update(Observable s) { calls[0]++; }
         });
 
-        GlossaryBO bo = new GlossaryBO(stub, source);
+        IUC4GlossaryBO bo = new UC4GlossaryBO(stub, source);
         bo.addEntry(1, "کتاب", "کتاب");
 
         assertEquals(1, calls[0], "Observer must be notified exactly once.");
