@@ -12,15 +12,11 @@ import javax.swing.JFrame;
 import javax.swing.JTabbedPane;
 
 public class MainFrame extends JFrame {
-
     private static final long serialVersionUID = 1L;
-
     public MainFrame(IBusinessFacade businessFacade,LearningEventSource events)  {
         super("فارسی سیکھنے کی ایپ");
-
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-
-        // Main navigation tabs
+       // Main navigation tabs
         JTabbedPane tabs = new JTabbedPane();
 
         // Existing chapter management screen
@@ -49,10 +45,7 @@ public class MainFrame extends JFrame {
         
         setContentPane(tabs);
 
-        setFontRecursively(
-                getContentPane(),
-                new Font("Arial", Font.PLAIN, 30)
-        );
+        AppStyle.apply(tabs);
 
         applyComponentOrientation(
                 ComponentOrientation.RIGHT_TO_LEFT
@@ -64,7 +57,9 @@ public class MainFrame extends JFrame {
 
     private void setFontRecursively(Component component, Font font) {
 
-        component.setFont(font);
+    	if (component.getFont() == null || component.getFont() instanceof javax.swing.plaf.UIResource) {
+    	    component.setFont(font);
+    	}
 
         if (component instanceof Container) {
             Component[] children =
