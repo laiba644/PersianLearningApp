@@ -28,7 +28,7 @@ GlossaryUI glossaryPanel = new GlossaryUI(businessFacade);
 tabs.addTab("لغت", glossaryPanel);
 ExerciseConfigurationUI exercisePanel = new ExerciseConfigurationUI(businessFacade, events);
 tabs.addTab("مشقوں کا انتخاب", exercisePanel);
-UC5MultipleChoiceUI mcqPanel = new UC5MultipleChoiceUI();
+UC5MultipleChoiceUI mcqPanel = new UC5MultipleChoiceUI(businessFacade);
 tabs.addTab("کثیر الانتخابی سوالات", mcqPanel);
 setContentPane(tabs);
 AppStyle.apply(tabs);

@@ -1,16 +1,24 @@
 package edu.persianlearningapp.presentation;
 import java.awt.BorderLayout;
-
+import java.awt.Component;
+import java.awt.ComponentOrientation;
+import java.util.List;
 import javax.swing.BorderFactory;
+import javax.swing.DefaultListCellRenderer;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
+import javax.swing.JList;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-
 import edu.persianlearningapp.DTO.ChapterDTO;
+import edu.persianlearningapp.business.IBusinessFacade;
+import edu.persianlearningapp.dao.DataAccessException;
 public class UC5MultipleChoiceUI extends JPanel {
 private static final long serialVersionUID = 1L;
+private final IBusinessFacade businessFacade;
 private final JComboBox<ChapterDTO> chapterBox = new JComboBox<ChapterDTO>();
-public UC5MultipleChoiceUI() {
+public UC5MultipleChoiceUI(IBusinessFacade businessFacade) {
+this.businessFacade = businessFacade;
 setLayout(new BorderLayout(10, 10));
 setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
 JPanel topPanel = new JPanel(new BorderLayout(10, 15));
@@ -22,5 +30,32 @@ chapterPanel.add(new JLabel("باب منتخب کریں:"), BorderLayout.EAST);
 chapterPanel.add(chapterBox, BorderLayout.CENTER);
 topPanel.add(chapterPanel, BorderLayout.CENTER);
 add(topPanel, BorderLayout.NORTH);
+chapterBox.setRenderer(new DefaultListCellRenderer() {
+private static final long serialVersionUID = 1L;
+@Override
+public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean selected, boolean focused) {
+JLabel label = (JLabel) super.getListCellRendererComponent(list, value, index, selected, focused);
+if (value instanceof ChapterDTO) {
+ChapterDTO chapter = (ChapterDTO) value;
+label.setText(chapter.getId() + " | " + chapter.getTitle());
+}
+label.setComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
+return label;
+}
+});
+loadChapters();
+}
+private void loadChapters() {
+try {
+List<ChapterDTO> chapters = businessFacade.listChapters();
+chapterBox.removeAllItems();
+for (ChapterDTO chapter : chapters) {
+chapterBox.addItem(chapter);
+}
+chapterBox.setEnabled(!chapters.isEmpty());
+} catch (DataAccessException e) {
+chapterBox.setEnabled(false);
+JOptionPane.showMessageDialog(this, "ابواب لوڈ نہیں ہو سکے۔ ڈیٹا بیس کا کنکشن چیک کریں۔", "خرابی", JOptionPane.ERROR_MESSAGE);
+}
 }
 }
