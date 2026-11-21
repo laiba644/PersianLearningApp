@@ -64,6 +64,7 @@ public class UC7SentenceCompletionUI extends JPanel {
     private final Font rtlFont;
 
     private boolean loadingChapters = false;
+    private boolean orderChanged = false;
 
     public UC7SentenceCompletionUI(
             IBusinessFacade businessFacade,
@@ -288,11 +289,11 @@ public class UC7SentenceCompletionUI extends JPanel {
     private void moveSelectedQuestion(int direction) {
 
         int selectedRow = questionTable.getSelectedRow();
-
+        
         if (selectedRow < 0) {
             return;
         }
-
+        orderChanged = true;
         int targetRow = selectedRow + direction;
 
         if (targetRow < 0 || targetRow >= tableModel.getRowCount()) {
@@ -331,6 +332,7 @@ public class UC7SentenceCompletionUI extends JPanel {
         if (chapter == null) {
             return;
         }
+        
 
         try {
 
@@ -388,6 +390,8 @@ public class UC7SentenceCompletionUI extends JPanel {
                     this,
                     "سوالات کی ترتیب کامیابی سے محفوظ ہو گئی۔"
             );
+            
+            orderChanged = false;
 
         } catch (RuntimeException ex) {
 
@@ -796,7 +800,9 @@ public class UC7SentenceCompletionUI extends JPanel {
         );
 
         saveOrderButton.setEnabled(
-                hasChapter && tableModel.getRowCount() > 1
+                hasChapter
+                && tableModel.getRowCount() > 1
+                && orderChanged
         );
     }
 

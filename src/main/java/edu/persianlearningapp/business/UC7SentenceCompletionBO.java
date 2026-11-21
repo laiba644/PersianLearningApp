@@ -87,33 +87,39 @@ public class UC7SentenceCompletionBO {
         return question;
     }
 
-    private void validateQuestion(
-            UC7SentenceCompletionQuestionDTO question) {
 
-        if (question == null) {
-            throw new BusinessException("سوال کی معلومات فراہم کریں۔");
-        }
+private void validateQuestion(
+        UC7SentenceCompletionQuestionDTO question) {
 
-        String sentence = trim(question.getIncompleteSentence());
-        String modelCompletion = trim(question.getModelCompletion());
-
-        if (sentence.isEmpty()) {
-            throw new BusinessException(
-                    "نامکمل جملہ خالی نہیں ہو سکتا۔");
-        }
-
-        if (!containsMissingPosition(sentence)) {
-            throw new BusinessException(
-                    "جملے میں خالی جگہ واضح طور پر نشان زد کریں۔");
-        }
-
-        if (modelCompletion.isEmpty()) {
-            throw new BusinessException(
-                    "درست جواب فراہم کرنا ضروری ہے۔");
-        }
-
-        validateAlternatives(question.getAlternatives());
+    if (question == null) {
+        throw new BusinessException("سوال کی معلومات فراہم کریں۔");
     }
+
+    String sentence = trim(question.getIncompleteSentence());
+    String modelCompletion = trim(question.getModelCompletion());
+
+    if (sentence.isEmpty()) {
+        throw new BusinessException(
+                "نامکمل جملہ خالی نہیں ہو سکتا۔");
+    }
+
+    if (!containsMissingPosition(sentence)) {
+        throw new BusinessException(
+                "جملے میں خالی جگہ واضح طور پر نشان زد کریں۔");
+    }
+
+    if (modelCompletion.isEmpty()) {
+        throw new BusinessException(
+                "درست جواب فراہم کرنا ضروری ہے۔");
+    }
+
+    // Store normalized values in the DTO.
+    question.setIncompleteSentence(sentence);
+    question.setModelCompletion(modelCompletion);
+
+    validateAlternatives(question.getAlternatives());
+}
+
 
     private void validateAlternatives(
             List<AcceptedAlternative> alternatives) {
