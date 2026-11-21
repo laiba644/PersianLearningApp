@@ -8,6 +8,7 @@ import java.util.List;
 import javax.swing.BorderFactory;
 import javax.swing.ButtonGroup;
 import javax.swing.DefaultListCellRenderer;
+import javax.swing.DefaultListModel;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
@@ -18,6 +19,7 @@ import javax.swing.JRadioButton;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
+import javax.swing.ListSelectionModel;
 import edu.persianlearningapp.DTO.ChapterDTO;
 import edu.persianlearningapp.DTO.UC5AnswerOptionDTO;
 import edu.persianlearningapp.DTO.UC5MultipleChoiceQuestionDTO;
@@ -31,6 +33,9 @@ private final JComboBox<ChapterDTO> chapterBox = new JComboBox<ChapterDTO>();
 private final JTextArea promptArea = new JTextArea(4, 30);
 private final JPanel optionsPanel = new JPanel(new GridLayout(0, 1, 10, 10));
 private final ButtonGroup correctAnswerGroup = new ButtonGroup();
+private final DefaultListModel<UC5MultipleChoiceQuestionDTO> questionListModel = new DefaultListModel<UC5MultipleChoiceQuestionDTO>();
+private final JList<UC5MultipleChoiceQuestionDTO> questionList = new JList<UC5MultipleChoiceQuestionDTO>(questionListModel);
+private boolean loadingChapters;
 public UC5MultipleChoiceUI(IBusinessFacade businessFacade) {
 this.businessFacade = businessFacade;
 setLayout(new BorderLayout(10, 10));
@@ -83,6 +88,30 @@ label.setText(chapter.getId() + " | " + chapter.getTitle());
 }
 label.setComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
 return label;
+}
+});
+questionList.setVisibleRowCount(3);
+questionList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+questionList.setCellRenderer(new DefaultListCellRenderer()  {
+private static final long serialVersionUID = 1L;
+@Override
+public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean selected, boolean focused) {
+JLabel label = (JLabel) super.getListCellRendererComponent(list, value, index, selected, focused);
+if (value instanceof UC5MultipleChoiceQuestionDTO) {
+UC5MultipleChoiceQuestionDTO question = (UC5MultipleChoiceQuestionDTO) value;
+label.setText(question.getDisplayOrder() + " | " + question.getPrompt());
+}
+label.setComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
+return label;
+}
+});
+JPanel savedQuestionsPanel = new JPanel(new BorderLayout(10, 5));
+savedQuestionsPanel.add(new JLabel("محفوظ سوالات:"), BorderLayout.NORTH);
+savedQuestionsPanel.add(new JScrollPane(questionList), BorderLayout.CENTER);
+topPanel.add(savedQuestionsPanel, BorderLayout.SOUTH);
+chapterBox.addActionListener(event -> {
+if (!loadingChapters) {
+loadQuestions();
 }
 });
 loadChapters();
@@ -140,13 +169,16 @@ question.addOption(option);
 }
 try {
 businessFacade.createMCQ(question);
-clearQuestionForm();
-JOptionPane.showMessageDialog(this, "سوال محفوظ ہو گیا۔ آپ اگلا سوال درج کر سکتے ہیں۔", "محفوظ", JOptionPane.INFORMATION_MESSAGE);
 } catch (BusinessException e) {
 JOptionPane.showMessageDialog(this, e.getMessage(), "خرابی", JOptionPane.ERROR_MESSAGE);
+return;
 } catch (DataAccessException e) {
 JOptionPane.showMessageDialog(this, "سوال محفوظ نہیں ہو سکا۔ ڈیٹا بیس کا کنکشن چیک کریں۔", "خرابی", JOptionPane.ERROR_MESSAGE);
+return;
 }
+clearQuestionForm();
+JOptionPane.showMessageDialog(this, "سوال محفوظ ہو گیا۔ آپ اگلا سوال درج کر سکتے ہیں۔", "محفوظ", JOptionPane.INFORMATION_MESSAGE);
+loadQuestions();
 }
 private void clearQuestionForm() {
 promptArea.setText("");
@@ -162,14 +194,37 @@ addOptionRow();
 addOptionRow();
 promptArea.requestFocusInWindow();
 }
+private void loadQuestions() {
+questionListModel.clear();
+ChapterDTO chapter = (ChapterDTO) chapterBox.getSelectedItem();
+if (chapter == null) {
+return;
+}
+try {
+List<UC5MultipleChoiceQuestionDTO> questions = businessFacade.listMCQs(chapter.getId());
+for (UC5MultipleChoiceQuestionDTO question : questions) {
+questionListModel.addElement(question);
+}
+} catch (BusinessException e) {
+JOptionPane.showMessageDialog(this, e.getMessage(), "خرابی", JOptionPane.ERROR_MESSAGE);
+} catch (DataAccessException e) {
+JOptionPane.showMessageDialog(this, "سوالات کی فہرست لوڈ نہیں ہو سکی۔", "خرابی", JOptionPane.ERROR_MESSAGE);
+}
+}
 private void loadChapters() {
 try {
 List<ChapterDTO> chapters = businessFacade.listChapters();
+loadingChapters = true;
+try {
 chapterBox.removeAllItems();
 for (ChapterDTO chapter : chapters) {
 chapterBox.addItem(chapter);
 }
+} finally {
+loadingChapters = false;
+}
 chapterBox.setEnabled(!chapters.isEmpty());
+loadQuestions();
 } catch (DataAccessException e) {
 chapterBox.setEnabled(false);
 JOptionPane.showMessageDialog(this, "ابواب لوڈ نہیں ہو سکے۔ ڈیٹا بیس کا کنکشن چیک کریں۔", "خرابی", JOptionPane.ERROR_MESSAGE);
