@@ -123,4 +123,60 @@ question.getOptions().get(0).setOptionId((short) 10);
 question.getOptions().get(1).setOptionId((short) 11);
 assertDoesNotThrow(() -> business.validateQuestion(question));
 }
+@Test
+void nullPromptIsRejected() {
+UC5MultipleChoiceQuestionDTO question = withValidOptions(validQuestionBuilder().prompt(null).build());
+assertThrows(BusinessException.class, () -> business.validateQuestion(question));
+}
+@Test
+void emptyPromptIsRejected() {
+UC5MultipleChoiceQuestionDTO question = withValidOptions(validQuestionBuilder().prompt("").build());
+assertThrows(BusinessException.class, () -> business.validateQuestion(question));
+}
+@Test
+void tabsAndNewlinesPromptIsRejected() {
+UC5MultipleChoiceQuestionDTO question = withValidOptions(validQuestionBuilder().prompt("\t\n").build());
+assertThrows(BusinessException.class, () -> business.validateQuestion(question));
+}
+@Test
+void nonBreakingSpacePromptIsRejected() {
+UC5MultipleChoiceQuestionDTO question = withValidOptions(validQuestionBuilder().prompt("\u00A0").build());
+assertThrows(BusinessException.class, () -> business.validateQuestion(question));
+}
+@Test
+void promptWithSurroundingWhitespaceIsAccepted() {
+UC5MultipleChoiceQuestionDTO question = withValidOptions(validQuestionBuilder().prompt(" \tکتاب کا مطلب کیا ہے؟\n").build());
+assertDoesNotThrow(() -> business.validateQuestion(question));
+}
+@Test
+void nullOptionTextIsRejected() {
+UC5MultipleChoiceQuestionDTO question = withValidOptions(validQuestionBuilder().build());
+question.getOptions().get(1).setOptionText(null);
+assertThrows(BusinessException.class, () -> business.validateQuestion(question));
+}
+@Test
+void emptyOptionTextIsRejected() {
+UC5MultipleChoiceQuestionDTO question = withValidOptions(validQuestionBuilder().build());
+question.getOptions().get(1).setOptionText("");
+assertThrows(BusinessException.class, () -> business.validateQuestion(question));
+}
+@Test
+void negativeOptionOrderIsRejected() {
+UC5MultipleChoiceQuestionDTO question = withValidOptions(validQuestionBuilder().build());
+question.getOptions().get(1).setDisplayOrder((short) -1);
+assertThrows(BusinessException.class, () -> business.validateQuestion(question));
+}
+@Test
+void maximumPositiveOptionOrderIsAccepted() {
+UC5MultipleChoiceQuestionDTO question = withValidOptions(validQuestionBuilder().build());
+question.getOptions().get(1).setDisplayOrder(Short.MAX_VALUE);
+assertDoesNotThrow(() -> business.validateQuestion(question));
+}
+@Test
+void correctAnswerInLastOptionIsAccepted() {
+UC5MultipleChoiceQuestionDTO question = withValidOptions(validQuestionBuilder().build());
+question.getOptions().get(0).setCorrect(false);
+question.getOptions().get(1).setCorrect(true);
+assertDoesNotThrow(() -> business.validateQuestion(question));
+}
 }
