@@ -13,16 +13,17 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-public class StructureBO {
+public class UC2StructureBO implements IUC2StructureBO {
 
     private final IDALFacade dal;
 
-    public StructureBO(IDALFacade dal) {
+    public UC2StructureBO(IDALFacade dal) {
         if (dal == null) {
             throw new IllegalArgumentException("DAL facade is required.");
         }
         this.dal = dal;
     }
+    @Override
     public List<ChapterComponentDTO> getStructure(int chapterId) {
         requirePositiveId(chapterId);
         requireChapterExists(chapterId);
@@ -35,6 +36,7 @@ public class StructureBO {
         }
         return components;
     }
+    @Override
     public void saveStructure(
             int chapterId,
             List<ChapterComponentDTO> components) {

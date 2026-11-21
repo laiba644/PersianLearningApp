@@ -12,7 +12,7 @@ import edu.persianlearningapp.DTO.UC7SentenceCompletionQuestionDTO;
 class UC7SentenceCompletionBOTest {
 
     private UC7FakeFacadeStub dal;
-    private UC7SentenceCompletionBO bo;
+    private IUC7SentenceCompletionBO bo;
 
     @BeforeEach
     void setUp() {

@@ -13,18 +13,18 @@ import edu.persianlearningapp.observer.LearningEventSource;
 import edu.persianlearningapp.observer.Observable;
 import edu.persianlearningapp.observer.Observer;
 
-public class ChapterBOTest {
+public class UC1ChapterBOTest {
 
     private RecordingDAL dal;
     private LearningEventSource events;
-    private ChapterBO chapterBO;
+    private IUC1ChapterBO chapterBO;
     private int eventCount;
 
     @BeforeEach
     public void setUp() {
         dal = new RecordingDAL();
         events = new LearningEventSource();
-        chapterBO = new ChapterBO(dal, events);
+        chapterBO = new UC1ChapterBO(dal, events);
         eventCount = 0;
 
         events.addObserver(new Observer() {
@@ -180,7 +180,7 @@ public class ChapterBOTest {
     }
 
     /**
-     * Small in-memory DAL for ChapterBO unit tests.
+     * Small in-memory DAL for UC1ChapterBO unit tests.
      * It records chapter operations and does not use MySQL.
      */
     private static class RecordingDAL extends StubDALFacade {
