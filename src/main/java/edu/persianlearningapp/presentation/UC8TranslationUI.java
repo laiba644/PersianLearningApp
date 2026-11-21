@@ -14,6 +14,7 @@ import edu.persianlearningapp.observer.Observable;
 import edu.persianlearningapp.observer.Observer;
 
 import edu.persianlearningapp.DTO.ChapterDTO;
+import edu.persianlearningapp.DTO.AcceptedAlternative;
 import edu.persianlearningapp.DTO.UC8TranslationQuestionDTO;
 import edu.persianlearningapp.business.IBusinessFacade;
 
@@ -142,6 +143,14 @@ public class UC8TranslationUI extends JPanel implements Observer {
         form.add(new JScrollPane(source));
         form.add(new JLabel("نمونہ ترجمہ"));
         form.add(new JScrollPane(model));
+        DefaultListModel<String> alternatives = new DefaultListModel<>();
+        if (original != null) {
+            for (AcceptedAlternative answer : original.getAlternatives()) {
+                alternatives.addElement(answer.getAnswerText());
+            }
+        }
+        form.add(new JLabel("متبادل تراجم (اختیاری)"));
+        form.add(alternativesPanel(alternatives));
         form.add(message);
         form.applyComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
         String title = "ترجمے کا سوال — " + chapter.getTitle();
@@ -152,10 +161,13 @@ public class UC8TranslationUI extends JPanel implements Observer {
                 UC8TranslationQuestionDTO draft = new UC8TranslationQuestionDTO(
                         original == null ? 0 : original.getQuestionId(), chapter.getId(),
                         source.getText(), model.getText(), original == null ? 0 : original.getDisplayOrder());
+                for (int i = 0; i < alternatives.size(); i++) {
+                    draft.addAlternative(new AcceptedAlternative(0, draft.getQuestionId(),
+                            alternatives.get(i), i + 1));
+                }
                 if (original == null) {
                     facade.addTranslationQuestion(draft);
                 } else {
-                    draft.setAlternatives(original.getAlternatives());
                     facade.updateTranslationQuestion(draft);
                 }
                 loadQuestions();
@@ -165,6 +177,80 @@ public class UC8TranslationUI extends JPanel implements Observer {
             } catch (RuntimeException ex) {
                 message.setText("سوال محفوظ نہیں ہو سکا۔ دوبارہ کوشش کریں۔");
             }
+        }
+    }
+
+    private JPanel alternativesPanel(DefaultListModel<String> answers) {
+        JPanel panel = new JPanel(new BorderLayout());
+        JList<String> list = new JList<>(answers);
+        list.setVisibleRowCount(3);
+        list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        panel.add(new JScrollPane(list), BorderLayout.CENTER);
+        JPanel controls = new JPanel(new FlowLayout(FlowLayout.LEADING));
+        JButton add = new JButton("شامل کریں");
+        JButton edit = new JButton("ترمیم");
+        JButton remove = new JButton("حذف");
+        JButton up = new JButton("اوپر");
+        JButton down = new JButton("نیچے");
+        controls.add(add);
+        controls.add(edit);
+        controls.add(remove);
+        controls.add(up);
+        controls.add(down);
+        panel.add(controls, BorderLayout.SOUTH);
+        Runnable updateButtons = () -> {
+            int index = list.getSelectedIndex();
+            edit.setEnabled(index >= 0);
+            remove.setEnabled(index >= 0);
+            up.setEnabled(index > 0);
+            down.setEnabled(index >= 0 && index + 1 < answers.size());
+        };
+        list.addListSelectionListener(event -> updateButtons.run());
+        add.addActionListener(event -> editAlternative(list, answers, -1));
+        edit.addActionListener(event -> editAlternative(list, answers, list.getSelectedIndex()));
+        up.addActionListener(event -> moveAlternative(list, answers, -1));
+        down.addActionListener(event -> moveAlternative(list, answers, 1));
+        remove.addActionListener(event -> {
+            int index = list.getSelectedIndex();
+            String[] choices = {"حذف کریں", "منسوخ کریں"};
+            if (JOptionPane.showOptionDialog(panel, list.getSelectedValue(), "یہ متبادل ترجمہ حذف کریں؟",
+                    JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, choices, choices[1]) == 0) {
+                answers.remove(index);
+                list.setSelectedIndex(Math.min(index, answers.size() - 1));
+                updateButtons.run();
+            }
+        });
+        updateButtons.run();
+        return panel;
+    }
+
+    private void moveAlternative(JList<String> list, DefaultListModel<String> answers, int offset) {
+        int from = list.getSelectedIndex();
+        int to = from + offset;
+        String answer = answers.remove(from);
+        answers.add(to, answer);
+        list.setSelectedIndex(to);
+        list.ensureIndexIsVisible(to);
+    }
+
+    private void editAlternative(JList<String> list, DefaultListModel<String> answers, int index) {
+        JLabel feedback = new JLabel(" ");
+        JTextArea field = textField(index < 0 ? "" : answers.get(index), feedback);
+        JPanel editor = new JPanel(new BorderLayout());
+        editor.add(new JScrollPane(field), BorderLayout.CENTER);
+        editor.add(feedback, BorderLayout.SOUTH);
+        editor.applyComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
+        String[] choices = {"قبول کریں", "منسوخ کریں"};
+        if (JOptionPane.showOptionDialog(list, editor, "متبادل ترجمہ", JOptionPane.DEFAULT_OPTION,
+                JOptionPane.PLAIN_MESSAGE, null, choices, choices[0]) == 0) {
+            if (index < 0) {
+                index = answers.size();
+                answers.addElement(field.getText());
+            } else {
+                answers.set(index, field.getText());
+            }
+            list.setSelectedIndex(index);
+            list.ensureIndexIsVisible(index);
         }
     }
 
