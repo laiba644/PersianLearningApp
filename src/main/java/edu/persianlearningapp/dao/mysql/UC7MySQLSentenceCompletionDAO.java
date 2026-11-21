@@ -77,6 +77,10 @@ public class UC7MySQLSentenceCompletionDAO
             "DELETE FROM exercise_questions "
             + "WHERE question_id = ? AND chapter_id = ? "
             + "AND exercise_type = 'SENTENCE_COMPLETION'";
+    private static final String SQL_GET_NEXT_DISPLAY_ORDER =
+            "SELECT COALESCE(MAX(display_order), 0) + 1 "
+            + "FROM exercise_questions "
+            + "WHERE chapter_id = ?";
 
     @Override
     public List<UC7SentenceCompletionQuestionDTO> findByChapterId(
@@ -168,7 +172,12 @@ public class UC7MySQLSentenceCompletionDAO
                     statement.setInt(1, question.getChapterId());
                     statement.setString(
                             2, question.getIncompleteSentence());
-                    statement.setInt(3, question.getDisplayOrder());
+                    int nextDisplayOrder = getNextDisplayOrder(
+                            connection,
+                            question.getChapterId()
+                    );
+
+                    statement.setInt(3, nextDisplayOrder);
 
                     statement.executeUpdate();
 
@@ -349,6 +358,24 @@ public class UC7MySQLSentenceCompletionDAO
                 statement.executeUpdate();
             }
         }
+    }
+    
+    private int getNextDisplayOrder(Connection connection, int chapterId) throws SQLException {
+
+        try (PreparedStatement statement =
+                connection.prepareStatement(SQL_GET_NEXT_DISPLAY_ORDER)) {
+
+            statement.setInt(1, chapterId);
+
+            try (ResultSet results = statement.executeQuery()) {
+
+                if (results.next()) {
+                    return results.getInt(1);
+                }
+            }
+        }
+
+        throw new SQLException("Could not determine question display order.");
     }
 
     private void insertAlternatives(
