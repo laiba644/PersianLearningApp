@@ -92,7 +92,7 @@ return label;
 });
 questionList.setVisibleRowCount(3);
 questionList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-questionList.setCellRenderer(new DefaultListCellRenderer()  {
+questionList.setCellRenderer(new DefaultListCellRenderer() {
 private static final long serialVersionUID = 1L;
 @Override
 public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean selected, boolean focused) {
@@ -108,6 +108,11 @@ return label;
 JPanel savedQuestionsPanel = new JPanel(new BorderLayout(10, 5));
 savedQuestionsPanel.add(new JLabel("محفوظ سوالات:"), BorderLayout.NORTH);
 savedQuestionsPanel.add(new JScrollPane(questionList), BorderLayout.CENTER);
+JButton viewButton = new JButton("سوال دیکھیں");
+JPanel questionButtons = new JPanel(new FlowLayout(FlowLayout.CENTER));
+questionButtons.add(viewButton);
+savedQuestionsPanel.add(questionButtons, BorderLayout.SOUTH);
+viewButton.addActionListener(event -> viewQuestion());
 topPanel.add(savedQuestionsPanel, BorderLayout.SOUTH);
 chapterBox.addActionListener(event -> {
 if (!loadingChapters) {
@@ -179,6 +184,39 @@ return;
 clearQuestionForm();
 JOptionPane.showMessageDialog(this, "سوال محفوظ ہو گیا۔ آپ اگلا سوال درج کر سکتے ہیں۔", "محفوظ", JOptionPane.INFORMATION_MESSAGE);
 loadQuestions();
+}
+private void viewQuestion() {
+ChapterDTO chapter = (ChapterDTO) chapterBox.getSelectedItem();
+UC5MultipleChoiceQuestionDTO selected = questionList.getSelectedValue();
+if (chapter == null || selected == null) {
+JOptionPane.showMessageDialog(this, "فہرست سے ایک سوال منتخب کریں۔", "اطلاع", JOptionPane.INFORMATION_MESSAGE);
+return;
+}
+try {
+UC5MultipleChoiceQuestionDTO question = businessFacade.getMCQ(chapter.getId(), selected.getQuestionId());
+StringBuilder details = new StringBuilder();
+details.append("سوال: ").append(question.getPrompt()).append("\n\n");
+for (UC5AnswerOptionDTO option : question.getOptions()) {
+details.append(option.getDisplayOrder()).append("۔ ").append(option.getOptionText());
+if (option.isCorrect()) {
+details.append("  (درست جواب)");
+}
+details.append("\n");
+}
+JTextArea detailsArea = new JTextArea(10, 35);
+detailsArea.setText(details.toString());
+detailsArea.setEditable(false);
+detailsArea.setLineWrap(true);
+detailsArea.setWrapStyleWord(true);
+detailsArea.setCaretPosition(0);
+JScrollPane detailsScrollPane = new JScrollPane(detailsArea);
+AppStyle.apply(detailsScrollPane);
+JOptionPane.showMessageDialog(this, detailsScrollPane, "سوال کی تفصیل", JOptionPane.PLAIN_MESSAGE);
+} catch (BusinessException e) {
+JOptionPane.showMessageDialog(this, e.getMessage(), "خرابی", JOptionPane.ERROR_MESSAGE);
+} catch (DataAccessException e) {
+JOptionPane.showMessageDialog(this, "سوال کی تفصیل لوڈ نہیں ہو سکی۔", "خرابی", JOptionPane.ERROR_MESSAGE);
+}
 }
 private void clearQuestionForm() {
 promptArea.setText("");
