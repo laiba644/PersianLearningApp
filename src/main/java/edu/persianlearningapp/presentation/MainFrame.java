@@ -51,7 +51,8 @@ public class MainFrame extends JFrame {
         UC7SentenceCompletionUI sentenceCompletionPanel =
                 new UC7SentenceCompletionUI(
                         businessFacade,
-                        sentenceCompletionBO
+                        sentenceCompletionBO,
+                        events
                 );
 
         tabs.addTab("جملے مکمل کریں", sentenceCompletionPanel);

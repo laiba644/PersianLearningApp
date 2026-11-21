@@ -2,6 +2,11 @@
 package edu.persianlearningapp.presentation;
 
 import java.awt.BorderLayout;
+import javax.swing.SwingUtilities;
+
+import edu.persianlearningapp.observer.LearningEventSource;
+import edu.persianlearningapp.observer.Observable;
+import edu.persianlearningapp.observer.Observer;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridBagConstraints;
@@ -34,7 +39,7 @@ import edu.persianlearningapp.business.IBusinessFacade;
 import edu.persianlearningapp.business.UC7SentenceCompletionBO;
 import edu.persianlearningapp.dao.DataAccessException;
 
-public class UC7SentenceCompletionUI extends JPanel {
+public class UC7SentenceCompletionUI extends JPanel implements Observer{
 
     private static final int COL_ID = 0;
     private static final int COL_SENTENCE = 1;
@@ -62,6 +67,8 @@ public class UC7SentenceCompletionUI extends JPanel {
     private final JButton moveDownButton;
     private final JButton saveOrderButton;
     private final Font rtlFont;
+    
+    private final LearningEventSource eventSource;
 
     private boolean loadingChapters = false;
     private boolean orderChanged = false;
@@ -69,10 +76,12 @@ public class UC7SentenceCompletionUI extends JPanel {
 
     public UC7SentenceCompletionUI(
             IBusinessFacade businessFacade,
-            UC7SentenceCompletionBO sentenceCompletionBO) {
+            UC7SentenceCompletionBO sentenceCompletionBO,
+            LearningEventSource eventSource) {
 
         this.businessFacade = businessFacade;
         this.sentenceCompletionBO = sentenceCompletionBO;
+        this.eventSource = eventSource;
         this.rtlFont = new Font("Arial", Font.PLAIN, 18);
 
         tableModel = new DefaultTableModel(
@@ -116,6 +125,9 @@ public class UC7SentenceCompletionUI extends JPanel {
         add(buildSouthPanel(), BorderLayout.SOUTH);
         
         configureActions();
+        eventSource.addObserver(this);
+
+        
         loadChapters();
         updateButtons();
     }
@@ -926,6 +938,20 @@ public class UC7SentenceCompletionUI extends JPanel {
         showError(message);
     }
 
+    @Override
+    public void update(Observable subject) {
+
+        if (SwingUtilities.isEventDispatchThread()) {
+            loadChapters();
+        } else {
+            SwingUtilities.invokeLater(new Runnable() {
+                @Override
+                public void run() {
+                    loadChapters();
+                }
+            });
+        }
+    }
 
 private boolean resolvePendingOrder() {
 
