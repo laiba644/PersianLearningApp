@@ -52,6 +52,16 @@ public class MainFrame extends JFrame {
         UC7SentenceCompletionUI sentenceCompletionPanel =
                 new UC7SentenceCompletionUI(businessFacade, sentenceCompletionBO, events);
         tabs.addTab("جملے مکمل کریں", sentenceCompletionPanel);
+        UC8TranslationUI translationPanel = new UC8TranslationUI(businessFacade);
+        events.addObserver(translationPanel);
+        tabs.addTab("ترجمے کے سوالات", translationPanel);
+        tabs.addChangeListener(event -> {
+            if (tabs.getSelectedComponent() == translationPanel) {
+                translationPanel.refreshChapters();
+            }
+        });
+        setContentPane(tabs);
+     
 
         setContentPane(tabs);
         AppStyle.apply(tabs);

@@ -6,6 +6,7 @@ import edu.persianlearningapp.DTO.ComponentContentDTO;
 import edu.persianlearningapp.DTO.GlossaryEntryDTO;
 import edu.persianlearningapp.DTO.LearningMode;
 import edu.persianlearningapp.DTO.ExerciseConfigurationDTO;
+import edu.persianlearningapp.DTO.UC8TranslationQuestionDTO;
 import java.util.List;
 import edu.persianlearningapp.observer.Observer;
 public class BusinessFacade implements IBusinessFacade {
@@ -15,15 +16,22 @@ public class BusinessFacade implements IBusinessFacade {
     private final GlossaryBO glossaryBO;
     private final ExerciseConfigurationBO exerciseConfigurationBO;
     private final QuestionOrderBO questionOrderBO;
-    private final IUC5MultipleChoiceBO mcqBO;
-    public BusinessFacade(ChapterBO chapterBO, StructureBO structureBO, ContentBO contentBO, GlossaryBO glossaryBO, ExerciseConfigurationBO exerciseConfigurationBO, QuestionOrderBO questionOrderBO, IUC5MultipleChoiceBO mcqBO) {
+private final IUC5MultipleChoiceBO mcqBO;
+private final UC8TranslationBO translationBO;
+
+public BusinessFacade(ChapterBO chapterBO, StructureBO structureBO,
+        ContentBO contentBO, GlossaryBO glossaryBO,
+        ExerciseConfigurationBO exerciseConfigurationBO,
+        QuestionOrderBO questionOrderBO, IUC5MultipleChoiceBO mcqBO,
+        UC8TranslationBO translationBO) {
         this.chapterBO = chapterBO;
         this.structureBO = structureBO;
         this.contentBO = contentBO;
         this.glossaryBO = glossaryBO;
         this.exerciseConfigurationBO = exerciseConfigurationBO;
         this.questionOrderBO = questionOrderBO;
-        this.mcqBO = mcqBO;
+        this.translationBO = translationBO;
+        this.mcqBO = mcqBO;   
     }
 
     @Override
@@ -133,6 +141,36 @@ public class BusinessFacade implements IBusinessFacade {
     @Override
     public void removeObserver(Observer observer) {
         glossaryBO.getEventSource().removeObserver(observer);
+    }
+
+    @Override
+    public boolean isTranslationEnabled(int chapterId) {
+        return translationBO.isTranslationEnabled(chapterId);
+    }
+
+    @Override
+    public List<UC8TranslationQuestionDTO> listTranslationQuestions(int chapterId) {
+        return translationBO.listQuestions(chapterId);
+    }
+
+    @Override
+    public UC8TranslationQuestionDTO getTranslationQuestion(int questionId) {
+        return translationBO.getQuestion(questionId);
+    }
+
+    @Override
+    public int addTranslationQuestion(UC8TranslationQuestionDTO question) {
+        return translationBO.addQuestion(question);
+    }
+
+    @Override
+    public void updateTranslationQuestion(UC8TranslationQuestionDTO question) {
+        translationBO.updateQuestion(question);
+    }
+
+    @Override
+    public void deleteTranslationQuestion(int chapterId, int questionId, boolean confirmed) {
+        translationBO.deleteQuestion(chapterId, questionId, confirmed);
     }
     @Override
     public int createMCQ(UC5MultipleChoiceQuestionDTO question) {

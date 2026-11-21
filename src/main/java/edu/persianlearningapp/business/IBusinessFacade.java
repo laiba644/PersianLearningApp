@@ -6,6 +6,7 @@ import edu.persianlearningapp.DTO.ComponentContentDTO;
 import edu.persianlearningapp.DTO.GlossaryEntryDTO;
 import edu.persianlearningapp.DTO.LearningMode;
 import edu.persianlearningapp.DTO.ExerciseConfigurationDTO;
+import edu.persianlearningapp.DTO.UC8TranslationQuestionDTO;
 import java.util.List;
 import edu.persianlearningapp.observer.Observer;
 public interface IBusinessFacade {
@@ -34,6 +35,13 @@ public interface IBusinessFacade {
     void saveQuestionOrder(int chapterId, List<Integer> questionIds);
     void addObserver(Observer observer);
     void removeObserver(Observer observer);
+
+    boolean isTranslationEnabled(int chapterId);
+    List<UC8TranslationQuestionDTO> listTranslationQuestions(int chapterId);
+    UC8TranslationQuestionDTO getTranslationQuestion(int questionId);
+    int addTranslationQuestion(UC8TranslationQuestionDTO question);
+    void updateTranslationQuestion(UC8TranslationQuestionDTO question);
+    void deleteTranslationQuestion(int chapterId, int questionId, boolean confirmed);
     int createMCQ(UC5MultipleChoiceQuestionDTO question);
     List<UC5MultipleChoiceQuestionDTO> listMCQs(int chapterId);
     UC5MultipleChoiceQuestionDTO getMCQ(int chapterId, int questionId);

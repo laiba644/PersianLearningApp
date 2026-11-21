@@ -9,6 +9,7 @@ import edu.persianlearningapp.dao.IDALFacade;
 import edu.persianlearningapp.dao.IExerciseConfigurationDAO;
 import edu.persianlearningapp.dao.IQuestionOrderDAO;
 import edu.persianlearningapp.dao.IUC5MultipleChoiceDAO;
+import edu.persianlearningapp.dao.IUC8TranslationDAO;
 import edu.persianlearningapp.dao.IUC7SentenceCompletionDAO;
 
 public class MySQLDAOFactory extends AbstractDAOFactory {
@@ -25,10 +26,11 @@ public class MySQLDAOFactory extends AbstractDAOFactory {
     	return new MySQLGlossaryDAO();
     	}
     public IDALFacade createDALFacade() {
-        return new DALFacade(createChapterDAO(), createComponentDAO(),
-                createComponentContentDAO(), createGlossaryDAO(),
-                createExerciseConfigurationDAO(), createQuestionOrderDAO(),
-                createUC5MultipleChoiceDAO(), createUC7SentenceCompletionDAO());
+    return new DALFacade(
+            createChapterDAO(), createComponentDAO(), createComponentContentDAO(),
+            createGlossaryDAO(), createExerciseConfigurationDAO(), createQuestionOrderDAO(),
+            createUC5MultipleChoiceDAO(), createUC7SentenceCompletionDAO(),
+            createUC8TranslationDAO());
     }
     public IExerciseConfigurationDAO createExerciseConfigurationDAO() {
         return new MySQLExerciseConfigurationDAO();
@@ -44,6 +46,11 @@ public class MySQLDAOFactory extends AbstractDAOFactory {
     @Override
     public IUC7SentenceCompletionDAO createUC7SentenceCompletionDAO() {
         return new UC7MySQLSentenceCompletionDAO();
+    }
+
+    @Override
+    public IUC8TranslationDAO createUC8TranslationDAO() {
+        return new UC8MySQLTranslationDAO();
     }
 }
 

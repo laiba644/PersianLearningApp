@@ -8,6 +8,8 @@ public interface DAOFactory {
     IDALFacade createDALFacade();
     IExerciseConfigurationDAO createExerciseConfigurationDAO();
     IQuestionOrderDAO createQuestionOrderDAO();
+    UC7SentenceCompletionDAO createUC7SentenceCompletionDAO();
+    IUC8TranslationDAO createUC8TranslationDAO();
     IUC5MultipleChoiceDAO createUC5MultipleChoiceDAO();
-    IUC7SentenceCompletionDAO createUC7SentenceCompletionDAO();
+    
 }
