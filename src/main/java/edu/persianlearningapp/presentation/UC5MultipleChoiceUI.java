@@ -2,19 +2,21 @@ package edu.persianlearningapp.presentation;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.ComponentOrientation;
+import java.awt.FlowLayout;
+import java.awt.GridLayout;
 import java.util.List;
 import javax.swing.BorderFactory;
+import javax.swing.ButtonGroup;
 import javax.swing.DefaultListCellRenderer;
+import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JRadioButton;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
-import java.awt.GridLayout;
-import javax.swing.ButtonGroup;
-import javax.swing.JRadioButton;
 import javax.swing.JTextField;
 import edu.persianlearningapp.DTO.ChapterDTO;
 import edu.persianlearningapp.business.IBusinessFacade;
@@ -49,6 +51,11 @@ formPanel.add(questionPanel, BorderLayout.NORTH);
 JPanel answersPanel = new JPanel(new BorderLayout(10, 10));
 answersPanel.add(new JLabel("اختیارات درج کریں اور درست جواب منتخب کریں:"), BorderLayout.NORTH);
 answersPanel.add(optionsPanel, BorderLayout.CENTER);
+JButton addOptionButton = new JButton("اختیار شامل کریں");
+JPanel optionButtons = new JPanel(new FlowLayout(FlowLayout.CENTER));
+optionButtons.add(addOptionButton);
+answersPanel.add(optionButtons, BorderLayout.SOUTH);
+addOptionButton.addActionListener(event -> addOptionRow());
 formPanel.add(answersPanel, BorderLayout.CENTER);
 addOptionRow();
 addOptionRow();
@@ -69,6 +76,10 @@ return label;
 loadChapters();
 }
 private void addOptionRow() {
+if (optionsPanel.getComponentCount() >= Short.MAX_VALUE) {
+JOptionPane.showMessageDialog(this, "اختیارات کی تعداد مقررہ حد تک پہنچ گئی ہے۔", "اطلاع", JOptionPane.INFORMATION_MESSAGE);
+return;
+}
 JPanel row = new JPanel(new BorderLayout(10, 0));
 JTextField optionText = new JTextField(25);
 JRadioButton correctButton = new JRadioButton("درست جواب");
@@ -76,6 +87,9 @@ correctAnswerGroup.add(correctButton);
 row.add(optionText, BorderLayout.CENTER);
 row.add(correctButton, BorderLayout.EAST);
 optionsPanel.add(row);
+AppStyle.apply(row);
+optionsPanel.revalidate();
+optionsPanel.repaint();
 }
 private void loadChapters() {
 try {
