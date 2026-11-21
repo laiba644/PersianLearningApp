@@ -144,11 +144,19 @@ row.putClientProperty("optionId", optionId);
 JTextField optionText = new JTextField(text, 25);
 JRadioButton correctButton = new JRadioButton("درست جواب");
 JButton removeButton = new JButton("ہٹائیں");
+JButton upButton = new JButton("اوپر");
+JButton downButton = new JButton("نیچے");
+JPanel rowButtons = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 0));
+rowButtons.add(upButton);
+rowButtons.add(downButton);
+rowButtons.add(removeButton);
 correctAnswerGroup.add(correctButton);
 correctButton.setSelected(correct);
 row.add(optionText, BorderLayout.CENTER);
 row.add(correctButton, BorderLayout.EAST);
-row.add(removeButton, BorderLayout.WEST);
+row.add(rowButtons, BorderLayout.WEST);
+upButton.addActionListener(event -> moveOption(row, -1));
+downButton.addActionListener(event -> moveOption(row, 1));
 removeButton.addActionListener(event -> {
 if (optionsPanel.getComponentCount() <= 2) {
 JOptionPane.showMessageDialog(this, "کم از کم دو اختیارات ضروری ہیں۔", "اطلاع", JOptionPane.INFORMATION_MESSAGE);
@@ -168,6 +176,19 @@ optionsPanel.repaint();
 });
 optionsPanel.add(row);
 AppStyle.apply(row);
+optionsPanel.revalidate();
+optionsPanel.repaint();
+}
+private void moveOption(JPanel row, int direction) {
+int currentIndex = optionsPanel.getComponentZOrder(row);
+if (currentIndex < 0) {
+return;
+}
+int newIndex = currentIndex + direction;
+if (newIndex < 0 || newIndex >= optionsPanel.getComponentCount()) {
+return;
+}
+optionsPanel.setComponentZOrder(row, newIndex);
 optionsPanel.revalidate();
 optionsPanel.repaint();
 }
