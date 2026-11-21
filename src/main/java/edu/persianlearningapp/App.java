@@ -10,6 +10,7 @@ import edu.persianlearningapp.business.GlossaryBO;
 import edu.persianlearningapp.business.QuestionOrderBO;
 import edu.persianlearningapp.business.StructureBO;
 import edu.persianlearningapp.business.UC7SentenceCompletionBO;
+import edu.persianlearningapp.business.UC8TranslationBO;
 import edu.persianlearningapp.dao.AbstractDAOFactory;
 import edu.persianlearningapp.dao.IDALFacade;
 import edu.persianlearningapp.dao.mysql.MySQLDAOFactory;
@@ -27,7 +28,9 @@ public class App {
         ExerciseConfigurationBO exerciseConfigurationBO =new ExerciseConfigurationBO(dal);
         QuestionOrderBO questionOrderBO = new QuestionOrderBO(dal);
         UC7SentenceCompletionBO sentenceCompletionBO = new UC7SentenceCompletionBO(dal);
-        BusinessFacade businessFacade = new BusinessFacade(chapterBO, structurebo, contentBO, glossaryBO, exerciseConfigurationBO, questionOrderBO);
+        UC8TranslationBO translationBO = new UC8TranslationBO(dal);
+        BusinessFacade businessFacade = new BusinessFacade(chapterBO, structurebo, contentBO,
+                glossaryBO, exerciseConfigurationBO, questionOrderBO, translationBO);
         SwingUtilities.invokeLater(new Runnable() {
             public void run() {
                 MainFrame frame = new MainFrame(businessFacade, events, sentenceCompletionBO);
