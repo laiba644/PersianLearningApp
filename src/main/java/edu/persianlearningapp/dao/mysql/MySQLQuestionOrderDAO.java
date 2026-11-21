@@ -78,7 +78,12 @@ public class MySQLQuestionOrderDAO implements IQuestionOrderDAO {
                 }
             }
         } catch (SQLException e) {
-            throw new DataAccessException("Could not save question order.", e);
+            e.printStackTrace();
+
+            throw new DataAccessException(
+                    "Could not save question order: " + e.getMessage(),
+                    e
+            );
         }
     }
     private void lockChapter(Connection connection, int chapterId) throws SQLException {

@@ -12,13 +12,15 @@ public class DALFacade implements IDALFacade {
     private final GlossaryDAO glossary;
     private final IExerciseConfigurationDAO configuration;
     private final IQuestionOrderDAO questionOrder;
-    public DALFacade(ChapterDAO chapters, ComponentDAO components, ComponentContentDAO content, GlossaryDAO glossary, IExerciseConfigurationDAO configuration, IQuestionOrderDAO questionOrder) {
+    private final UC7SentenceCompletionDAO sentenceCompletion;
+    public DALFacade(ChapterDAO chapters, ComponentDAO components, ComponentContentDAO content, GlossaryDAO glossary, IExerciseConfigurationDAO configuration, IQuestionOrderDAO questionOrder, UC7SentenceCompletionDAO sentenceCompletion) {
         this.chapters = chapters;
         this.components = components;
         this.content = content;
         this.glossary = glossary;
         this.configuration = configuration;
         this.questionOrder = questionOrder;
+        this.sentenceCompletion = sentenceCompletion;
     }
     public int insert(ChapterDTO value) { 
     	return chapters.insert(value);
@@ -84,5 +86,31 @@ public class DALFacade implements IDALFacade {
     @Override
     public void saveQuestionOrder(int chapterId, List<Integer> questionIds) {
         questionOrder.saveQuestionOrder(chapterId, questionIds);
+    }
+    @Override
+    public List<UC7SentenceCompletionQuestionDTO> findByChapterId(
+            int chapterId) {
+        return sentenceCompletion.findByChapterId(chapterId);
+    }
+
+    @Override
+    public UC7SentenceCompletionQuestionDTO findSentenceCompletionById(
+            int questionId) {
+        return sentenceCompletion.findSentenceCompletionById(questionId);
+    }
+
+    @Override
+    public int insert(UC7SentenceCompletionQuestionDTO question) {
+        return sentenceCompletion.insert(question);
+    }
+
+    @Override
+    public boolean update(UC7SentenceCompletionQuestionDTO question) {
+        return sentenceCompletion.update(question);
+    }
+
+    @Override
+    public boolean deleteSentenceCompletion(int chapterId, int questionId) {
+        return sentenceCompletion.deleteSentenceCompletion(chapterId, questionId);
     }
 }

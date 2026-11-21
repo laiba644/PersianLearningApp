@@ -16,12 +16,16 @@ public class MySQLDAOFactory extends AbstractDAOFactory {
     	return new MySQLGlossaryDAO();
     	}
     public IDALFacade createDALFacade() {
-        return new DALFacade(createChapterDAO(), createComponentDAO(), createComponentContentDAO(), createGlossaryDAO(),createExerciseConfigurationDAO(), createQuestionOrderDAO());
+        return new DALFacade(createChapterDAO(), createComponentDAO(), createComponentContentDAO(), createGlossaryDAO(),createExerciseConfigurationDAO(), createQuestionOrderDAO(), createUC7SentenceCompletionDAO());
     }
     public IExerciseConfigurationDAO createExerciseConfigurationDAO() {
         return new MySQLExerciseConfigurationDAO();
     }
     public IQuestionOrderDAO createQuestionOrderDAO() {
         return new MySQLQuestionOrderDAO();
+    }
+    @Override
+    public UC7SentenceCompletionDAO createUC7SentenceCompletionDAO() {
+        return new UC7MySQLSentenceCompletionDAO();
     }
 }

@@ -8,4 +8,5 @@ public interface DAOFactory {
     IDALFacade createDALFacade();
     IExerciseConfigurationDAO createExerciseConfigurationDAO();
     IQuestionOrderDAO createQuestionOrderDAO();
+    UC7SentenceCompletionDAO createUC7SentenceCompletionDAO();
 }

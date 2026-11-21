@@ -1,21 +1,22 @@
 package edu.persianlearningapp.presentation;
 
 import java.awt.Component;
+import java.awt.ComponentOrientation;
 import java.awt.Container;
 import java.awt.Font;
-import java.awt.ComponentOrientation;
-
-import edu.persianlearningapp.business.IBusinessFacade;
-import edu.persianlearningapp.observer.LearningEventSource;
 
 import javax.swing.JFrame;
 import javax.swing.JTabbedPane;
+
+import edu.persianlearningapp.business.IBusinessFacade;
+import edu.persianlearningapp.business.UC7SentenceCompletionBO;
+import edu.persianlearningapp.observer.LearningEventSource;
 
 public class MainFrame extends JFrame {
 
     private static final long serialVersionUID = 1L;
 
-    public MainFrame(IBusinessFacade businessFacade,LearningEventSource events)  {
+    public MainFrame(IBusinessFacade businessFacade,LearningEventSource events , UC7SentenceCompletionBO sentenceCompletionBO)  {
         super("فارسی سیکھنے کی ایپ");
 
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -46,8 +47,16 @@ public class MainFrame extends JFrame {
 
         ExerciseConfigurationUI exercisePanel = new ExerciseConfigurationUI(businessFacade, events);
         tabs.addTab("مشقوں کا انتخاب", exercisePanel);
-        
+     // UC-07 Sentence Completion Management
+        UC7SentenceCompletionUI sentenceCompletionPanel =
+                new UC7SentenceCompletionUI(
+                        businessFacade,
+                        sentenceCompletionBO
+                );
+
+        tabs.addTab("جملے مکمل کریں", sentenceCompletionPanel);
         setContentPane(tabs);
+     
 
         AppStyle.apply(tabs);
 
