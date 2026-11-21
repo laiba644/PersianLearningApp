@@ -275,21 +275,26 @@ public class UC8MySQLTranslationDAO
         try {
             Connection connection = DatabaseConnection.open();
 
-            try (PreparedStatement statement =
-                    connection.prepareStatement(SQL_DELETE_QUESTION)) {
-
-                statement.setInt(1, questionId);
-                statement.setInt(2, chapterId);
-
-                return statement.executeUpdate() > 0;
-            }
+            return executeInTransaction(connection, () -> {
+                MySQLQuestionOrderDAO.lockChapter(connection, chapterId);
+                try (PreparedStatement statement = connection.prepareStatement(SQL_DELETE_QUESTION)) {
+                    statement.setInt(1, questionId);
+                    statement.setInt(2, chapterId);
+                    if (statement.executeUpdate() == 0) {
+                        return false;
+                    }
+                }
+                List<Integer> remaining = MySQLQuestionOrderDAO.lockQuestionIds(connection, chapterId);
+                MySQLQuestionOrderDAO.writeOrder(connection, chapterId, remaining);
+                return true;
+            });
 
         } catch (SQLException e) {
             throw new DataAccessException(
                     "Could not delete translation question.", e);
         }
     }
-
+//query say aanay wali aik row ko DTO ka aik object banata hai
     private UC8TranslationQuestionDTO mapQuestion(
             ResultSet results) throws SQLException {
 
