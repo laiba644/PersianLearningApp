@@ -7,6 +7,8 @@ import edu.persianlearningapp.DTO.ExerciseConfiguration;
 import edu.persianlearningapp.dao.IDALFacade;
 import java.util.Collections;
 import java.util.List;
+import edu.persianlearningapp.DTO.UC7SentenceCompletionQuestionDTO;
+import edu.persianlearningapp.dao.UC7SentenceCompletionDAO;
 
 public class StubDALFacade implements IDALFacade {
     // UC-01
@@ -61,5 +63,34 @@ public class StubDALFacade implements IDALFacade {
     }
     @Override
     public void saveQuestionOrder(int chapterId, List<Integer> questionIds) {
+    }
+    
+ // UC-07: Sentence Completion
+    @Override
+    public List<UC7SentenceCompletionQuestionDTO> findByChapterId(
+            int chapterId) {
+        return Collections.emptyList();
+    }
+
+    @Override
+    public UC7SentenceCompletionQuestionDTO findSentenceCompletionById(
+            int questionId) {
+        return null;
+    }
+
+    @Override
+    public int insert(UC7SentenceCompletionQuestionDTO question) {
+        return 1;
+    }
+
+    @Override
+    public boolean update(UC7SentenceCompletionQuestionDTO question) {
+        return false;
+    }
+
+    @Override
+    public boolean deleteSentenceCompletion(
+            int chapterId, int questionId) {
+        return false;
     }
 }
