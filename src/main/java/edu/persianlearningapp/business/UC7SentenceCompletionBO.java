@@ -189,20 +189,21 @@ private void validateQuestion(
     }
     
     private void requireSentenceCompletionEnabled(int chapterId) {
-
-        boolean enabled = dal.findExerciseConfiguration(chapterId)
-                .hasExerciseType(ExerciseTypeEnum.SENTENCE_COMPLETION);
-
-        if (!enabled) {
+        if (dal.findExerciseConfiguration(chapterId) == null
+                || !dal.findExerciseConfiguration(chapterId)
+                        .hasExerciseType(ExerciseTypeEnum.SENTENCE_COMPLETION)) {
             throw new BusinessException(
-                    "Sentence Completion exercise is not enabled for this chapter."
+                "Sentence Completion exercise is not enabled for this chapter."
             );
         }
     }
     
     public boolean isSentenceCompletionEnabled(int chapterId) {
-
         requireExistingChapter(chapterId);
+
+        if (dal.findExerciseConfiguration(chapterId) == null) {
+            return false;
+        }
 
         return dal.findExerciseConfiguration(chapterId)
                 .hasExerciseType(ExerciseTypeEnum.SENTENCE_COMPLETION);

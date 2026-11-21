@@ -138,4 +138,8 @@ class UC7FakeFacadeStub extends StubDALFacade {
         questions.remove(questionId);
         return true;
     }
+    
+    void removeExerciseConfiguration(int chapterId) {
+        configurations.remove(chapterId);
+    }
 }
