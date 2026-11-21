@@ -7,7 +7,7 @@ import edu.persianlearningapp.DTO.ExerciseConfiguration;
 import edu.persianlearningapp.dao.IDALFacade;
 import java.util.Collections;
 import java.util.List;
-
+import edu.persianlearningapp.DTO.UC6VocabularyMatchingQuestion;
 public class StubDALFacade implements IDALFacade {
     // UC-01
     public int insert(ChapterDTO chapter) { return 1; }
@@ -61,5 +61,26 @@ public class StubDALFacade implements IDALFacade {
     }
     @Override
     public void saveQuestionOrder(int chapterId, List<Integer> questionIds) {
+    }
+    // UC-06 vocabulary matching
+    @Override
+    public List<UC6VocabularyMatchingQuestion> findVocabularyMatchingByChapterId(int chapterId) {
+        return Collections.<UC6VocabularyMatchingQuestion>emptyList();
+    }
+    @Override
+    public UC6VocabularyMatchingQuestion findVocabularyMatchingById(int chapterId, int questionId) {
+        return null;
+    }
+    @Override
+    public int insertVocabularyMatching(UC6VocabularyMatchingQuestion question) {
+        return 1;
+    }
+    @Override
+    public boolean updateVocabularyMatching(UC6VocabularyMatchingQuestion question) {
+        return false;
+    }
+    @Override
+    public boolean deleteVocabularyMatching(int chapterId, int questionId) {
+        return false;
     }
 }
