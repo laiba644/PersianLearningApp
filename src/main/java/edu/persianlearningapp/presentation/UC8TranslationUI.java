@@ -242,8 +242,7 @@ public class UC8TranslationUI extends JPanel implements Observer {
         form.applyComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
         String title = "ترجمے کا سوال — " + chapter.getTitle();
         String[] options = {"محفوظ کریں", "منسوخ کریں"};
-        while (JOptionPane.showOptionDialog(this, form, title, JOptionPane.DEFAULT_OPTION,
-                JOptionPane.PLAIN_MESSAGE, null, options, options[0]) == 0) {
+        while (showEditorDialog(this, form, title, options)) {
             try {
                 UC8TranslationQuestionDTO draft = new UC8TranslationQuestionDTO(
                         original == null ? 0 : original.getQuestionId(), chapter.getId(),
@@ -328,8 +327,7 @@ public class UC8TranslationUI extends JPanel implements Observer {
         editor.add(feedback, BorderLayout.SOUTH);
         editor.applyComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
         String[] choices = {"قبول کریں", "منسوخ کریں"};
-        if (JOptionPane.showOptionDialog(list, editor, "متبادل ترجمہ", JOptionPane.DEFAULT_OPTION,
-                JOptionPane.PLAIN_MESSAGE, null, choices, choices[0]) == 0) {
+        if (showEditorDialog(list, editor, "متبادل ترجمہ", choices)) {
             if (index < 0) {
                 index = answers.size();
                 answers.addElement(field.getText());
@@ -339,6 +337,18 @@ public class UC8TranslationUI extends JPanel implements Observer {
             list.setSelectedIndex(index);
             list.ensureIndexIsVisible(index);
         }
+    }
+
+    private boolean showEditorDialog(JComponent parent, JPanel form, String title, String[] choices) {
+        JOptionPane pane = new JOptionPane(form, JOptionPane.PLAIN_MESSAGE,
+                JOptionPane.DEFAULT_OPTION, null, choices, choices[0]);
+        JDialog dialog = pane.createDialog(parent, title);
+        AppStyle.apply(pane);
+        dialog.pack();
+        dialog.setLocationRelativeTo(parent);
+        dialog.setVisible(true);
+        dialog.dispose();
+        return choices[0].equals(pane.getValue());
     }
 
     private static final Pattern INPUT = Pattern.compile(
