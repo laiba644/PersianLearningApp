@@ -1,6 +1,8 @@
 package edu.persianlearningapp.business;
 
 import edu.persianlearningapp.DTO.ChapterDTO;
+import edu.persianlearningapp.DTO.UC6MatchingPair;
+import edu.persianlearningapp.DTO.UC6VocabularyMatchingQuestion;
 import edu.persianlearningapp.DTO.ChapterComponentDTO;
 import edu.persianlearningapp.DTO.ComponentContentDTO;
 import edu.persianlearningapp.DTO.GlossaryEntryDTO;
@@ -15,13 +17,15 @@ public class BusinessFacade implements IBusinessFacade {
     private final GlossaryBO glossaryBO;
     private final ExerciseConfigurationBO exerciseConfigurationBO;
     private final QuestionOrderBO questionOrderBO;
-    public BusinessFacade(ChapterBO chapterBO, StructureBO structureBO, ContentBO contentBO, GlossaryBO glossaryBO, ExerciseConfigurationBO exerciseConfigurationBO, QuestionOrderBO questionOrderBO) {
+    private final UC6VocabularyMatchingBO vocabularyMatchingBO;
+    public BusinessFacade(ChapterBO chapterBO, StructureBO structureBO, ContentBO contentBO, GlossaryBO glossaryBO, ExerciseConfigurationBO exerciseConfigurationBO, QuestionOrderBO questionOrderBO, UC6VocabularyMatchingBO vocabularyMatchingBO) {
         this.chapterBO = chapterBO;
         this.structureBO = structureBO;
         this.contentBO = contentBO;
         this.glossaryBO = glossaryBO;
         this.exerciseConfigurationBO = exerciseConfigurationBO;
         this.questionOrderBO = questionOrderBO;
+        this.vocabularyMatchingBO = vocabularyMatchingBO;
     }
 
     @Override
@@ -121,6 +125,30 @@ public class BusinessFacade implements IBusinessFacade {
     @Override
     public void saveQuestionOrder(int chapterId, List<Integer> questionIds) {
         questionOrderBO.saveQuestionOrder(chapterId, questionIds);
+    }
+    @Override
+    public List<UC6VocabularyMatchingQuestion> listVocabularyMatchingQuestions(int chapterId) {
+        return vocabularyMatchingBO.listQuestions(chapterId);
+    }
+
+    @Override
+    public UC6VocabularyMatchingQuestion getVocabularyMatchingQuestion(int chapterId, int questionId) {
+        return vocabularyMatchingBO.getQuestion(chapterId, questionId);
+    }
+
+    @Override
+    public int addVocabularyMatchingQuestion(int chapterId, String prompt, List<UC6MatchingPair> pairs) {
+        return vocabularyMatchingBO.addQuestion(chapterId, prompt, pairs);
+    }
+
+    @Override
+    public void editVocabularyMatchingQuestion(int chapterId, int questionId, String prompt, List<UC6MatchingPair> pairs) {
+        vocabularyMatchingBO.editQuestion(chapterId, questionId, prompt, pairs);
+    }
+
+    @Override
+    public void deleteVocabularyMatchingQuestion(int chapterId, int questionId, boolean confirmed) {
+        vocabularyMatchingBO.deleteQuestion(chapterId, questionId, confirmed);
     }
 
     @Override
