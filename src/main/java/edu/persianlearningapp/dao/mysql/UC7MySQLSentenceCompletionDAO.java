@@ -81,6 +81,11 @@ public class UC7MySQLSentenceCompletionDAO
             "SELECT COALESCE(MAX(display_order), 0) + 1 "
             + "FROM exercise_questions "
             + "WHERE chapter_id = ?";
+    
+    private static final String SQL_CHECK_QUESTION_EXISTS =
+            "SELECT question_id FROM exercise_questions "
+            + "WHERE question_id = ? AND chapter_id = ? "
+            + "AND exercise_type = 'SENTENCE_COMPLETION'";
 
     @Override
     public List<UC7SentenceCompletionQuestionDTO> findByChapterId(
@@ -233,7 +238,19 @@ public class UC7MySQLSentenceCompletionDAO
                 }
 
                 if (updatedRows == 0) {
-                    return false;
+
+                    try (PreparedStatement checkStatement =
+                            connection.prepareStatement(SQL_CHECK_QUESTION_EXISTS)) {
+
+                        checkStatement.setInt(1, question.getQuestionId());
+                        checkStatement.setInt(2, question.getChapterId());
+
+                        try (ResultSet results = checkStatement.executeQuery()) {
+                            if (!results.next()) {
+                                return false;
+                            }
+                        }
+                    }
                 }
 
                 updateModelAnswer(connection,
