@@ -1,0 +1,452 @@
+package edu.persianlearningapp.dao.mysql;
+
+import edu.persianlearningapp.DTO.AcceptedAlternative;
+import edu.persianlearningapp.DTO.UC8TranslationQuestionDTO;
+import edu.persianlearningapp.dao.DataAccessException;
+import edu.persianlearningapp.dao.IUC8TranslationDAO;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
+
+public class UC8MySQLTranslationDAO
+        implements IUC8TranslationDAO {
+
+    private static final String SQL_FIND_BY_CHAPTER =
+            "SELECT q.question_id, q.chapter_id, q.prompt, "
+            + "q.display_order, m.model_answer "
+            + "FROM exercise_questions q "
+            + "INNER JOIN question_model_answers m "
+            + "ON q.question_id = m.question_id "
+            + "WHERE q.chapter_id = ? "
+            + "AND q.exercise_type = 'TRANSLATION' "
+            + "ORDER BY q.display_order";
+
+    private static final String SQL_FIND_BY_ID =
+            "SELECT q.question_id, q.chapter_id, q.prompt, "
+            + "q.display_order, m.model_answer "
+            + "FROM exercise_questions q "
+            + "INNER JOIN question_model_answers m "
+            + "ON q.question_id = m.question_id "
+            + "WHERE q.question_id = ? "
+            + "AND q.exercise_type = 'TRANSLATION'";
+
+    private static final String SQL_FIND_ALTERNATIVES =
+            "SELECT alternative_id, question_id, answer_text, display_order "
+            + "FROM question_alternatives "
+            + "WHERE question_id = ? "
+            + "ORDER BY display_order";
+
+    private static final String SQL_INSERT_QUESTION =
+            "INSERT INTO exercise_questions "
+            + "(chapter_id, exercise_type, prompt, display_order) "
+            + "VALUES (?, 'TRANSLATION', ?, ?)";
+
+    private static final String SQL_INSERT_MODEL =
+            "INSERT INTO question_model_answers "
+            + "(question_id, model_answer) VALUES (?, ?) " + "ON DUPLICATE KEY UPDATE model_answer = VALUES(model_answer)";
+
+    private static final String SQL_INSERT_ALTERNATIVE =
+            "INSERT INTO question_alternatives "
+            + "(question_id, answer_text, display_order) "
+            + "VALUES (?, ?, ?)";
+
+    private static final String SQL_UPDATE_QUESTION =
+            "UPDATE exercise_questions "
+            + "SET prompt = ?, display_order = ? "
+            + "WHERE question_id = ? AND chapter_id = ? "
+            + "AND exercise_type = 'TRANSLATION'";
+
+    private static final String SQL_DELETE_ALTERNATIVES =
+            "DELETE FROM question_alternatives WHERE question_id = ?";
+
+    private static final String SQL_DELETE_QUESTION =
+            "DELETE FROM exercise_questions "
+            + "WHERE question_id = ? AND chapter_id = ? "
+            + "AND exercise_type = 'TRANSLATION'";
+    private static final String SQL_GET_NEXT_DISPLAY_ORDER =
+            "SELECT COALESCE(MAX(display_order), 0) + 1 "
+            + "FROM exercise_questions "
+            + "WHERE chapter_id = ?";
+    
+    private static final String SQL_CHECK_QUESTION_EXISTS =
+            "SELECT question_id FROM exercise_questions "
+            + "WHERE question_id = ? AND chapter_id = ? "
+            + "AND exercise_type = 'TRANSLATION'";
+
+    @Override
+    public List<UC8TranslationQuestionDTO> findByChapterId(
+            int chapterId) {
+
+        List<UC8TranslationQuestionDTO> questions =
+                new ArrayList<UC8TranslationQuestionDTO>();
+
+        try {
+            Connection connection = DatabaseConnection.open();
+
+            try (PreparedStatement statement =
+                    connection.prepareStatement(SQL_FIND_BY_CHAPTER)) {
+
+                statement.setInt(1, chapterId);
+
+                try (ResultSet results = statement.executeQuery()) {
+                    while (results.next()) {
+                        UC8TranslationQuestionDTO question =
+                                mapQuestion(results);
+
+                        question.setAlternatives(
+                                findAlternatives(connection,
+                                        question.getQuestionId()));
+
+                        questions.add(question);
+                    }
+                }
+            }
+
+            return questions;
+
+        } catch (SQLException e) {
+            throw new DataAccessException(
+                    "Could not load translation questions.", e);
+        }
+    }
+
+    @Override
+    public UC8TranslationQuestionDTO findTranslationById(int questionId) {
+
+        try {
+            Connection connection = DatabaseConnection.open();
+
+            try (PreparedStatement statement =
+                    connection.prepareStatement(SQL_FIND_BY_ID)) {
+
+                statement.setInt(1, questionId);
+
+                try (ResultSet results = statement.executeQuery()) {
+                    if (!results.next()) {
+                        return null;
+                    }
+
+                    UC8TranslationQuestionDTO question =
+                            mapQuestion(results);
+
+                    question.setAlternatives(
+                            findAlternatives(connection, questionId));
+
+                    return question;
+                }
+            }
+
+        } catch (SQLException e) {
+            throw new DataAccessException(
+                    "Could not load translation question.", e);
+        }
+    }
+
+    @Override
+    public int insert(UC8TranslationQuestionDTO question) {
+
+        if (question == null) {
+            throw new DataAccessException("Question is missing.", null);
+        }
+
+        try {
+            Connection connection = DatabaseConnection.open();
+
+            return executeInTransaction(connection, () -> {
+                int questionId;
+
+                try (PreparedStatement statement =
+                        connection.prepareStatement(
+                                SQL_INSERT_QUESTION,
+                                Statement.RETURN_GENERATED_KEYS)) {
+
+                    statement.setInt(1, question.getChapterId());
+                    statement.setString(
+                            2, question.getSourceText());
+                    int nextDisplayOrder = getNextDisplayOrder(
+                            connection,
+                            question.getChapterId()
+                    );
+
+                    statement.setInt(3, nextDisplayOrder);
+
+                    statement.executeUpdate();
+
+                    try (ResultSet keys = statement.getGeneratedKeys()) {
+                        if (!keys.next()) {
+                            throw new SQLException(
+                                    "Question ID was not generated.");
+                        }
+
+                        questionId = keys.getInt(1);
+                    }
+                }
+
+                insertModelAnswer(connection, questionId,
+                        question.getModelTranslation());
+
+                insertAlternatives(connection, questionId,
+                        question.getAlternatives());
+
+                return questionId;
+            });
+
+        } catch (SQLException e) {
+            throw new DataAccessException(
+                    "Could not insert translation question.", e);
+        }
+    }
+
+    @Override
+    public boolean update(UC8TranslationQuestionDTO question) {
+
+        if (question == null) {
+            throw new DataAccessException("Question is missing.", null);
+        }
+
+        try {
+            Connection connection = DatabaseConnection.open();
+
+            return executeInTransaction(connection, () -> {
+
+                int updatedRows;
+
+                try (PreparedStatement statement =
+                        connection.prepareStatement(SQL_UPDATE_QUESTION)) {
+
+                    statement.setString(
+                            1, question.getSourceText());
+                    statement.setInt(2, question.getDisplayOrder());
+                    statement.setInt(3, question.getQuestionId());
+                    statement.setInt(4, question.getChapterId());
+
+                    updatedRows = statement.executeUpdate();
+                }
+
+                if (updatedRows == 0) {
+
+                    try (PreparedStatement checkStatement =
+                            connection.prepareStatement(SQL_CHECK_QUESTION_EXISTS)) {
+
+                        checkStatement.setInt(1, question.getQuestionId());
+                        checkStatement.setInt(2, question.getChapterId());
+
+                        try (ResultSet results = checkStatement.executeQuery()) {
+                            if (!results.next()) {
+                                return false;
+                            }
+                        }
+                    }
+                }
+
+                insertModelAnswer(connection,
+                        question.getQuestionId(),
+                        question.getModelTranslation());
+
+                try (PreparedStatement statement =
+                        connection.prepareStatement(
+                                SQL_DELETE_ALTERNATIVES)) {
+
+                    statement.setInt(1, question.getQuestionId());
+                    statement.executeUpdate();
+                }
+
+                insertAlternatives(connection,
+                        question.getQuestionId(),
+                        question.getAlternatives());
+
+                return true;
+            });
+
+        } catch (SQLException e) {
+            throw new DataAccessException(
+                    "Could not update translation question.", e);
+        }
+    }
+
+    @Override
+    public boolean deleteTranslation(int chapterId, int questionId) {
+
+        try {
+            Connection connection = DatabaseConnection.open();
+
+            try (PreparedStatement statement =
+                    connection.prepareStatement(SQL_DELETE_QUESTION)) {
+
+                statement.setInt(1, questionId);
+                statement.setInt(2, chapterId);
+
+                return statement.executeUpdate() > 0;
+            }
+
+        } catch (SQLException e) {
+            throw new DataAccessException(
+                    "Could not delete translation question.", e);
+        }
+    }
+
+    private UC8TranslationQuestionDTO mapQuestion(
+            ResultSet results) throws SQLException {
+
+        return new UC8TranslationQuestionDTO(
+                results.getInt("question_id"),
+                results.getInt("chapter_id"),
+                results.getString("prompt"),
+                results.getString("model_answer"),
+                results.getInt("display_order"));
+    }
+
+    private List<AcceptedAlternative> findAlternatives(
+            Connection connection, int questionId) throws SQLException {
+
+        List<AcceptedAlternative> alternatives =
+                new ArrayList<AcceptedAlternative>();
+
+        try (PreparedStatement statement =
+                connection.prepareStatement(SQL_FIND_ALTERNATIVES)) {
+
+            statement.setInt(1, questionId);
+
+            try (ResultSet results = statement.executeQuery()) {
+                while (results.next()) {
+                    alternatives.add(new AcceptedAlternative(
+                            results.getInt("alternative_id"),
+                            results.getInt("question_id"),
+                            results.getString("answer_text"),
+                            results.getInt("display_order")));
+                }
+            }
+        }
+
+        return alternatives;
+    }
+
+    private void insertModelAnswer(
+            Connection connection,
+            int questionId,
+            String modelAnswer) throws SQLException {
+
+        try (PreparedStatement statement =
+                connection.prepareStatement(SQL_INSERT_MODEL)) {
+
+            statement.setInt(1, questionId);
+            statement.setString(2, modelAnswer);
+            statement.executeUpdate();
+        }
+    }
+
+    private int getNextDisplayOrder(Connection connection, int chapterId) throws SQLException {
+
+        try (PreparedStatement statement =
+                connection.prepareStatement(SQL_GET_NEXT_DISPLAY_ORDER)) {
+
+            statement.setInt(1, chapterId);
+
+            try (ResultSet results = statement.executeQuery()) {
+
+                if (results.next()) {
+                    return results.getInt(1);
+                }
+            }
+        }
+
+        throw new SQLException("Could not determine question display order.");
+    }
+
+    private void insertAlternatives(
+            Connection connection,
+            int questionId,
+            List<AcceptedAlternative> alternatives) throws SQLException {
+
+        if (alternatives == null || alternatives.isEmpty()) {
+            return;
+        }
+
+        try (PreparedStatement statement =
+                connection.prepareStatement(SQL_INSERT_ALTERNATIVE)) {
+
+            for (int index = 0; index < alternatives.size(); index++) {
+                AcceptedAlternative alternative = alternatives.get(index);
+
+                statement.setInt(1, questionId);
+                statement.setString(2, alternative.getAnswerText());
+                statement.setInt(3, index + 1);
+
+                statement.addBatch();
+            }
+
+            statement.executeBatch();
+        }
+    }
+
+    private <T> T executeInTransaction(
+            Connection connection,
+            TransactionWork<T> work) throws SQLException {
+
+        if (!connection.getAutoCommit()) {
+            throw new SQLException(
+                    "Another transaction is already active.");
+        }
+
+        connection.setAutoCommit(false);
+
+        boolean transactionFinished = false;
+        Throwable failure = null;
+
+        try {
+            T result = work.execute();
+
+            connection.commit();
+            transactionFinished = true;
+
+            return result;
+
+        } catch (SQLException | RuntimeException e) {
+            failure = e;
+
+            try {
+                connection.rollback();
+                transactionFinished = true;
+            } catch (SQLException rollbackError) {
+                e.addSuppressed(rollbackError);
+                closeAfterFailure(connection, e);
+            }
+
+            throw e;
+
+        } finally {
+            if (transactionFinished) {
+                try {
+                    connection.setAutoCommit(true);
+                } catch (SQLException resetError) {
+                    closeAfterFailure(connection, resetError);
+
+                    if (failure != null) {
+                        failure.addSuppressed(resetError);
+                    } else {
+                        throw resetError;
+                    }
+                }
+            }
+        }
+    }
+
+    private void closeAfterFailure(
+            Connection connection, Throwable error) {
+
+        try {
+            connection.close();
+        } catch (SQLException closeError) {
+            error.addSuppressed(closeError);
+        }
+    }
+
+    private interface TransactionWork<T> {
+        T execute() throws SQLException;
+    }
+}
