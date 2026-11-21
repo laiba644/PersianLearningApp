@@ -8,6 +8,7 @@ import edu.persianlearningapp.dao.IDALFacade;
 import java.util.Collections;
 import java.util.List;
 import edu.persianlearningapp.DTO.UC5MultipleChoiceQuestionDTO;
+import edu.persianlearningapp.DTO.UC7SentenceCompletionQuestionDTO;
 public class StubDALFacade implements IDALFacade {
     // UC-01
     public int insert(ChapterDTO chapter) { return 1; }
@@ -86,4 +87,30 @@ public class StubDALFacade implements IDALFacade {
     public boolean deleteQuestion(int chapterId, int questionId) {
         throw new UnsupportedOperationException("MCQ delete must be defined by the test.");
     }
+
+    @Override
+    public List<UC7SentenceCompletionQuestionDTO> findByChapterId(int chapterId) {
+        return Collections.emptyList();
+    }
+
+    @Override
+    public UC7SentenceCompletionQuestionDTO findSentenceCompletionById(int questionId) {
+        return null;
+    }
+
+    @Override
+    public int insert(UC7SentenceCompletionQuestionDTO question) {
+        return 1;
+    }
+
+    @Override
+    public boolean update(UC7SentenceCompletionQuestionDTO question) {
+        return false;
+    }
+
+    @Override
+    public boolean deleteSentenceCompletion(int chapterId, int questionId) {
+        return false;
+    }
+
 }
