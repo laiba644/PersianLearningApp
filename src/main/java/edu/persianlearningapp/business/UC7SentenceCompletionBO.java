@@ -1,6 +1,7 @@
 
 package edu.persianlearningapp.business;
 
+import edu.persianlearningapp.DTO.ExerciseTypeEnum;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -13,6 +14,7 @@ import edu.persianlearningapp.dao.IDALFacade;
 public class UC7SentenceCompletionBO {
 
     private final IDALFacade dal;
+    
 
     public UC7SentenceCompletionBO(IDALFacade dal) {
         if (dal == null) {
@@ -24,13 +26,14 @@ public class UC7SentenceCompletionBO {
     public int addQuestion(UC7SentenceCompletionQuestionDTO question) {
         validateQuestion(question);
         requireExistingChapter(question.getChapterId());
-
+        requireSentenceCompletionEnabled(question.getChapterId());
         return dal.insert(question);
     }
 
     public void updateQuestion(UC7SentenceCompletionQuestionDTO question) {
         validateQuestion(question);
         requireExistingChapter(question.getChapterId());
+        requireSentenceCompletionEnabled(question.getChapterId());
         requireQuestionInChapter(
                 question.getChapterId(),
                 question.getQuestionId()
@@ -65,13 +68,13 @@ public class UC7SentenceCompletionBO {
         }
     }
 
-    public List<UC7SentenceCompletionQuestionDTO> listQuestions(
-            int chapterId) {
+    public List<UC7SentenceCompletionQuestionDTO> listQuestions(int chapterId) {
 
         requireExistingChapter(chapterId);
+        requireSentenceCompletionEnabled(chapterId);
+
         return dal.findByChapterId(chapterId);
     }
-
     public UC7SentenceCompletionQuestionDTO getQuestion(int questionId) {
         if (questionId <= 0) {
             throw new BusinessException("سوال کی شناخت درست نہیں ہے۔");
@@ -183,6 +186,26 @@ private void validateQuestion(
             throw new BusinessException(
                     "یہ سوال منتخب باب میں موجود نہیں ہے۔");
         }
+    }
+    
+    private void requireSentenceCompletionEnabled(int chapterId) {
+
+        boolean enabled = dal.findExerciseConfiguration(chapterId)
+                .hasExerciseType(ExerciseTypeEnum.SENTENCE_COMPLETION);
+
+        if (!enabled) {
+            throw new BusinessException(
+                    "Sentence Completion exercise is not enabled for this chapter."
+            );
+        }
+    }
+    
+    public boolean isSentenceCompletionEnabled(int chapterId) {
+
+        requireExistingChapter(chapterId);
+
+        return dal.findExerciseConfiguration(chapterId)
+                .hasExerciseType(ExerciseTypeEnum.SENTENCE_COMPLETION);
     }
 
     private String trim(String value) {

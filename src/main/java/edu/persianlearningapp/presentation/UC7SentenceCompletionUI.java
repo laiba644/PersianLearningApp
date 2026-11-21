@@ -40,10 +40,10 @@ public class UC7SentenceCompletionUI extends JPanel {
     private static final int COL_SENTENCE = 1;
     private static final int COL_MODEL = 2;
     private static final int COL_ALTERNATIVES = 3;
-
+    
     private final IBusinessFacade businessFacade;
     private final UC7SentenceCompletionBO sentenceCompletionBO;
-
+    private ChapterDTO lastSelectedChapter;
     private final JComboBox<ChapterDTO> chapterBox;
 
     private final DefaultTableModel tableModel;
@@ -65,6 +65,7 @@ public class UC7SentenceCompletionUI extends JPanel {
 
     private boolean loadingChapters = false;
     private boolean orderChanged = false;
+    private boolean sentenceCompletionEnabled = false;
 
     public UC7SentenceCompletionUI(
             IBusinessFacade businessFacade,
@@ -145,19 +146,92 @@ public class UC7SentenceCompletionUI extends JPanel {
         controls.add(moveDownButton);
         controls.add(saveOrderButton);
 
-        refreshButton.addActionListener(e -> loadChapters());
+        refreshButton.addActionListener(e -> {
+
+            if (!resolvePendingOrder()) {
+                return;
+            }
+
+            loadChapters();
+        });
 
         chapterBox.addActionListener(e -> {
-            if (!loadingChapters) {
-                refreshTable();
-                clearFields();
+
+            if (loadingChapters) {
+                return;
             }
+
+            ChapterDTO selectedChapter = getSelectedChapter();
+
+            if (selectedChapter == null) {
+                return;
+            }
+
+            if (orderChanged) {
+
+                Object[] options = {
+                        "Save",
+                        "Discard",
+                        "Cancel"
+                };
+
+                int choice = JOptionPane.showOptionDialog(
+                        this,
+                        "Previous chapter ki ordering save nahi hui.\n"
+                                + "Aap kya karna chahte hain?",
+                        "Unsaved Ordering",
+                        JOptionPane.DEFAULT_OPTION,
+                        JOptionPane.WARNING_MESSAGE,
+                        null,
+                        options,
+                        options[0]
+                );
+
+                // Save previous chapter's ordering.
+                if (choice == 0) {
+
+                    if (!handleSaveOrder(lastSelectedChapter, false)) {
+
+                        restorePreviousChapter();
+                        return;
+                    }
+
+                } else if (choice == 1) {
+
+                    // Discard previous chapter's local ordering.
+                    orderChanged = false;
+
+                } else {
+
+                    // Cancel chapter switching.
+                    restorePreviousChapter();
+                    return;
+                }
+            }
+
+            lastSelectedChapter = selectedChapter;
+
+            refreshTable();
+            clearFields();
         });
 
         north.add(title, BorderLayout.NORTH);
         north.add(controls, BorderLayout.SOUTH);
 
         return north;
+    }
+    
+    private void restorePreviousChapter() {
+
+        loadingChapters = true;
+
+        try {
+            chapterBox.setSelectedItem(lastSelectedChapter);
+        } finally {
+            loadingChapters = false;
+        }
+
+        updateButtons();
     }
 
     private JTable buildTable() {
@@ -293,12 +367,14 @@ public class UC7SentenceCompletionUI extends JPanel {
         if (selectedRow < 0) {
             return;
         }
-        orderChanged = true;
+
         int targetRow = selectedRow + direction;
 
         if (targetRow < 0 || targetRow >= tableModel.getRowCount()) {
             return;
         }
+
+        orderChanged = true;
 
         // Temporarily store the selected row's data.
         Object[] selectedData = new Object[tableModel.getColumnCount()];
@@ -325,24 +401,22 @@ public class UC7SentenceCompletionUI extends JPanel {
         updateButtons();
     }
     
-    private void handleSaveOrder() {
 
-        ChapterDTO chapter = getSelectedChapter();
+    private boolean handleSaveOrder(
+            ChapterDTO chapter,
+            boolean refreshAfterSave) {
 
         if (chapter == null) {
-            return;
+            return false;
         }
-        
 
         try {
 
-            // Get all question IDs in the chapter, including other exercise types.
             List<Integer> completeOrder =
                     new ArrayList<Integer>(
                             businessFacade.getQuestionOrder(chapter.getId())
                     );
 
-            // Get UC7 question IDs in their current table order.
             List<Integer> uc7Order = new ArrayList<Integer>();
 
             for (int row = 0; row < tableModel.getRowCount(); row++) {
@@ -354,7 +428,6 @@ public class UC7SentenceCompletionUI extends JPanel {
                 uc7Order.add(questionId);
             }
 
-            // Count how many UC7 questions exist in the complete order.
             int foundCount = 0;
 
             for (Integer id : completeOrder) {
@@ -365,10 +438,9 @@ public class UC7SentenceCompletionUI extends JPanel {
 
             if (foundCount != uc7Order.size()) {
                 showError("سوالات کی موجودہ ترتیب حاصل نہیں ہو سکی۔");
-                return;
+                return false;
             }
 
-            // Replace only UC7 positions, preserving other exercise positions.
             int nextUC7Index = 0;
 
             for (int i = 0; i < completeOrder.size(); i++) {
@@ -376,28 +448,37 @@ public class UC7SentenceCompletionUI extends JPanel {
                 if (uc7Order.contains(completeOrder.get(i))) {
 
                     completeOrder.set(i, uc7Order.get(nextUC7Index));
-
                     nextUC7Index++;
                 }
             }
 
-            // Save the complete chapter order.
-            businessFacade.saveQuestionOrder(chapter.getId(), completeOrder);
+            businessFacade.saveQuestionOrder(
+                    chapter.getId(),
+                    completeOrder
+            );
 
-            refreshTable();
+            orderChanged = false;
+
+            if (refreshAfterSave) {
+                refreshTable();
+            }
+
+            updateButtons();
 
             JOptionPane.showMessageDialog(
                     this,
                     "سوالات کی ترتیب کامیابی سے محفوظ ہو گئی۔"
             );
-            
-            orderChanged = false;
+
+            return true;
 
         } catch (RuntimeException ex) {
 
             showError(ex);
+            return false;
         }
     }
+
 
     private void configureActions() {
 
@@ -416,7 +497,7 @@ public class UC7SentenceCompletionUI extends JPanel {
 
         moveDownButton.addActionListener(e -> moveSelectedQuestion(1));
 
-        saveOrderButton.addActionListener(e -> handleSaveOrder());
+        saveOrderButton.addActionListener(e ->  handleSaveOrder(getSelectedChapter(), true));
     }
 
     private void loadChapters() {
@@ -484,6 +565,7 @@ public class UC7SentenceCompletionUI extends JPanel {
         }
 
         refreshTable();
+        lastSelectedChapter = getSelectedChapter();
         updateButtons();
     }
 
@@ -491,19 +573,23 @@ public class UC7SentenceCompletionUI extends JPanel {
 
         tableModel.setRowCount(0);
 
-        ChapterDTO chapter =
-                (ChapterDTO) chapterBox.getSelectedItem();
+        ChapterDTO chapter = getSelectedChapter();
 
         if (chapter == null) {
+            sentenceCompletionEnabled = false;
+            updateButtons();
             return;
         }
 
         try {
 
-            List<UC7SentenceCompletionQuestionDTO> questions =
-                    sentenceCompletionBO.listQuestions(
+            sentenceCompletionEnabled =
+                    sentenceCompletionBO.isSentenceCompletionEnabled(
                             chapter.getId()
                     );
+
+            List<UC7SentenceCompletionQuestionDTO> questions =
+                    sentenceCompletionBO.listQuestions(chapter.getId());
 
             for (UC7SentenceCompletionQuestionDTO question : questions) {
 
@@ -517,14 +603,21 @@ public class UC7SentenceCompletionUI extends JPanel {
 
         } catch (RuntimeException ex) {
 
+            sentenceCompletionEnabled = false;
             showError(ex);
         }
+
         updateButtons();
     }
 
     private void handleAdd() {
 
-        ChapterDTO chapter = getSelectedChapter();
+
+    	    if (!resolvePendingOrder()) {
+    	        return;
+    	    }
+
+    	    ChapterDTO chapter = getSelectedChapter();
 
         if (chapter == null) {
             return;
@@ -554,6 +647,10 @@ public class UC7SentenceCompletionUI extends JPanel {
 
     private void handleEdit() {
 
+    	if (!resolvePendingOrder()) {
+            return;
+        }
+    	
         int questionId = getSelectedQuestionId();
 
         if (questionId <= 0) {
@@ -589,6 +686,9 @@ public class UC7SentenceCompletionUI extends JPanel {
     }
 
     private void handleDelete() {
+    	if (!resolvePendingOrder()) {
+            return;
+        }
 
         int questionId = getSelectedQuestionId();
 
@@ -783,10 +883,13 @@ public class UC7SentenceCompletionUI extends JPanel {
 
         boolean hasSelection = selectedRow >= 0;
 
-        addButton.setEnabled(hasChapter);
+        addButton.setEnabled(
+                hasChapter && sentenceCompletionEnabled
+        );
 
-        editButton.setEnabled(hasChapter && hasSelection);
-
+        editButton.setEnabled(
+                hasChapter && hasSelection && sentenceCompletionEnabled
+        );
         deleteButton.setEnabled(hasChapter && hasSelection);
 
         moveUpButton.setEnabled(
@@ -822,6 +925,48 @@ public class UC7SentenceCompletionUI extends JPanel {
 
         showError(message);
     }
+
+
+private boolean resolvePendingOrder() {
+
+    if (!orderChanged) {
+        return true;
+    }
+
+    Object[] options = {
+            "Save",
+            "Discard",
+            "Cancel"
+    };
+
+    int choice = JOptionPane.showOptionDialog(
+            this,
+            "Aap ne questions ki ordering change ki hai, lekin abhi save nahi ki.\n"
+                    + "Aap kya karna chahte hain?",
+            "Unsaved Ordering",
+            JOptionPane.DEFAULT_OPTION,
+            JOptionPane.WARNING_MESSAGE,
+            null,
+            options,
+            options[0]
+    );
+
+    // Save current chapter ordering.
+    if (choice == 0) {
+        return handleSaveOrder(lastSelectedChapter, false);
+    }
+
+    // Discard local ordering.
+    if (choice == 1) {
+        orderChanged = false;
+        return true;
+    }
+
+    // Cancel operation.
+    return false;
+}
+
+
 
     private void showError(String message) {
 
