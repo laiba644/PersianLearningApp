@@ -55,6 +55,13 @@ public class MainFrame extends JFrame {
                 );
 
         tabs.addTab("جملے مکمل کریں", sentenceCompletionPanel);
+        UC8TranslationUI translationPanel = new UC8TranslationUI(businessFacade);
+        tabs.addTab("ترجمے کے سوالات", translationPanel);
+        tabs.addChangeListener(event -> {
+            if (tabs.getSelectedComponent() == translationPanel) {
+                translationPanel.refreshChapters();
+            }
+        });
         setContentPane(tabs);
      
 
