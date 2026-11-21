@@ -100,9 +100,9 @@ private void requireOwnedOptions(UC5MultipleChoiceQuestionDTO savedQuestion, UC5
         if (question.getChapterId() <= 0) {
             throw new BusinessException("درست باب منتخب کریں۔");
         }
-        if (question.getDisplayOrder() <= 0) {
-            throw new BusinessException("سوال کی ترتیب صفر سے بڑی ہونی چاہیے۔");
-        }
+        if (question.getDisplayOrder() < 0 || (question.getQuestionId() != 0 && question.getDisplayOrder() == 0)) {
+        	throw new BusinessException("سوال کی ترتیب درست نہیں ہے۔");
+        	}
         if (isBlank(question.getPrompt())) {
             throw new BusinessException("سوال کا متن درج کریں۔");
         }

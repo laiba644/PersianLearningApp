@@ -28,6 +28,7 @@ public class UC5MySQLMultipleChoiceDAO implements IUC5MultipleChoiceDAO {
     private static final String TEMPORARY_OPTION_ORDER = "UPDATE question_options SET display_order = -display_order WHERE question_id = ?";
     private static final String UPDATE_OPTION = "UPDATE question_options SET option_text = ?, display_order = ?, is_correct = ? WHERE question_id = ? AND option_id = ?";
     private static final String DELETE_OPTION = "DELETE FROM question_options WHERE question_id = ? AND option_id = ?";
+    private static final String FIND_LAST_ORDER = "SELECT display_order FROM exercise_questions WHERE chapter_id = ? ORDER BY display_order DESC LIMIT 1 FOR UPDATE";
     @Override
     public List<UC5MultipleChoiceQuestionDTO> findQuestionsByChapterId(int chapterId) {
         try {
@@ -205,7 +206,11 @@ public class UC5MySQLMultipleChoiceDAO implements IUC5MultipleChoiceDAO {
         try (PreparedStatement statement = connection.prepareStatement(INSERT_QUESTION, Statement.RETURN_GENERATED_KEYS)) {
             statement.setInt(1, question.getChapterId());
             statement.setString(2, question.getPrompt());
-            statement.setInt(3, question.getDisplayOrder());
+            int displayOrder = question.getDisplayOrder();
+            if (displayOrder == 0) {
+            displayOrder = findNextQuestionOrder(connection, question.getChapterId());
+            }
+            statement.setInt(3, displayOrder);
             if (statement.executeUpdate() != 1) {
                 throw new SQLException("The question was not inserted.");
             }
@@ -330,4 +335,19 @@ public class UC5MySQLMultipleChoiceDAO implements IUC5MultipleChoiceDAO {
         }
         insertOptions(connection, questionId, newOptions);
     }
+    private int findNextQuestionOrder(Connection connection, int chapterId) throws SQLException {
+    	try (PreparedStatement statement = connection.prepareStatement(FIND_LAST_ORDER)) {
+    	statement.setInt(1, chapterId);
+    	try (ResultSet results = statement.executeQuery()) {
+    	if (!results.next()) {
+    	return 1;
+    	}
+    	int lastOrder = results.getInt("display_order");
+    	if (lastOrder <= 0 || lastOrder == Integer.MAX_VALUE) {
+    	throw new SQLException("A new question position could not be assigned.");
+    	}
+    	return lastOrder + 1;
+    	}
+    	}
+    	}
 }
