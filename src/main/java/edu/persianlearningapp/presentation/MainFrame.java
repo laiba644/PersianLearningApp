@@ -46,7 +46,8 @@ public class MainFrame extends JFrame {
 
         ExerciseConfigurationUI exercisePanel = new ExerciseConfigurationUI(businessFacade, events);
         tabs.addTab("مشقوں کا انتخاب", exercisePanel);
-        
+        UC6VocabularyMatchingUI vocabularyMatchingPanel = new UC6VocabularyMatchingUI(businessFacade);
+        tabs.addTab("الفاظ کا ملاپ", vocabularyMatchingPanel);
         setContentPane(tabs);
 
         setFontRecursively(
