@@ -5,15 +5,16 @@ import javax.swing.SwingUtilities;
 import edu.persianlearningapp.business.BusinessFacade;
 import edu.persianlearningapp.business.ChapterBO;
 import edu.persianlearningapp.business.ContentBO;
+import edu.persianlearningapp.business.ExerciseConfigurationBO;
 import edu.persianlearningapp.business.GlossaryBO;
+import edu.persianlearningapp.business.QuestionOrderBO;
 import edu.persianlearningapp.business.StructureBO;
+import edu.persianlearningapp.business.UC7SentenceCompletionBO;
 import edu.persianlearningapp.dao.AbstractDAOFactory;
 import edu.persianlearningapp.dao.IDALFacade;
 import edu.persianlearningapp.dao.mysql.MySQLDAOFactory;
 import edu.persianlearningapp.observer.LearningEventSource;
 import edu.persianlearningapp.presentation.MainFrame;
-import edu.persianlearningapp.business.ExerciseConfigurationBO;
-import edu.persianlearningapp.business.QuestionOrderBO;
 public class App {
     public static void main(String[] args) {
     	AbstractDAOFactory adf = new MySQLDAOFactory();
@@ -25,10 +26,11 @@ public class App {
         GlossaryBO glossaryBO = new GlossaryBO(dal);
         ExerciseConfigurationBO exerciseConfigurationBO =new ExerciseConfigurationBO(dal);
         QuestionOrderBO questionOrderBO = new QuestionOrderBO(dal);
+        UC7SentenceCompletionBO sentenceCompletionBO = new UC7SentenceCompletionBO(dal);
         BusinessFacade businessFacade = new BusinessFacade(chapterBO, structurebo, contentBO, glossaryBO, exerciseConfigurationBO, questionOrderBO);
         SwingUtilities.invokeLater(new Runnable() {
             public void run() {
-                MainFrame frame = new MainFrame(businessFacade, events);
+                MainFrame frame = new MainFrame(businessFacade, events, sentenceCompletionBO);
                 frame.setVisible(true);
             }
         });
