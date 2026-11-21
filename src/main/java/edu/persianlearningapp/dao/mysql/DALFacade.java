@@ -12,8 +12,8 @@ public class DALFacade implements IDALFacade {
     private final GlossaryDAO glossary;
     private final IExerciseConfigurationDAO configuration;
     private final IQuestionOrderDAO questionOrder;
-    private final UC7SentenceCompletionDAO sentenceCompletion;
-    public DALFacade(ChapterDAO chapters, ComponentDAO components, ComponentContentDAO content, GlossaryDAO glossary, IExerciseConfigurationDAO configuration, IQuestionOrderDAO questionOrder, UC7SentenceCompletionDAO sentenceCompletion) {
+    private final IUC7SentenceCompletionDAO sentenceCompletion;
+    public DALFacade(ChapterDAO chapters, ComponentDAO components, ComponentContentDAO content, GlossaryDAO glossary, IExerciseConfigurationDAO configuration, IQuestionOrderDAO questionOrder, IUC7SentenceCompletionDAO sentenceCompletion) {
         this.chapters = chapters;
         this.components = components;
         this.content = content;

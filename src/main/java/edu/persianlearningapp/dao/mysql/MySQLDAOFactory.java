@@ -25,7 +25,7 @@ public class MySQLDAOFactory extends AbstractDAOFactory {
         return new MySQLQuestionOrderDAO();
     }
     @Override
-    public UC7SentenceCompletionDAO createUC7SentenceCompletionDAO() {
+    public IUC7SentenceCompletionDAO createUC7SentenceCompletionDAO() {
         return new UC7MySQLSentenceCompletionDAO();
     }
 }
