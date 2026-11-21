@@ -1,6 +1,15 @@
 package edu.persianlearningapp.dao.mysql;
 
-import edu.persianlearningapp.dao.*;
+import edu.persianlearningapp.dao.AbstractDAOFactory;
+import edu.persianlearningapp.dao.ChapterDAO;
+import edu.persianlearningapp.dao.ComponentContentDAO;
+import edu.persianlearningapp.dao.ComponentDAO;
+import edu.persianlearningapp.dao.GlossaryDAO;
+import edu.persianlearningapp.dao.IDALFacade;
+import edu.persianlearningapp.dao.IExerciseConfigurationDAO;
+import edu.persianlearningapp.dao.IQuestionOrderDAO;
+import edu.persianlearningapp.dao.IUC5MultipleChoiceDAO;
+import edu.persianlearningapp.dao.IUC7SentenceCompletionDAO;
 
 public class MySQLDAOFactory extends AbstractDAOFactory {
     public ChapterDAO createChapterDAO() { 
@@ -16,7 +25,10 @@ public class MySQLDAOFactory extends AbstractDAOFactory {
     	return new MySQLGlossaryDAO();
     	}
     public IDALFacade createDALFacade() {
-        return new DALFacade(createChapterDAO(), createComponentDAO(), createComponentContentDAO(), createGlossaryDAO(),createExerciseConfigurationDAO(), createQuestionOrderDAO(), createUC7SentenceCompletionDAO());
+        return new DALFacade(createChapterDAO(), createComponentDAO(),
+                createComponentContentDAO(), createGlossaryDAO(),
+                createExerciseConfigurationDAO(), createQuestionOrderDAO(),
+                createUC5MultipleChoiceDAO(), createUC7SentenceCompletionDAO());
     }
     public IExerciseConfigurationDAO createExerciseConfigurationDAO() {
         return new MySQLExerciseConfigurationDAO();
@@ -25,7 +37,13 @@ public class MySQLDAOFactory extends AbstractDAOFactory {
         return new MySQLQuestionOrderDAO();
     }
     @Override
+    public IUC5MultipleChoiceDAO createUC5MultipleChoiceDAO() {
+        return new UC5MySQLMultipleChoiceDAO();
+    }
+
+    @Override
     public IUC7SentenceCompletionDAO createUC7SentenceCompletionDAO() {
         return new UC7MySQLSentenceCompletionDAO();
     }
 }
+

@@ -1,11 +1,11 @@
 package edu.persianlearningapp.business;
-
+import edu.persianlearningapp.DTO.UC5MultipleChoiceQuestionDTO;
 import edu.persianlearningapp.DTO.ChapterDTO;
 import edu.persianlearningapp.DTO.ChapterComponentDTO;
 import edu.persianlearningapp.DTO.ComponentContentDTO;
 import edu.persianlearningapp.DTO.GlossaryEntryDTO;
 import edu.persianlearningapp.DTO.LearningMode;
-import edu.persianlearningapp.DTO.ExerciseConfiguration;
+import edu.persianlearningapp.DTO.ExerciseConfigurationDTO;
 import java.util.List;
 import edu.persianlearningapp.observer.Observer;
 public class BusinessFacade implements IBusinessFacade {
@@ -15,13 +15,15 @@ public class BusinessFacade implements IBusinessFacade {
     private final GlossaryBO glossaryBO;
     private final ExerciseConfigurationBO exerciseConfigurationBO;
     private final QuestionOrderBO questionOrderBO;
-    public BusinessFacade(ChapterBO chapterBO, StructureBO structureBO, ContentBO contentBO, GlossaryBO glossaryBO, ExerciseConfigurationBO exerciseConfigurationBO, QuestionOrderBO questionOrderBO) {
+    private final IUC5MultipleChoiceBO mcqBO;
+    public BusinessFacade(ChapterBO chapterBO, StructureBO structureBO, ContentBO contentBO, GlossaryBO glossaryBO, ExerciseConfigurationBO exerciseConfigurationBO, QuestionOrderBO questionOrderBO, IUC5MultipleChoiceBO mcqBO) {
         this.chapterBO = chapterBO;
         this.structureBO = structureBO;
         this.contentBO = contentBO;
         this.glossaryBO = glossaryBO;
         this.exerciseConfigurationBO = exerciseConfigurationBO;
         this.questionOrderBO = questionOrderBO;
+        this.mcqBO = mcqBO;
     }
 
     @Override
@@ -104,12 +106,12 @@ public class BusinessFacade implements IBusinessFacade {
         return glossaryBO.listForLearner(chapterId, mode);
     }
     @Override
-    public ExerciseConfiguration getExerciseConfiguration(int chapterId) {
+    public ExerciseConfigurationDTO getExerciseConfiguration(int chapterId) {
         return exerciseConfigurationBO.getConfiguration(chapterId);
     }
 
     @Override
-    public void saveExerciseConfiguration(ExerciseConfiguration configuration) {
+    public void saveExerciseConfiguration(ExerciseConfigurationDTO configuration) {
         exerciseConfigurationBO.saveConfiguration(configuration);
     }
 
@@ -131,6 +133,30 @@ public class BusinessFacade implements IBusinessFacade {
     @Override
     public void removeObserver(Observer observer) {
         glossaryBO.getEventSource().removeObserver(observer);
+    }
+    @Override
+    public int createMCQ(UC5MultipleChoiceQuestionDTO question) {
+        return mcqBO.createQuestion(question);
+    }
+
+    @Override
+    public List<UC5MultipleChoiceQuestionDTO> listMCQs(int chapterId) {
+        return mcqBO.listQuestions(chapterId);
+    }
+
+    @Override
+    public UC5MultipleChoiceQuestionDTO getMCQ(int chapterId, int questionId) {
+        return mcqBO.getQuestion(chapterId, questionId);
+    }
+
+    @Override
+    public void updateMCQ(UC5MultipleChoiceQuestionDTO question) {
+        mcqBO.updateQuestion(question);
+    }
+
+    @Override
+    public void deleteMCQ(int chapterId, int questionId, boolean confirmed) {
+        mcqBO.deleteQuestion(chapterId, questionId, confirmed);
     }
 }
 

@@ -12,14 +12,20 @@ public class DALFacade implements IDALFacade {
     private final GlossaryDAO glossary;
     private final IExerciseConfigurationDAO configuration;
     private final IQuestionOrderDAO questionOrder;
+    private final IUC5MultipleChoiceDAO mcq;
     private final IUC7SentenceCompletionDAO sentenceCompletion;
-    public DALFacade(ChapterDAO chapters, ComponentDAO components, ComponentContentDAO content, GlossaryDAO glossary, IExerciseConfigurationDAO configuration, IQuestionOrderDAO questionOrder, IUC7SentenceCompletionDAO sentenceCompletion) {
+
+    public DALFacade(ChapterDAO chapters, ComponentDAO components,
+            ComponentContentDAO content, GlossaryDAO glossary,
+            IExerciseConfigurationDAO configuration, IQuestionOrderDAO questionOrder,
+            IUC5MultipleChoiceDAO mcq, IUC7SentenceCompletionDAO sentenceCompletion) {
         this.chapters = chapters;
         this.components = components;
         this.content = content;
         this.glossary = glossary;
         this.configuration = configuration;
         this.questionOrder = questionOrder;
+        this.mcq = mcq;
         this.sentenceCompletion = sentenceCompletion;
     }
     public int insert(ChapterDTO value) { 
@@ -71,11 +77,11 @@ public class DALFacade implements IDALFacade {
         return chapters.existsByTitleExceptId(title, excludedChapterId);
     }
     @Override
-    public ExerciseConfiguration findExerciseConfiguration(int chapterId) {
+    public ExerciseConfigurationDTO findExerciseConfiguration(int chapterId) {
         return configuration.findExerciseConfiguration(chapterId);
     }
     @Override
-    public void saveExerciseConfiguration(ExerciseConfiguration value) {
+    public void saveExerciseConfiguration(ExerciseConfigurationDTO value) {
         configuration.saveExerciseConfiguration(value);
     }
     @Override
@@ -88,14 +94,37 @@ public class DALFacade implements IDALFacade {
         questionOrder.saveQuestionOrder(chapterId, questionIds);
     }
     @Override
-    public List<UC7SentenceCompletionQuestionDTO> findByChapterId(
-            int chapterId) {
+    public int insertQuestion(UC5MultipleChoiceQuestionDTO question) {
+        return mcq.insertQuestion(question);
+    }
+
+    @Override
+    public List<UC5MultipleChoiceQuestionDTO> findQuestionsByChapterId(int chapterId) {
+        return mcq.findQuestionsByChapterId(chapterId);
+    }
+
+    @Override
+    public UC5MultipleChoiceQuestionDTO findQuestionById(int chapterId, int questionId) {
+        return mcq.findQuestionById(chapterId, questionId);
+    }
+
+    @Override
+    public boolean updateQuestion(UC5MultipleChoiceQuestionDTO question) {
+        return mcq.updateQuestion(question);
+    }
+
+    @Override
+    public boolean deleteQuestion(int chapterId, int questionId) {
+        return mcq.deleteQuestion(chapterId, questionId);
+    }
+
+    @Override
+    public List<UC7SentenceCompletionQuestionDTO> findByChapterId(int chapterId) {
         return sentenceCompletion.findByChapterId(chapterId);
     }
 
     @Override
-    public UC7SentenceCompletionQuestionDTO findSentenceCompletionById(
-            int questionId) {
+    public UC7SentenceCompletionQuestionDTO findSentenceCompletionById(int questionId) {
         return sentenceCompletion.findSentenceCompletionById(questionId);
     }
 
@@ -114,3 +143,4 @@ public class DALFacade implements IDALFacade {
         return sentenceCompletion.deleteSentenceCompletion(chapterId, questionId);
     }
 }
+

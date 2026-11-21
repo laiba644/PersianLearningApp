@@ -1,10 +1,10 @@
 package edu.persianlearningapp.dao;
 
-import edu.persianlearningapp.DTO.ExerciseConfiguration;
+import edu.persianlearningapp.DTO.ExerciseConfigurationDTO;
 
 public interface IExerciseConfigurationDAO {
 
-    ExerciseConfiguration findExerciseConfiguration(int chapterId);
+    ExerciseConfigurationDTO findExerciseConfiguration(int chapterId);
 
-    void saveExerciseConfiguration(ExerciseConfiguration configuration);
+    void saveExerciseConfiguration(ExerciseConfigurationDTO configuration);
 }
