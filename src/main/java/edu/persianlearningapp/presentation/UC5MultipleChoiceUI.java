@@ -35,6 +35,8 @@ private final JPanel optionsPanel = new JPanel(new GridLayout(0, 1, 10, 10));
 private final ButtonGroup correctAnswerGroup = new ButtonGroup();
 private final DefaultListModel<UC5MultipleChoiceQuestionDTO> questionListModel = new DefaultListModel<UC5MultipleChoiceQuestionDTO>();
 private final JList<UC5MultipleChoiceQuestionDTO> questionList = new JList<UC5MultipleChoiceQuestionDTO>(questionListModel);
+private final JButton saveButton = new JButton("محفوظ کریں");
+private UC5MultipleChoiceQuestionDTO editingQuestion;
 private boolean loadingChapters;
 public UC5MultipleChoiceUI(IBusinessFacade businessFacade) {
 this.businessFacade = businessFacade;
@@ -72,11 +74,13 @@ formPanel.add(answersPanel, BorderLayout.CENTER);
 addOptionRow();
 addOptionRow();
 add(formPanel, BorderLayout.CENTER);
-JButton saveButton = new JButton("محفوظ کریں");
+JButton newButton = new JButton("نیا سوال");
 JPanel savePanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
 savePanel.add(saveButton);
+savePanel.add(newButton);
 add(savePanel, BorderLayout.SOUTH);
 saveButton.addActionListener(event -> saveQuestion());
+newButton.addActionListener(event -> newQuestion());
 chapterBox.setRenderer(new DefaultListCellRenderer() {
 private static final long serialVersionUID = 1L;
 @Override
@@ -109,12 +113,15 @@ JPanel savedQuestionsPanel = new JPanel(new BorderLayout(10, 5));
 savedQuestionsPanel.add(new JLabel("محفوظ سوالات:"), BorderLayout.NORTH);
 savedQuestionsPanel.add(new JScrollPane(questionList), BorderLayout.CENTER);
 JButton viewButton = new JButton("سوال دیکھیں");
+JButton editButton = new JButton("ترمیم کریں");
 JButton deleteButton = new JButton("سوال حذف کریں");
 JPanel questionButtons = new JPanel(new FlowLayout(FlowLayout.CENTER));
 questionButtons.add(viewButton);
+questionButtons.add(editButton);
 questionButtons.add(deleteButton);
 savedQuestionsPanel.add(questionButtons, BorderLayout.SOUTH);
 viewButton.addActionListener(event -> viewQuestion());
+editButton.addActionListener(event -> editQuestion());
 deleteButton.addActionListener(event -> deleteQuestion());
 topPanel.add(savedQuestionsPanel, BorderLayout.SOUTH);
 chapterBox.addActionListener(event -> {
@@ -125,15 +132,20 @@ loadQuestions();
 loadChapters();
 }
 private void addOptionRow() {
+addOptionRow((short) 0, "", false);
+}
+private void addOptionRow(short optionId, String text, boolean correct) {
 if (optionsPanel.getComponentCount() >= Short.MAX_VALUE) {
 JOptionPane.showMessageDialog(this, "اختیارات کی تعداد مقررہ حد تک پہنچ گئی ہے۔", "اطلاع", JOptionPane.INFORMATION_MESSAGE);
 return;
 }
 JPanel row = new JPanel(new BorderLayout(10, 0));
-JTextField optionText = new JTextField(25);
+row.putClientProperty("optionId", optionId);
+JTextField optionText = new JTextField(text, 25);
 JRadioButton correctButton = new JRadioButton("درست جواب");
 JButton removeButton = new JButton("ہٹائیں");
 correctAnswerGroup.add(correctButton);
+correctButton.setSelected(correct);
 row.add(optionText, BorderLayout.CENTER);
 row.add(correctButton, BorderLayout.EAST);
 row.add(removeButton, BorderLayout.WEST);
@@ -162,37 +174,112 @@ optionsPanel.repaint();
 private void saveQuestion() {
 ChapterDTO chapter = (ChapterDTO) chapterBox.getSelectedItem();
 if (chapter == null) {
-JOptionPane.showMessageDialog(this, "پہلے ایک باب منتخب کریں۔", "خرابی", JOptionPane.ERROR_MESSAGE);
+showError("پہلے ایک باب منتخب کریں۔");
 return;
 }
-UC5MultipleChoiceQuestionDTO question = new UC5MultipleChoiceQuestionDTO.Builder().chapterId(chapter.getId()).prompt(promptArea.getText()).displayOrder(0).build();
+int questionId = 0;
+int displayOrder = 0;
+int chapterId = chapter.getId();
+if (editingQuestion != null) {
+questionId = editingQuestion.getQuestionId();
+displayOrder = editingQuestion.getDisplayOrder();
+chapterId = editingQuestion.getChapterId();
+}
+UC5MultipleChoiceQuestionDTO question = new UC5MultipleChoiceQuestionDTO.Builder().questionId(questionId).chapterId(chapterId).prompt(promptArea.getText()).displayOrder(displayOrder).build();
 for (int index = 0; index < optionsPanel.getComponentCount(); index++) {
 JPanel row = (JPanel) optionsPanel.getComponent(index);
 BorderLayout layout = (BorderLayout) row.getLayout();
 JTextField optionText = (JTextField) layout.getLayoutComponent(BorderLayout.CENTER);
 JRadioButton correctButton = (JRadioButton) layout.getLayoutComponent(BorderLayout.EAST);
+short optionId = (Short) row.getClientProperty("optionId");
 short optionOrder = (short) (index + 1);
-UC5AnswerOptionDTO option = new UC5AnswerOptionDTO((short) 0, optionText.getText(), optionOrder, correctButton.isSelected());
+UC5AnswerOptionDTO option = new UC5AnswerOptionDTO(optionId, optionText.getText(), optionOrder, correctButton.isSelected());
 question.addOption(option);
 }
 try {
+if (editingQuestion == null) {
 businessFacade.createMCQ(question);
+} else {
+businessFacade.updateMCQ(question);
+}
 } catch (BusinessException e) {
-JOptionPane.showMessageDialog(this, e.getMessage(), "خرابی", JOptionPane.ERROR_MESSAGE);
+showError(e.getMessage());
 return;
 } catch (DataAccessException e) {
-JOptionPane.showMessageDialog(this, "سوال محفوظ نہیں ہو سکا۔ ڈیٹا بیس کا کنکشن چیک کریں۔", "خرابی", JOptionPane.ERROR_MESSAGE);
+showError("سوال محفوظ نہیں ہو سکا۔ ڈیٹا بیس کا کنکشن چیک کریں۔");
 return;
 }
 clearQuestionForm();
-JOptionPane.showMessageDialog(this, "سوال محفوظ ہو گیا۔ آپ اگلا سوال درج کر سکتے ہیں۔", "محفوظ", JOptionPane.INFORMATION_MESSAGE);
+JOptionPane.showMessageDialog(this, "سوال محفوظ ہو گیا۔", "محفوظ", JOptionPane.INFORMATION_MESSAGE);
 loadQuestions();
+}
+private void editQuestion() {
+ChapterDTO chapter = (ChapterDTO) chapterBox.getSelectedItem();
+UC5MultipleChoiceQuestionDTO selected = questionList.getSelectedValue();
+if (chapter == null || selected == null) {
+showError("فہرست سے ایک سوال منتخب کریں۔");
+return;
+}
+if (!confirmReplaceForm()) {
+return;
+}
+UC5MultipleChoiceQuestionDTO question;
+try {
+question = businessFacade.getMCQ(chapter.getId(), selected.getQuestionId());
+} catch (BusinessException e) {
+showError(e.getMessage());
+return;
+} catch (DataAccessException e) {
+showError("سوال ترمیم کے لیے لوڈ نہیں ہو سکا۔");
+return;
+}
+removeAllOptionRows();
+editingQuestion = question;
+promptArea.setText(question.getPrompt());
+for (UC5AnswerOptionDTO option : question.getOptions()) {
+addOptionRow(option.getOptionId(), option.getOptionText(), option.isCorrect());
+}
+saveButton.setText("تبدیلیاں محفوظ کریں");
+chapterBox.setEnabled(false);
+promptArea.setCaretPosition(0);
+promptArea.requestFocusInWindow();
+}
+private void newQuestion() {
+if (!confirmReplaceForm()) {
+return;
+}
+clearQuestionForm();
+questionList.clearSelection();
+}
+private boolean confirmReplaceForm() {
+if (!hasFormContent()) {
+return true;
+}
+int choice = JOptionPane.showConfirmDialog(this, "موجودہ فارم بدل جائے گا۔ غیر محفوظ تبدیلیاں ضائع ہو جائیں گی۔ کیا آپ جاری رکھنا چاہتے ہیں؟", "تصدیق", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+return choice == JOptionPane.YES_OPTION;
+}
+private boolean hasFormContent() {
+if (editingQuestion != null || !promptArea.getText().isEmpty()) {
+return true;
+}
+if (correctAnswerGroup.getSelection() != null || optionsPanel.getComponentCount() != 2) {
+return true;
+}
+for (Component component : optionsPanel.getComponents()) {
+JPanel row = (JPanel) component;
+BorderLayout layout = (BorderLayout) row.getLayout();
+JTextField optionText = (JTextField) layout.getLayoutComponent(BorderLayout.CENTER);
+if (!optionText.getText().isEmpty()) {
+return true;
+}
+}
+return false;
 }
 private void viewQuestion() {
 ChapterDTO chapter = (ChapterDTO) chapterBox.getSelectedItem();
 UC5MultipleChoiceQuestionDTO selected = questionList.getSelectedValue();
 if (chapter == null || selected == null) {
-JOptionPane.showMessageDialog(this, "فہرست سے ایک سوال منتخب کریں۔", "اطلاع", JOptionPane.INFORMATION_MESSAGE);
+showError("فہرست سے ایک سوال منتخب کریں۔");
 return;
 }
 try {
@@ -216,16 +303,16 @@ JScrollPane detailsScrollPane = new JScrollPane(detailsArea);
 AppStyle.apply(detailsScrollPane);
 JOptionPane.showMessageDialog(this, detailsScrollPane, "سوال کی تفصیل", JOptionPane.PLAIN_MESSAGE);
 } catch (BusinessException e) {
-JOptionPane.showMessageDialog(this, e.getMessage(), "خرابی", JOptionPane.ERROR_MESSAGE);
+showError(e.getMessage());
 } catch (DataAccessException e) {
-JOptionPane.showMessageDialog(this, "سوال کی تفصیل لوڈ نہیں ہو سکی۔", "خرابی", JOptionPane.ERROR_MESSAGE);
+showError("سوال کی تفصیل لوڈ نہیں ہو سکی۔");
 }
 }
 private void deleteQuestion() {
 ChapterDTO chapter = (ChapterDTO) chapterBox.getSelectedItem();
 UC5MultipleChoiceQuestionDTO selected = questionList.getSelectedValue();
 if (chapter == null || selected == null) {
-JOptionPane.showMessageDialog(this, "فہرست سے ایک سوال منتخب کریں۔", "اطلاع", JOptionPane.INFORMATION_MESSAGE);
+showError("فہرست سے ایک سوال منتخب کریں۔");
 return;
 }
 int choice = JOptionPane.showConfirmDialog(this, "کیا آپ منتخب سوال اور اس کے تمام اختیارات حذف کرنا چاہتے ہیں؟", "حذف کی تصدیق", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
@@ -235,17 +322,19 @@ return;
 try {
 businessFacade.deleteMCQ(chapter.getId(), selected.getQuestionId(), true);
 } catch (BusinessException e) {
-JOptionPane.showMessageDialog(this, e.getMessage(), "خرابی", JOptionPane.ERROR_MESSAGE);
+showError(e.getMessage());
 return;
 } catch (DataAccessException e) {
-JOptionPane.showMessageDialog(this, "سوال حذف نہیں ہو سکا۔ ڈیٹا بیس کا کنکشن چیک کریں۔", "خرابی", JOptionPane.ERROR_MESSAGE);
+showError("سوال حذف نہیں ہو سکا۔ ڈیٹا بیس کا کنکشن چیک کریں۔");
 return;
+}
+if (editingQuestion != null && editingQuestion.getQuestionId() == selected.getQuestionId()) {
+clearQuestionForm();
 }
 JOptionPane.showMessageDialog(this, "سوال حذف ہو گیا۔", "حذف", JOptionPane.INFORMATION_MESSAGE);
 loadQuestions();
 }
-private void clearQuestionForm() {
-promptArea.setText("");
+private void removeAllOptionRows() {
 correctAnswerGroup.clearSelection();
 for (Component component : optionsPanel.getComponents()) {
 JPanel row = (JPanel) component;
@@ -254,8 +343,17 @@ JRadioButton correctButton = (JRadioButton) layout.getLayoutComponent(BorderLayo
 correctAnswerGroup.remove(correctButton);
 }
 optionsPanel.removeAll();
+optionsPanel.revalidate();
+optionsPanel.repaint();
+}
+private void clearQuestionForm() {
+editingQuestion = null;
+promptArea.setText("");
+removeAllOptionRows();
 addOptionRow();
 addOptionRow();
+saveButton.setText("محفوظ کریں");
+chapterBox.setEnabled(chapterBox.getItemCount() > 0);
 promptArea.requestFocusInWindow();
 }
 private void loadQuestions() {
@@ -270,9 +368,9 @@ for (UC5MultipleChoiceQuestionDTO question : questions) {
 questionListModel.addElement(question);
 }
 } catch (BusinessException e) {
-JOptionPane.showMessageDialog(this, e.getMessage(), "خرابی", JOptionPane.ERROR_MESSAGE);
+showError(e.getMessage());
 } catch (DataAccessException e) {
-JOptionPane.showMessageDialog(this, "سوالات کی فہرست لوڈ نہیں ہو سکی۔", "خرابی", JOptionPane.ERROR_MESSAGE);
+showError("سوالات کی فہرست لوڈ نہیں ہو سکی۔");
 }
 }
 private void loadChapters() {
@@ -289,9 +387,15 @@ loadingChapters = false;
 }
 chapterBox.setEnabled(!chapters.isEmpty());
 loadQuestions();
+} catch (BusinessException e) {
+chapterBox.setEnabled(false);
+showError(e.getMessage());
 } catch (DataAccessException e) {
 chapterBox.setEnabled(false);
-JOptionPane.showMessageDialog(this, "ابواب لوڈ نہیں ہو سکے۔ ڈیٹا بیس کا کنکشن چیک کریں۔", "خرابی", JOptionPane.ERROR_MESSAGE);
+showError("ابواب لوڈ نہیں ہو سکے۔ ڈیٹا بیس کا کنکشن چیک کریں۔");
 }
+}
+private void showError(String message) {
+JOptionPane.showMessageDialog(this, message, "خرابی", JOptionPane.ERROR_MESSAGE);
 }
 }
