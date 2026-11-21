@@ -4,6 +4,7 @@ import java.awt.BorderLayout;
 import java.awt.ComponentOrientation;
 import java.awt.FlowLayout;
 import java.util.Collections;
+import java.util.ArrayList;
 import java.util.List;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -36,6 +37,10 @@ public class UC8TranslationUI extends JPanel implements Observer {
     private final JButton addButton = new JButton("نیا سوال");
     private final JButton editButton = new JButton("ترمیم کریں");
     private List<UC8TranslationQuestionDTO> questions = Collections.emptyList();
+    private List<Integer> chapterOrder = Collections.emptyList();
+    private final JButton deleteButton = new JButton("سوال حذف کریں");
+    private final JButton upButton = new JButton("اوپر");
+    private final JButton downButton = new JButton("نیچے");
 
     public UC8TranslationUI(IBusinessFacade facade) {
         super(new BorderLayout(8, 8));
@@ -47,11 +52,17 @@ public class UC8TranslationUI extends JPanel implements Observer {
         controls.add(chapters);
         controls.add(addButton);
         controls.add(editButton);
+        controls.add(deleteButton);
+        controls.add(upButton);
+        controls.add(downButton);
         addButton.setEnabled(false);
         editButton.setEnabled(false);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        table.getSelectionModel().addListSelectionListener(event ->
-                editButton.setEnabled(addButton.isEnabled() && table.getSelectedRow() >= 0));
+        table.getSelectionModel().addListSelectionListener(event -> updateSelectionButtons());
+        updateSelectionButtons();
+        deleteButton.addActionListener(event -> deleteSelectedQuestion());
+        upButton.addActionListener(event -> moveSelectedQuestion(-1));
+        downButton.addActionListener(event -> moveSelectedQuestion(1));
         addButton.addActionListener(event -> showEditor(null));
         editButton.addActionListener(event -> {
             int row = table.getSelectedRow();
@@ -109,6 +120,7 @@ public class UC8TranslationUI extends JPanel implements Observer {
                 return;
             }
             questions = facade.listTranslationQuestions(chapterId);
+            chapterOrder = questions.isEmpty() ? Collections.emptyList() : facade.getQuestionOrder(chapterId);
             for (UC8TranslationQuestionDTO question : questions) {
                 rows.addRow(new Object[]{question.getDisplayOrder(), question.getSourceText(),
                         question.getModelTranslation()});
@@ -129,6 +141,81 @@ public class UC8TranslationUI extends JPanel implements Observer {
                     || "CHAPTER_DELETED".equals(type)) {
                 SwingUtilities.invokeLater(this::refreshChapters);
             }
+        }
+    }
+
+    private UC8TranslationQuestionDTO selectedQuestion() {
+        int row = table.getSelectedRow();
+        return row < 0 ? null : questions.get(table.convertRowIndexToModel(row));
+    }
+
+    private void updateSelectionButtons() {
+        UC8TranslationQuestionDTO question = selectedQuestion();
+        boolean selected = addButton.isEnabled() && question != null;
+        editButton.setEnabled(selected);
+        deleteButton.setEnabled(selected);
+        int position = selected ? chapterOrder.indexOf(question.getQuestionId()) : -1;
+        upButton.setEnabled(position > 0);
+        downButton.setEnabled(position >= 0 && position + 1 < chapterOrder.size());
+    }
+
+    private void deleteSelectedQuestion() {
+        UC8TranslationQuestionDTO question = selectedQuestion();
+        if (question == null) {
+            return;
+        }
+        StringBuilder details = new StringBuilder("اصل عبارت\n").append(question.getSourceText());
+        details.append("\n\nنمونہ ترجمہ\n").append(question.getModelTranslation());
+        details.append("\n\nساتھ حذف ہونے والے متبادل تراجم");
+        if (question.getAlternatives().isEmpty()) {
+            details.append("\nکوئی نہیں");
+        }
+        for (AcceptedAlternative answer : question.getAlternatives()) {
+            details.append("\n• ").append(answer.getAnswerText());
+        }
+        JTextArea preview = new JTextArea(details.toString(), 8, 32);
+        preview.setEditable(false);
+        preview.setLineWrap(true);
+        preview.setWrapStyleWord(true);
+        preview.setFont(table.getFont());
+        preview.setComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
+        preview.setCaretPosition(0);
+        String[] options = {"حذف کریں", "منسوخ کریں"};
+        int choice = JOptionPane.showOptionDialog(this, new JScrollPane(preview), "یہ سوال حذف کریں؟",
+                JOptionPane.DEFAULT_OPTION, JOptionPane.WARNING_MESSAGE, null, options, options[1]);
+        if (choice == 0) {
+            try {
+                facade.deleteTranslationQuestion(question.getChapterId(), question.getQuestionId(), true);
+                loadQuestions();
+            } catch (RuntimeException ex) {
+                status.setText("سوال حذف نہیں ہو سکا۔");
+            }
+        }
+    }
+
+    private void moveSelectedQuestion(int offset) {
+        UC8TranslationQuestionDTO question = selectedQuestion();
+        if (question == null) {
+            return;
+        }
+        try {
+            List<Integer> order = new ArrayList<>(facade.getQuestionOrder(question.getChapterId()));
+            int from = order.indexOf(question.getQuestionId());
+            int to = from + offset;
+            if (from >= 0 && to >= 0 && to < order.size()) {
+                Collections.swap(order, from, to);
+                facade.saveQuestionOrder(question.getChapterId(), order);
+            }
+            loadQuestions();
+            for (int i = 0; i < rows.getRowCount(); i++) {
+                if (questions.get(i).getQuestionId() == question.getQuestionId()) {
+                    int row = table.convertRowIndexToView(i);
+                    table.setRowSelectionInterval(row, row);
+                    break;
+                }
+            }
+        } catch (RuntimeException ex) {
+            status.setText("سوال کی ترتیب محفوظ نہیں ہو سکی۔");
         }
     }
 
