@@ -5,7 +5,7 @@ import java.util.List;
 
 import edu.persianlearningapp.DTO.UC7SentenceCompletionQuestionDTO;
 
-public interface UC7SentenceCompletionDAO {
+public interface IUC7SentenceCompletionDAO {
 
     // Retrieve all sentence-completion questions of a chapter.
     List<UC7SentenceCompletionQuestionDTO> findByChapterId(int chapterId);
