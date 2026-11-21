@@ -1,73 +1,50 @@
 package edu.persianlearningapp.presentation;
-
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Font;
 import java.awt.ComponentOrientation;
-
 import edu.persianlearningapp.business.IBusinessFacade;
 import edu.persianlearningapp.observer.LearningEventSource;
-
 import javax.swing.JFrame;
 import javax.swing.JTabbedPane;
-
 public class MainFrame extends JFrame {
-    private static final long serialVersionUID = 1L;
-    public MainFrame(IBusinessFacade businessFacade,LearningEventSource events)  {
-        super("فارسی سیکھنے کی ایپ");
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-       // Main navigation tabs
-        JTabbedPane tabs = new JTabbedPane();
-
-        // Existing chapter management screen
-        ChapterUI chapterPanel =new ChapterUI(businessFacade, events);
-
-        tabs.addTab("ابواب کا انتظام", chapterPanel);
-
-        // Chapter components management screen
-        StructureUI structurePanel = new StructureUI(businessFacade, events);
-
-        tabs.addTab("اجزاء کا انتظام", structurePanel);
-        
-     //UC3
-        ContentUI contentPanel =new ContentUI(businessFacade, events);
-
-        tabs.addTab("تعلیمی مواد کا انتظام", contentPanel);
-
-        // Glossary management screen (UC-04)
-        GlossaryUI glossaryPanel = new GlossaryUI(businessFacade);
-
-        
-        tabs.addTab("لغت", glossaryPanel);
-
-        ExerciseConfigurationUI exercisePanel = new ExerciseConfigurationUI(businessFacade, events);
-        tabs.addTab("مشقوں کا انتخاب", exercisePanel);
-        
-        setContentPane(tabs);
-
-        AppStyle.apply(tabs);
-
-        applyComponentOrientation(
-                ComponentOrientation.RIGHT_TO_LEFT
-        );
-
-        setSize(900, 600);
-        setLocationRelativeTo(null);
-    }
-
-    private void setFontRecursively(Component component, Font font) {
-
-    	if (component.getFont() == null || component.getFont() instanceof javax.swing.plaf.UIResource) {
-    	    component.setFont(font);
-    	}
-
-        if (component instanceof Container) {
-            Component[] children =
-                    ((Container) component).getComponents();
-
-            for (Component child : children) {
-                setFontRecursively(child, font);
-            }
-        }
-    }
+private static final long serialVersionUID = 1L;
+public MainFrame(IBusinessFacade businessFacade, LearningEventSource events) {
+super("فارسی سیکھنے کی ایپ");
+setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+// Main navigation tabs
+JTabbedPane tabs = new JTabbedPane();
+// Existing chapter management screen
+ChapterUI chapterPanel = new ChapterUI(businessFacade, events);
+tabs.addTab("ابواب کا انتظام", chapterPanel);
+// Chapter components management screen
+StructureUI structurePanel = new StructureUI(businessFacade, events);
+tabs.addTab("اجزاء کا انتظام", structurePanel);
+// UC3
+ContentUI contentPanel = new ContentUI(businessFacade, events);
+tabs.addTab("تعلیمی مواد کا انتظام", contentPanel);
+// Glossary management screen (UC-04)
+GlossaryUI glossaryPanel = new GlossaryUI(businessFacade);
+tabs.addTab("لغت", glossaryPanel);
+ExerciseConfigurationUI exercisePanel = new ExerciseConfigurationUI(businessFacade, events);
+tabs.addTab("مشقوں کا انتخاب", exercisePanel);
+UC5MultipleChoiceUI mcqPanel = new UC5MultipleChoiceUI();
+tabs.addTab("کثیر الانتخابی سوالات", mcqPanel);
+setContentPane(tabs);
+AppStyle.apply(tabs);
+applyComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
+setSize(900, 600);
+setLocationRelativeTo(null);
+}
+private void setFontRecursively(Component component, Font font) {
+if (component.getFont() == null || component.getFont() instanceof javax.swing.plaf.UIResource) {
+component.setFont(font);
+}
+if (component instanceof Container) {
+Component[] children = ((Container) component).getComponents();
+for (Component child : children) {
+setFontRecursively(child, font);
+}
+}
+}
 }
