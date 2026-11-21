@@ -10,6 +10,8 @@ import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
 import edu.persianlearningapp.DTO.ChapterDTO;
 import edu.persianlearningapp.business.IBusinessFacade;
 import edu.persianlearningapp.dao.DataAccessException;
@@ -17,6 +19,7 @@ public class UC5MultipleChoiceUI extends JPanel {
 private static final long serialVersionUID = 1L;
 private final IBusinessFacade businessFacade;
 private final JComboBox<ChapterDTO> chapterBox = new JComboBox<ChapterDTO>();
+private final JTextArea promptArea = new JTextArea(4, 30);
 public UC5MultipleChoiceUI(IBusinessFacade businessFacade) {
 this.businessFacade = businessFacade;
 setLayout(new BorderLayout(10, 10));
@@ -30,6 +33,14 @@ chapterPanel.add(new JLabel("باب منتخب کریں:"), BorderLayout.EAST);
 chapterPanel.add(chapterBox, BorderLayout.CENTER);
 topPanel.add(chapterPanel, BorderLayout.CENTER);
 add(topPanel, BorderLayout.NORTH);
+JPanel questionPanel = new JPanel(new BorderLayout(10, 10));
+questionPanel.add(new JLabel("سوال کا متن:"), BorderLayout.NORTH);
+promptArea.setLineWrap(true);
+promptArea.setWrapStyleWord(true);
+questionPanel.add(new JScrollPane(promptArea), BorderLayout.CENTER);
+JPanel formPanel = new JPanel(new BorderLayout(10, 10));
+formPanel.add(questionPanel, BorderLayout.NORTH);
+add(formPanel, BorderLayout.CENTER);
 chapterBox.setRenderer(new DefaultListCellRenderer() {
 private static final long serialVersionUID = 1L;
 @Override
