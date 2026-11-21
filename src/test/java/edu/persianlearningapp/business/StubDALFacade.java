@@ -3,13 +3,14 @@ import edu.persianlearningapp.DTO.ChapterDTO;
 import edu.persianlearningapp.DTO.ChapterComponentDTO;
 import edu.persianlearningapp.DTO.ComponentContentDTO;
 import edu.persianlearningapp.DTO.GlossaryEntryDTO;
-import edu.persianlearningapp.DTO.ExerciseConfiguration;
+import edu.persianlearningapp.DTO.ExerciseConfigurationDTO;
 import edu.persianlearningapp.dao.IDALFacade;
 import java.util.Collections;
 import java.util.List;
+import edu.persianlearningapp.DTO.UC5MultipleChoiceQuestionDTO;
 import edu.persianlearningapp.DTO.UC7SentenceCompletionQuestionDTO;
 import edu.persianlearningapp.DTO.UC8TranslationQuestionDTO;
-import edu.persianlearningapp.dao.UC7SentenceCompletionDAO;
+
 
 public class StubDALFacade implements IDALFacade {
     // UC-01
@@ -52,11 +53,11 @@ public class StubDALFacade implements IDALFacade {
 
     // Shared exercise configuration and question ordering
     @Override
-    public ExerciseConfiguration findExerciseConfiguration(int chapterId) {
-        return new ExerciseConfiguration(chapterId);
+    public ExerciseConfigurationDTO findExerciseConfiguration(int chapterId) {
+        return new ExerciseConfigurationDTO(chapterId);
     }
     @Override
-    public void saveExerciseConfiguration(ExerciseConfiguration configuration) {
+    public void saveExerciseConfiguration(ExerciseConfigurationDTO configuration) {
     }
     @Override
     public List<Integer> findQuestionIdsInOrder(int chapterId) {
@@ -65,17 +66,38 @@ public class StubDALFacade implements IDALFacade {
     @Override
     public void saveQuestionOrder(int chapterId, List<Integer> questionIds) {
     }
-    
- // UC-07: Sentence Completion
     @Override
-    public List<UC7SentenceCompletionQuestionDTO> findByChapterId(
-            int chapterId) {
+    public int insertQuestion(UC5MultipleChoiceQuestionDTO question) {
+        throw new UnsupportedOperationException("MCQ insert must be defined by the test.");
+    }
+
+    @Override
+    public List<UC5MultipleChoiceQuestionDTO> findQuestionsByChapterId(int chapterId) {
         return Collections.emptyList();
     }
 
     @Override
-    public UC7SentenceCompletionQuestionDTO findSentenceCompletionById(
-            int questionId) {
+    public UC5MultipleChoiceQuestionDTO findQuestionById(int chapterId, int questionId) {
+        return null;
+    }
+
+    @Override
+    public boolean updateQuestion(UC5MultipleChoiceQuestionDTO question) {
+        throw new UnsupportedOperationException("MCQ update must be defined by the test.");
+    }
+
+    @Override
+    public boolean deleteQuestion(int chapterId, int questionId) {
+        throw new UnsupportedOperationException("MCQ delete must be defined by the test.");
+    }
+
+    @Override
+    public List<UC7SentenceCompletionQuestionDTO> findByChapterId(int chapterId) {
+        return Collections.emptyList();
+    }
+
+    @Override
+    public UC7SentenceCompletionQuestionDTO findSentenceCompletionById(int questionId) {
         return null;
     }
 
@@ -90,8 +112,7 @@ public class StubDALFacade implements IDALFacade {
     }
 
     @Override
-    public boolean deleteSentenceCompletion(
-            int chapterId, int questionId) {
+    public boolean deleteSentenceCompletion(int chapterId, int questionId) {
         return false;
     }
 

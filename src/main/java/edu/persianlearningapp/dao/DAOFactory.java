@@ -10,4 +10,6 @@ public interface DAOFactory {
     IQuestionOrderDAO createQuestionOrderDAO();
     UC7SentenceCompletionDAO createUC7SentenceCompletionDAO();
     IUC8TranslationDAO createUC8TranslationDAO();
+    IUC5MultipleChoiceDAO createUC5MultipleChoiceDAO();
+    
 }
