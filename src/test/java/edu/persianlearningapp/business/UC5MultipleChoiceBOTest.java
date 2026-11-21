@@ -47,11 +47,42 @@ assertThrows(BusinessException.class, () -> business.validateQuestion(question))
 @Test
 void existingQuestionWithZeroOrderIsRejected() {
 UC5MultipleChoiceQuestionDTO question = withValidOptions(validQuestionBuilder().questionId(5).displayOrder(0).build());
+assertDoesNotThrow(() -> validQuestionBuilder());
 assertThrows(BusinessException.class, () -> business.validateQuestion(question));
 }
 @Test
 void existingQuestionWithPositiveOrderIsAccepted() {
 UC5MultipleChoiceQuestionDTO question = withValidOptions(validQuestionBuilder().questionId(5).displayOrder(1).build());
 assertDoesNotThrow(() -> business.validateQuestion(question));
+}
+@Test
+void oneOptionIsRejected() {
+UC5MultipleChoiceQuestionDTO question = validQuestionBuilder().build();
+question.addOption(new UC5AnswerOptionDTO((short) 0, "کتاب", (short) 1, true));
+assertThrows(BusinessException.class, () -> business.validateQuestion(question));
+}
+@Test
+void blankOptionTextIsRejected() {
+UC5MultipleChoiceQuestionDTO question = withValidOptions(validQuestionBuilder().build());
+question.getOptions().get(1).setOptionText("   ");
+assertThrows(BusinessException.class, () -> business.validateQuestion(question));
+}
+@Test
+void duplicateOptionTextsAreRejected() {
+UC5MultipleChoiceQuestionDTO question = withValidOptions(validQuestionBuilder().build());
+question.getOptions().get(1).setOptionText(" کتاب ");
+assertThrows(BusinessException.class, () -> business.validateQuestion(question));
+}
+@Test
+void noCorrectAnswerIsRejected() {
+UC5MultipleChoiceQuestionDTO question = withValidOptions(validQuestionBuilder().build());
+question.getOptions().get(0).setCorrect(false);
+assertThrows(BusinessException.class, () -> business.validateQuestion(question));
+}
+@Test
+void twoCorrectAnswersAreRejected() {
+UC5MultipleChoiceQuestionDTO question = withValidOptions(validQuestionBuilder().build());
+question.getOptions().get(1).setCorrect(true);
+assertThrows(BusinessException.class, () -> business.validateQuestion(question));
 }
 }
