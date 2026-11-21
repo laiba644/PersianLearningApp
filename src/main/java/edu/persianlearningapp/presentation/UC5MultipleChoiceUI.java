@@ -87,9 +87,28 @@ return;
 JPanel row = new JPanel(new BorderLayout(10, 0));
 JTextField optionText = new JTextField(25);
 JRadioButton correctButton = new JRadioButton("درست جواب");
+JButton removeButton = new JButton("ہٹائیں");
 correctAnswerGroup.add(correctButton);
 row.add(optionText, BorderLayout.CENTER);
 row.add(correctButton, BorderLayout.EAST);
+row.add(removeButton, BorderLayout.WEST);
+removeButton.addActionListener(event -> {
+if (optionsPanel.getComponentCount() <= 2) {
+JOptionPane.showMessageDialog(this, "کم از کم دو اختیارات ضروری ہیں۔", "اطلاع", JOptionPane.INFORMATION_MESSAGE);
+return;
+}
+int choice = JOptionPane.showConfirmDialog(this, "کیا آپ یہ اختیار ہٹانا چاہتے ہیں؟", "تصدیق", JOptionPane.YES_NO_OPTION);
+if (choice != JOptionPane.YES_OPTION) {
+return;
+}
+if (correctButton.isSelected()) {
+correctAnswerGroup.clearSelection();
+}
+correctAnswerGroup.remove(correctButton);
+optionsPanel.remove(row);
+optionsPanel.revalidate();
+optionsPanel.repaint();
+});
 optionsPanel.add(row);
 AppStyle.apply(row);
 optionsPanel.revalidate();
