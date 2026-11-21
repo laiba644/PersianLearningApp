@@ -3,6 +3,9 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import edu.persianlearningapp.DTO.ChapterDTO;
 import edu.persianlearningapp.DTO.UC5AnswerOptionDTO;
 import edu.persianlearningapp.DTO.UC5MultipleChoiceQuestionDTO;
 public class UC5MultipleChoiceBOTest {
@@ -178,5 +181,67 @@ UC5MultipleChoiceQuestionDTO question = withValidOptions(validQuestionBuilder().
 question.getOptions().get(0).setCorrect(false);
 question.getOptions().get(1).setCorrect(true);
 assertDoesNotThrow(() -> business.validateQuestion(question));
+}
+private static class MCQCreateStub extends StubDALFacade {
+private boolean chapterExists = true;
+private int insertCalls;
+private UC5MultipleChoiceQuestionDTO receivedQuestion;
+@Override
+public ChapterDTO findById(int chapterId) {
+if (chapterExists && chapterId == 1) {
+return new ChapterDTO(1, "پہلا باب");
+}
+return null;
+}
+@Override
+public int insertQuestion(UC5MultipleChoiceQuestionDTO question) {
+insertCalls++;
+receivedQuestion = question;
+return 10;
+}
+}
+@Test
+void createValidQuestionReturnsGeneratedId() {
+MCQCreateStub stub = new MCQCreateStub();
+UC5MultipleChoiceBO service = new UC5MultipleChoiceBO(stub, stub);
+UC5MultipleChoiceQuestionDTO question = withValidOptions(validQuestionBuilder().build());
+int questionId = service.createQuestion(question);
+assertEquals(10, questionId);
+assertEquals(1, stub.insertCalls);
+assertSame(question, stub.receivedQuestion);
+}
+@Test
+void createInvalidQuestionDoesNotCallInsert() {
+MCQCreateStub stub = new MCQCreateStub();
+UC5MultipleChoiceBO service = new UC5MultipleChoiceBO(stub, stub);
+UC5MultipleChoiceQuestionDTO question = withValidOptions(validQuestionBuilder().prompt("").build());
+assertThrows(BusinessException.class, () -> service.createQuestion(question));
+assertEquals(0, stub.insertCalls);
+}
+@Test
+void createQuestionForMissingChapterDoesNotCallInsert() {
+MCQCreateStub stub = new MCQCreateStub();
+stub.chapterExists = false;
+UC5MultipleChoiceBO service = new UC5MultipleChoiceBO(stub, stub);
+UC5MultipleChoiceQuestionDTO question = withValidOptions(validQuestionBuilder().build());
+assertThrows(BusinessException.class, () -> service.createQuestion(question));
+assertEquals(0, stub.insertCalls);
+}
+@Test
+void createQuestionWithExistingQuestionIdIsRejected() {
+MCQCreateStub stub = new MCQCreateStub();
+UC5MultipleChoiceBO service = new UC5MultipleChoiceBO(stub, stub);
+UC5MultipleChoiceQuestionDTO question = withValidOptions(validQuestionBuilder().questionId(5).displayOrder(1).build());
+assertThrows(BusinessException.class, () -> service.createQuestion(question));
+assertEquals(0, stub.insertCalls);
+}
+@Test
+void createQuestionWithExistingOptionIdIsRejected() {
+MCQCreateStub stub = new MCQCreateStub();
+UC5MultipleChoiceBO service = new UC5MultipleChoiceBO(stub, stub);
+UC5MultipleChoiceQuestionDTO question = withValidOptions(validQuestionBuilder().build());
+question.getOptions().get(1).setOptionId((short) 7);
+assertThrows(BusinessException.class, () -> service.createQuestion(question));
+assertEquals(0, stub.insertCalls);
 }
 }
