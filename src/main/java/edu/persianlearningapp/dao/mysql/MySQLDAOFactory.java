@@ -16,7 +16,9 @@ public class MySQLDAOFactory extends AbstractDAOFactory {
     	return new MySQLGlossaryDAO();
     	}
     public IDALFacade createDALFacade() {
-        return new DALFacade(createChapterDAO(), createComponentDAO(), createComponentContentDAO(), createGlossaryDAO(),createExerciseConfigurationDAO(), createQuestionOrderDAO(), createUC7SentenceCompletionDAO());
+        return new DALFacade(createChapterDAO(), createComponentDAO(), createComponentContentDAO(),
+                createGlossaryDAO(), createExerciseConfigurationDAO(), createQuestionOrderDAO(),
+                createUC7SentenceCompletionDAO(), createUC8TranslationDAO());
     }
     public IExerciseConfigurationDAO createExerciseConfigurationDAO() {
         return new MySQLExerciseConfigurationDAO();
@@ -27,5 +29,10 @@ public class MySQLDAOFactory extends AbstractDAOFactory {
     @Override
     public UC7SentenceCompletionDAO createUC7SentenceCompletionDAO() {
         return new UC7MySQLSentenceCompletionDAO();
+    }
+
+    @Override
+    public IUC8TranslationDAO createUC8TranslationDAO() {
+        return new UC8MySQLTranslationDAO();
     }
 }

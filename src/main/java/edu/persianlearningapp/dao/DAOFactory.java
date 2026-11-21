@@ -9,4 +9,5 @@ public interface DAOFactory {
     IExerciseConfigurationDAO createExerciseConfigurationDAO();
     IQuestionOrderDAO createQuestionOrderDAO();
     UC7SentenceCompletionDAO createUC7SentenceCompletionDAO();
+    IUC8TranslationDAO createUC8TranslationDAO();
 }
