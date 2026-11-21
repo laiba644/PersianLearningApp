@@ -12,6 +12,10 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
+import java.awt.GridLayout;
+import javax.swing.ButtonGroup;
+import javax.swing.JRadioButton;
+import javax.swing.JTextField;
 import edu.persianlearningapp.DTO.ChapterDTO;
 import edu.persianlearningapp.business.IBusinessFacade;
 import edu.persianlearningapp.dao.DataAccessException;
@@ -20,6 +24,8 @@ private static final long serialVersionUID = 1L;
 private final IBusinessFacade businessFacade;
 private final JComboBox<ChapterDTO> chapterBox = new JComboBox<ChapterDTO>();
 private final JTextArea promptArea = new JTextArea(4, 30);
+private final JPanel optionsPanel = new JPanel(new GridLayout(0, 1, 10, 10));
+private final ButtonGroup correctAnswerGroup = new ButtonGroup();
 public UC5MultipleChoiceUI(IBusinessFacade businessFacade) {
 this.businessFacade = businessFacade;
 setLayout(new BorderLayout(10, 10));
@@ -40,6 +46,12 @@ promptArea.setWrapStyleWord(true);
 questionPanel.add(new JScrollPane(promptArea), BorderLayout.CENTER);
 JPanel formPanel = new JPanel(new BorderLayout(10, 10));
 formPanel.add(questionPanel, BorderLayout.NORTH);
+JPanel answersPanel = new JPanel(new BorderLayout(10, 10));
+answersPanel.add(new JLabel("اختیارات درج کریں اور درست جواب منتخب کریں:"), BorderLayout.NORTH);
+answersPanel.add(optionsPanel, BorderLayout.CENTER);
+formPanel.add(answersPanel, BorderLayout.CENTER);
+addOptionRow();
+addOptionRow();
 add(formPanel, BorderLayout.CENTER);
 chapterBox.setRenderer(new DefaultListCellRenderer() {
 private static final long serialVersionUID = 1L;
@@ -55,6 +67,15 @@ return label;
 }
 });
 loadChapters();
+}
+private void addOptionRow() {
+JPanel row = new JPanel(new BorderLayout(10, 0));
+JTextField optionText = new JTextField(25);
+JRadioButton correctButton = new JRadioButton("درست جواب");
+correctAnswerGroup.add(correctButton);
+row.add(optionText, BorderLayout.CENTER);
+row.add(correctButton, BorderLayout.EAST);
+optionsPanel.add(row);
 }
 private void loadChapters() {
 try {
