@@ -12,13 +12,15 @@ public class DALFacade implements IDALFacade {
     private final GlossaryDAO glossary;
     private final IExerciseConfigurationDAO configuration;
     private final IQuestionOrderDAO questionOrder;
-    public DALFacade(ChapterDAO chapters, ComponentDAO components, ComponentContentDAO content, GlossaryDAO glossary, IExerciseConfigurationDAO configuration, IQuestionOrderDAO questionOrder) {
+    private final UC6VocabularyMatchingDAO vocabularyMatching;
+    public DALFacade(ChapterDAO chapters, ComponentDAO components, ComponentContentDAO content, GlossaryDAO glossary, IExerciseConfigurationDAO configuration, IQuestionOrderDAO questionOrder , UC6VocabularyMatchingDAO vocabularyMatching) {
         this.chapters = chapters;
         this.components = components;
         this.content = content;
         this.glossary = glossary;
         this.configuration = configuration;
         this.questionOrder = questionOrder;
+        this.vocabularyMatching = vocabularyMatching;
     }
     public int insert(ChapterDTO value) { 
     	return chapters.insert(value);
@@ -84,5 +86,29 @@ public class DALFacade implements IDALFacade {
     @Override
     public void saveQuestionOrder(int chapterId, List<Integer> questionIds) {
         questionOrder.saveQuestionOrder(chapterId, questionIds);
+    }
+    @Override
+    public List<UC6VocabularyMatchingQuestion> findVocabularyMatchingByChapterId(int chapterId) {
+        return vocabularyMatching.findVocabularyMatchingByChapterId(chapterId);
+    }
+
+    @Override
+    public UC6VocabularyMatchingQuestion findVocabularyMatchingById(int chapterId, int questionId) {
+        return vocabularyMatching.findVocabularyMatchingById(chapterId, questionId);
+    }
+
+    @Override
+    public int insertVocabularyMatching(UC6VocabularyMatchingQuestion question) {
+        return vocabularyMatching.insertVocabularyMatching(question);
+    }
+
+    @Override
+    public boolean updateVocabularyMatching(UC6VocabularyMatchingQuestion question) {
+        return vocabularyMatching.updateVocabularyMatching(question);
+    }
+
+    @Override
+    public boolean deleteVocabularyMatching(int chapterId, int questionId) {
+        return vocabularyMatching.deleteVocabularyMatching(chapterId, questionId);
     }
 }
