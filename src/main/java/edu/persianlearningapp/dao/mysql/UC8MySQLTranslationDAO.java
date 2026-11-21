@@ -289,7 +289,7 @@ public class UC8MySQLTranslationDAO
                     "Could not delete translation question.", e);
         }
     }
-
+//query say aanay wali aik row ko DTO ka aik object banata hai
     private UC8TranslationQuestionDTO mapQuestion(
             ResultSet results) throws SQLException {
 
