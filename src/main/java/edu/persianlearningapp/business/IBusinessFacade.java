@@ -6,6 +6,7 @@ import edu.persianlearningapp.DTO.ComponentContentDTO;
 import edu.persianlearningapp.DTO.GlossaryEntryDTO;
 import edu.persianlearningapp.DTO.LearningMode;
 import edu.persianlearningapp.DTO.ExerciseConfigurationDTO;
+import edu.persianlearningapp.DTO.UC7SentenceCompletionQuestionDTO;
 import edu.persianlearningapp.DTO.UC8TranslationQuestionDTO;
 import java.util.List;
 import edu.persianlearningapp.observer.Observer;
@@ -35,6 +36,13 @@ public interface IBusinessFacade {
     void saveQuestionOrder(int chapterId, List<Integer> questionIds);
     void addObserver(Observer observer);
     void removeObserver(Observer observer);
+
+    boolean isSentenceCompletionEnabled(int chapterId);
+    List<UC7SentenceCompletionQuestionDTO> listSentenceCompletionQuestions(int chapterId);
+    UC7SentenceCompletionQuestionDTO getSentenceCompletionQuestion(int questionId);
+    int addSentenceCompletionQuestion(UC7SentenceCompletionQuestionDTO question);
+    void updateSentenceCompletionQuestion(UC7SentenceCompletionQuestionDTO question);
+    void deleteSentenceCompletionQuestion(int chapterId, int questionId, boolean confirmed);
 
     boolean isTranslationEnabled(int chapterId);
     List<UC8TranslationQuestionDTO> listTranslationQuestions(int chapterId);

@@ -6,6 +6,7 @@ import edu.persianlearningapp.DTO.ComponentContentDTO;
 import edu.persianlearningapp.DTO.GlossaryEntryDTO;
 import edu.persianlearningapp.DTO.LearningMode;
 import edu.persianlearningapp.DTO.ExerciseConfigurationDTO;
+import edu.persianlearningapp.DTO.UC7SentenceCompletionQuestionDTO;
 import edu.persianlearningapp.DTO.UC8TranslationQuestionDTO;
 import java.util.List;
 import edu.persianlearningapp.observer.Observer;
@@ -14,22 +15,24 @@ public class BusinessFacade implements IBusinessFacade {
     private final IUC2StructureBO structureBO;
     private final IUC3ContentBO contentBO;
     private final IUC4GlossaryBO glossaryBO;
-    private final ExerciseConfigurationBO exerciseConfigurationBO;
-    private final QuestionOrderBO questionOrderBO;
+    private final IExerciseConfigurationBO exerciseConfigurationBO;
+    private final IQuestionOrderBO questionOrderBO;
 private final IUC5MultipleChoiceBO mcqBO;
-private final UC8TranslationBO translationBO;
+    private final IUC7SentenceCompletionBO sentenceCompletionBO;
+    private final IUC8TranslationBO translationBO;
 
 public BusinessFacade(IUC1ChapterBO chapterBO, IUC2StructureBO structureBO,
         IUC3ContentBO contentBO, IUC4GlossaryBO glossaryBO,
-        ExerciseConfigurationBO exerciseConfigurationBO,
-        QuestionOrderBO questionOrderBO, IUC5MultipleChoiceBO mcqBO,
-        UC8TranslationBO translationBO) {
+        IExerciseConfigurationBO exerciseConfigurationBO,
+        IQuestionOrderBO questionOrderBO, IUC5MultipleChoiceBO mcqBO,
+        IUC7SentenceCompletionBO sentenceCompletionBO, IUC8TranslationBO translationBO) {
         this.chapterBO = chapterBO;
         this.structureBO = structureBO;
         this.contentBO = contentBO;
         this.glossaryBO = glossaryBO;
         this.exerciseConfigurationBO = exerciseConfigurationBO;
         this.questionOrderBO = questionOrderBO;
+        this.sentenceCompletionBO = sentenceCompletionBO;
         this.translationBO = translationBO;
         this.mcqBO = mcqBO;   
     }
@@ -141,6 +144,36 @@ public BusinessFacade(IUC1ChapterBO chapterBO, IUC2StructureBO structureBO,
     @Override
     public void removeObserver(Observer observer) {
         glossaryBO.getEventSource().removeObserver(observer);
+    }
+
+    @Override
+    public boolean isSentenceCompletionEnabled(int chapterId) {
+        return sentenceCompletionBO.isSentenceCompletionEnabled(chapterId);
+    }
+
+    @Override
+    public List<UC7SentenceCompletionQuestionDTO> listSentenceCompletionQuestions(int chapterId) {
+        return sentenceCompletionBO.listQuestions(chapterId);
+    }
+
+    @Override
+    public UC7SentenceCompletionQuestionDTO getSentenceCompletionQuestion(int questionId) {
+        return sentenceCompletionBO.getQuestion(questionId);
+    }
+
+    @Override
+    public int addSentenceCompletionQuestion(UC7SentenceCompletionQuestionDTO question) {
+        return sentenceCompletionBO.addQuestion(question);
+    }
+
+    @Override
+    public void updateSentenceCompletionQuestion(UC7SentenceCompletionQuestionDTO question) {
+        sentenceCompletionBO.updateQuestion(question);
+    }
+
+    @Override
+    public void deleteSentenceCompletionQuestion(int chapterId, int questionId, boolean confirmed) {
+        sentenceCompletionBO.deleteQuestion(chapterId, questionId, confirmed);
     }
 
     @Override

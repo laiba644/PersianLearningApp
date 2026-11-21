@@ -11,7 +11,7 @@ import edu.persianlearningapp.DTO.AcceptedAlternative;
 import edu.persianlearningapp.DTO.UC7SentenceCompletionQuestionDTO;
 import edu.persianlearningapp.dao.IDALFacade;
 
-public class UC7SentenceCompletionBO {
+public class UC7SentenceCompletionBO implements IUC7SentenceCompletionBO {
 
     private final IDALFacade dal;
     
@@ -23,6 +23,7 @@ public class UC7SentenceCompletionBO {
         this.dal = dal;
     }
 
+    @Override
     public int addQuestion(UC7SentenceCompletionQuestionDTO question) {
         validateQuestion(question);
         requireExistingChapter(question.getChapterId());
@@ -30,6 +31,7 @@ public class UC7SentenceCompletionBO {
         return dal.insert(question);
     }
 
+    @Override
     public void updateQuestion(UC7SentenceCompletionQuestionDTO question) {
         validateQuestion(question);
         requireExistingChapter(question.getChapterId());
@@ -46,6 +48,7 @@ public class UC7SentenceCompletionBO {
         }
     }
 
+    @Override
     public void deleteQuestion(
             int chapterId,
             int questionId,
@@ -68,6 +71,7 @@ public class UC7SentenceCompletionBO {
         }
     }
 
+    @Override
     public List<UC7SentenceCompletionQuestionDTO> listQuestions(int chapterId) {
 
         requireExistingChapter(chapterId);
@@ -75,6 +79,7 @@ public class UC7SentenceCompletionBO {
 
         return dal.findByChapterId(chapterId);
     }
+    @Override
     public UC7SentenceCompletionQuestionDTO getQuestion(int questionId) {
         if (questionId <= 0) {
             throw new BusinessException("سوال کی شناخت درست نہیں ہے۔");
@@ -198,6 +203,7 @@ private void validateQuestion(
         }
     }
     
+    @Override
     public boolean isSentenceCompletionEnabled(int chapterId) {
         requireExistingChapter(chapterId);
 

@@ -6,15 +6,19 @@ import edu.persianlearningapp.business.IUC1ChapterBO;
 import edu.persianlearningapp.business.UC1ChapterBO;
 import edu.persianlearningapp.business.IUC3ContentBO;
 import edu.persianlearningapp.business.UC3ContentBO;
+import edu.persianlearningapp.business.IExerciseConfigurationBO;
 import edu.persianlearningapp.business.ExerciseConfigurationBO;
 import edu.persianlearningapp.business.IUC4GlossaryBO;
 import edu.persianlearningapp.business.UC4GlossaryBO;
 import edu.persianlearningapp.business.IUC5MultipleChoiceBO;
+import edu.persianlearningapp.business.IQuestionOrderBO;
 import edu.persianlearningapp.business.QuestionOrderBO;
 import edu.persianlearningapp.business.IUC2StructureBO;
 import edu.persianlearningapp.business.UC2StructureBO;
 import edu.persianlearningapp.business.UC5MultipleChoiceBO;
+import edu.persianlearningapp.business.IUC7SentenceCompletionBO;
 import edu.persianlearningapp.business.UC7SentenceCompletionBO;
+import edu.persianlearningapp.business.IUC8TranslationBO;
 import edu.persianlearningapp.business.UC8TranslationBO;
 import edu.persianlearningapp.dao.AbstractDAOFactory;
 import edu.persianlearningapp.dao.IDALFacade;
@@ -30,17 +34,17 @@ public class App {
         IUC2StructureBO structurebo = new UC2StructureBO(dal);
         IUC3ContentBO contentBO = new UC3ContentBO(dal);
         IUC4GlossaryBO glossaryBO = new UC4GlossaryBO(dal);
-        ExerciseConfigurationBO exerciseConfigurationBO =new ExerciseConfigurationBO(dal);
-        QuestionOrderBO questionOrderBO = new QuestionOrderBO(dal);
+        IExerciseConfigurationBO exerciseConfigurationBO =new ExerciseConfigurationBO(dal);
+        IQuestionOrderBO questionOrderBO = new QuestionOrderBO(dal);
         IUC5MultipleChoiceBO mcqBO = new UC5MultipleChoiceBO(dal, dal);
-        UC7SentenceCompletionBO sentenceCompletionBO = new UC7SentenceCompletionBO(dal);
-UC8TranslationBO translationBO = new UC8TranslationBO(dal);
+        IUC7SentenceCompletionBO sentenceCompletionBO = new UC7SentenceCompletionBO(dal);
+IUC8TranslationBO translationBO = new UC8TranslationBO(dal);
 BusinessFacade businessFacade = new BusinessFacade(
         chapterBO, structurebo, contentBO, glossaryBO,
-        exerciseConfigurationBO, questionOrderBO, mcqBO, translationBO);
+        exerciseConfigurationBO, questionOrderBO, mcqBO, sentenceCompletionBO, translationBO);
         SwingUtilities.invokeLater(new Runnable() {
             public void run() {
-                MainFrame frame = new MainFrame(businessFacade, events, sentenceCompletionBO);
+                MainFrame frame = new MainFrame(businessFacade, events);
                 frame.setVisible(true);
             }
         });
