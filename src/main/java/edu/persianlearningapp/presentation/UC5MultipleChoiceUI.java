@@ -20,15 +20,20 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
+import javax.swing.SwingUtilities;
 import edu.persianlearningapp.DTO.ChapterDTO;
 import edu.persianlearningapp.DTO.UC5AnswerOptionDTO;
 import edu.persianlearningapp.DTO.UC5MultipleChoiceQuestionDTO;
 import edu.persianlearningapp.business.BusinessException;
 import edu.persianlearningapp.business.IBusinessFacade;
 import edu.persianlearningapp.dao.DataAccessException;
-public class UC5MultipleChoiceUI extends JPanel {
+import edu.persianlearningapp.observer.LearningEventSource;
+import edu.persianlearningapp.observer.Observable;
+import edu.persianlearningapp.observer.Observer;
+public class UC5MultipleChoiceUI extends JPanel implements Observer {
 private static final long serialVersionUID = 1L;
 private final IBusinessFacade businessFacade;
+private final LearningEventSource events;
 private final JComboBox<ChapterDTO> chapterBox = new JComboBox<ChapterDTO>();
 private final JTextArea promptArea = new JTextArea(4, 30);
 private final JPanel optionsPanel = new JPanel(new GridLayout(0, 1, 10, 10));
@@ -38,8 +43,10 @@ private final JList<UC5MultipleChoiceQuestionDTO> questionList = new JList<UC5Mu
 private final JButton saveButton = new JButton("محفوظ کریں");
 private UC5MultipleChoiceQuestionDTO editingQuestion;
 private boolean loadingChapters;
-public UC5MultipleChoiceUI(IBusinessFacade businessFacade) {
+private boolean observing;
+public UC5MultipleChoiceUI(IBusinessFacade businessFacade, LearningEventSource events) {
 this.businessFacade = businessFacade;
+this.events = events;
 setLayout(new BorderLayout(10, 10));
 setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
 JPanel topPanel = new JPanel(new BorderLayout(10, 15));
@@ -126,10 +133,52 @@ deleteButton.addActionListener(event -> deleteQuestion());
 topPanel.add(savedQuestionsPanel, BorderLayout.SOUTH);
 chapterBox.addActionListener(event -> {
 if (!loadingChapters) {
+updateFormControls();
 loadQuestions();
 }
 });
+saveButton.setEnabled(false);
+}
+@Override
+public void addNotify() {
+super.addNotify();
+if (!observing) {
+events.addObserver(this);
+observing = true;
+SwingUtilities.invokeLater(() -> {
+if (observing) {
 loadChapters();
+}
+});
+}
+}
+@Override
+public void removeNotify() {
+if (observing) {
+events.removeObserver(this);
+observing = false;
+}
+super.removeNotify();
+}
+@Override
+public void update(Observable subject) {
+if (subject != events) {
+return;
+}
+SwingUtilities.invokeLater(() -> {
+if (observing) {
+loadChapters();
+}
+});
+}
+private void updateFormControls() {
+ChapterDTO chapter = (ChapterDTO) chapterBox.getSelectedItem();
+chapterBox.setEnabled(editingQuestion == null && chapterBox.getItemCount() > 0);
+boolean canSave = chapter != null;
+if (editingQuestion != null) {
+canSave = canSave && chapter.getId() == editingQuestion.getChapterId();
+}
+saveButton.setEnabled(canSave);
 }
 private void addOptionRow() {
 addOptionRow((short) 0, "", false);
@@ -195,16 +244,19 @@ optionsPanel.repaint();
 private void saveQuestion() {
 ChapterDTO chapter = (ChapterDTO) chapterBox.getSelectedItem();
 if (chapter == null) {
-showError("پہلے ایک باب منتخب کریں۔");
+showError("پہلے ایک موجودہ باب منتخب کریں۔");
 return;
 }
 int questionId = 0;
 int displayOrder = 0;
 int chapterId = chapter.getId();
 if (editingQuestion != null) {
+if (chapterId != editingQuestion.getChapterId()) {
+showError("ترمیم والے سوال کا باب منتخب نہیں ہے۔");
+return;
+}
 questionId = editingQuestion.getQuestionId();
 displayOrder = editingQuestion.getDisplayOrder();
-chapterId = editingQuestion.getChapterId();
 }
 UC5MultipleChoiceQuestionDTO question = new UC5MultipleChoiceQuestionDTO.Builder().questionId(questionId).chapterId(chapterId).prompt(promptArea.getText()).displayOrder(displayOrder).build();
 for (int index = 0; index < optionsPanel.getComponentCount(); index++) {
@@ -261,7 +313,7 @@ for (UC5AnswerOptionDTO option : question.getOptions()) {
 addOptionRow(option.getOptionId(), option.getOptionText(), option.isCorrect());
 }
 saveButton.setText("تبدیلیاں محفوظ کریں");
-chapterBox.setEnabled(false);
+updateFormControls();
 promptArea.setCaretPosition(0);
 promptArea.requestFocusInWindow();
 }
@@ -374,10 +426,11 @@ removeAllOptionRows();
 addOptionRow();
 addOptionRow();
 saveButton.setText("محفوظ کریں");
-chapterBox.setEnabled(chapterBox.getItemCount() > 0);
+updateFormControls();
 promptArea.requestFocusInWindow();
 }
 private void loadQuestions() {
+UC5MultipleChoiceQuestionDTO previous = questionList.getSelectedValue();
 questionListModel.clear();
 ChapterDTO chapter = (ChapterDTO) chapterBox.getSelectedItem();
 if (chapter == null) {
@@ -387,6 +440,9 @@ try {
 List<UC5MultipleChoiceQuestionDTO> questions = businessFacade.listMCQs(chapter.getId());
 for (UC5MultipleChoiceQuestionDTO question : questions) {
 questionListModel.addElement(question);
+if (previous != null && previous.getQuestionId() == question.getQuestionId()) {
+questionList.setSelectedValue(question, true);
+}
 }
 } catch (BusinessException e) {
 showError(e.getMessage());
@@ -395,24 +451,45 @@ showError("سوالات کی فہرست لوڈ نہیں ہو سکی۔");
 }
 }
 private void loadChapters() {
+ChapterDTO previous = (ChapterDTO) chapterBox.getSelectedItem();
+int previousId = previous == null ? 0 : previous.getId();
+if (editingQuestion != null) {
+previousId = editingQuestion.getChapterId();
+}
 try {
 List<ChapterDTO> chapters = businessFacade.listChapters();
+boolean foundPrevious = false;
 loadingChapters = true;
 try {
 chapterBox.removeAllItems();
 for (ChapterDTO chapter : chapters) {
 chapterBox.addItem(chapter);
 }
+if (previousId > 0) {
+chapterBox.setSelectedItem(null);
+for (ChapterDTO chapter : chapters) {
+if (chapter.getId() == previousId) {
+chapterBox.setSelectedItem(chapter);
+foundPrevious = true;
+break;
+}
+}
+} else if (hasFormContent()) {
+chapterBox.setSelectedItem(null);
+}
 } finally {
 loadingChapters = false;
 }
-chapterBox.setEnabled(!chapters.isEmpty());
+updateFormControls();
 loadQuestions();
+if (previous != null && !foundPrevious) {
+JOptionPane.showMessageDialog(this, "منتخب باب اب موجود نہیں ہے۔ فارم کا متن برقرار ہے۔", "اطلاع", JOptionPane.INFORMATION_MESSAGE);
+}
 } catch (BusinessException e) {
-chapterBox.setEnabled(false);
+saveButton.setEnabled(false);
 showError(e.getMessage());
 } catch (DataAccessException e) {
-chapterBox.setEnabled(false);
+saveButton.setEnabled(false);
 showError("ابواب لوڈ نہیں ہو سکے۔ ڈیٹا بیس کا کنکشن چیک کریں۔");
 }
 }
