@@ -3,7 +3,7 @@ package edu.persianlearningapp.DTO;
 import java.util.ArrayList;
 import java.util.List;
 
-public class UC8TranslationQuestionDTO extends ExerciseQuestion {
+public class UC8TranslationQuestionDTO extends ExerciseQuestionDTO {
 
     private String modelTranslation;
     private List<AcceptedAlternative> alternatives;
