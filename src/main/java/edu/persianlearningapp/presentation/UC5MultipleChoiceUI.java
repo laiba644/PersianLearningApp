@@ -109,10 +109,13 @@ JPanel savedQuestionsPanel = new JPanel(new BorderLayout(10, 5));
 savedQuestionsPanel.add(new JLabel("محفوظ سوالات:"), BorderLayout.NORTH);
 savedQuestionsPanel.add(new JScrollPane(questionList), BorderLayout.CENTER);
 JButton viewButton = new JButton("سوال دیکھیں");
+JButton deleteButton = new JButton("سوال حذف کریں");
 JPanel questionButtons = new JPanel(new FlowLayout(FlowLayout.CENTER));
 questionButtons.add(viewButton);
+questionButtons.add(deleteButton);
 savedQuestionsPanel.add(questionButtons, BorderLayout.SOUTH);
 viewButton.addActionListener(event -> viewQuestion());
+deleteButton.addActionListener(event -> deleteQuestion());
 topPanel.add(savedQuestionsPanel, BorderLayout.SOUTH);
 chapterBox.addActionListener(event -> {
 if (!loadingChapters) {
@@ -217,6 +220,29 @@ JOptionPane.showMessageDialog(this, e.getMessage(), "خرابی", JOptionPane.ER
 } catch (DataAccessException e) {
 JOptionPane.showMessageDialog(this, "سوال کی تفصیل لوڈ نہیں ہو سکی۔", "خرابی", JOptionPane.ERROR_MESSAGE);
 }
+}
+private void deleteQuestion() {
+ChapterDTO chapter = (ChapterDTO) chapterBox.getSelectedItem();
+UC5MultipleChoiceQuestionDTO selected = questionList.getSelectedValue();
+if (chapter == null || selected == null) {
+JOptionPane.showMessageDialog(this, "فہرست سے ایک سوال منتخب کریں۔", "اطلاع", JOptionPane.INFORMATION_MESSAGE);
+return;
+}
+int choice = JOptionPane.showConfirmDialog(this, "کیا آپ منتخب سوال اور اس کے تمام اختیارات حذف کرنا چاہتے ہیں؟", "حذف کی تصدیق", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+if (choice != JOptionPane.YES_OPTION) {
+return;
+}
+try {
+businessFacade.deleteMCQ(chapter.getId(), selected.getQuestionId(), true);
+} catch (BusinessException e) {
+JOptionPane.showMessageDialog(this, e.getMessage(), "خرابی", JOptionPane.ERROR_MESSAGE);
+return;
+} catch (DataAccessException e) {
+JOptionPane.showMessageDialog(this, "سوال حذف نہیں ہو سکا۔ ڈیٹا بیس کا کنکشن چیک کریں۔", "خرابی", JOptionPane.ERROR_MESSAGE);
+return;
+}
+JOptionPane.showMessageDialog(this, "سوال حذف ہو گیا۔", "حذف", JOptionPane.INFORMATION_MESSAGE);
+loadQuestions();
 }
 private void clearQuestionForm() {
 promptArea.setText("");
