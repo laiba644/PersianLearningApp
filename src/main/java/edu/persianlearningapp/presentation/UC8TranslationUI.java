@@ -226,9 +226,9 @@ public class UC8TranslationUI extends JPanel implements Observer {
         JTextArea model = textField(original == null ? "" : original.getModelTranslation(), message);
         JPanel form = new JPanel();
         form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
-        form.add(new JLabel("اصل عبارت"));
+        form.add(fieldHeading("اصل عبارت"));
         form.add(new JScrollPane(source));
-        form.add(new JLabel("نمونہ ترجمہ"));
+        form.add(fieldHeading("نمونہ ترجمہ"));
         form.add(new JScrollPane(model));
         List<String> savedAnswers = new ArrayList<>();
         if (original != null) {
@@ -238,7 +238,7 @@ public class UC8TranslationUI extends JPanel implements Observer {
         }
         String initialText = String.join("\n", savedAnswers);
         JTextArea alternatives = textField(initialText, message);
-        form.add(new JLabel("متبادل تراجم (اختیاری، ہر سطر پر ایک ترجمہ)"));
+        form.add(fieldHeading("متبادل تراجم (اختیاری، ہر سطر پر ایک ترجمہ)"));
         form.add(new JScrollPane(alternatives));
         form.add(message);
         form.applyComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
@@ -282,6 +282,12 @@ public class UC8TranslationUI extends JPanel implements Observer {
                 message.setText("سوال محفوظ نہیں ہو سکا۔ دوبارہ کوشش کریں۔");
             }
         }
+    }
+
+    private JPanel fieldHeading(String title) {
+        JPanel line = new JPanel(new BorderLayout());
+        line.add(new JLabel(title, SwingConstants.RIGHT), BorderLayout.CENTER);
+        return line;
     }
 
     private JPanel removalPreview(List<String> removed) {
