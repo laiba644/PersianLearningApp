@@ -12,15 +12,17 @@ void setUp() {
 StubDALFacade stub = new StubDALFacade();
 business = new UC5MultipleChoiceBO(stub, stub);
 }
-private UC5MultipleChoiceQuestionDTO questionWithPrompt(String prompt) {
-UC5MultipleChoiceQuestionDTO question = new UC5MultipleChoiceQuestionDTO.Builder().chapterId(1).prompt(prompt).displayOrder(0).build();
+private UC5MultipleChoiceQuestionDTO.Builder validQuestionBuilder() {
+return new UC5MultipleChoiceQuestionDTO.Builder().chapterId(1).prompt("کتاب کا مطلب کیا ہے؟").displayOrder(0);
+}
+private UC5MultipleChoiceQuestionDTO withValidOptions(UC5MultipleChoiceQuestionDTO question) {
 question.addOption(new UC5AnswerOptionDTO((short) 0, "کتاب", (short) 1, true));
 question.addOption(new UC5AnswerOptionDTO((short) 0, "قلم", (short) 2, false));
 return question;
 }
 @Test
 void validQuestionIsAccepted() {
-UC5MultipleChoiceQuestionDTO question = questionWithPrompt("کتاب کا مطلب کیا ہے؟");
+UC5MultipleChoiceQuestionDTO question = withValidOptions(validQuestionBuilder().build());
 assertDoesNotThrow(() -> business.validateQuestion(question));
 }
 @Test
@@ -29,7 +31,27 @@ assertThrows(BusinessException.class, () -> business.validateQuestion(null));
 }
 @Test
 void blankPromptIsRejected() {
-UC5MultipleChoiceQuestionDTO question = questionWithPrompt("   ");
+UC5MultipleChoiceQuestionDTO question = withValidOptions(validQuestionBuilder().prompt("   ").build());
 assertThrows(BusinessException.class, () -> business.validateQuestion(question));
+}
+@Test
+void zeroChapterIdIsRejected() {
+UC5MultipleChoiceQuestionDTO question = withValidOptions(validQuestionBuilder().chapterId(0).build());
+assertThrows(BusinessException.class, () -> business.validateQuestion(question));
+}
+@Test
+void negativeQuestionOrderIsRejected() {
+UC5MultipleChoiceQuestionDTO question = withValidOptions(validQuestionBuilder().displayOrder(-1).build());
+assertThrows(BusinessException.class, () -> business.validateQuestion(question));
+}
+@Test
+void existingQuestionWithZeroOrderIsRejected() {
+UC5MultipleChoiceQuestionDTO question = withValidOptions(validQuestionBuilder().questionId(5).displayOrder(0).build());
+assertThrows(BusinessException.class, () -> business.validateQuestion(question));
+}
+@Test
+void existingQuestionWithPositiveOrderIsAccepted() {
+UC5MultipleChoiceQuestionDTO question = withValidOptions(validQuestionBuilder().questionId(5).displayOrder(1).build());
+assertDoesNotThrow(() -> business.validateQuestion(question));
 }
 }
