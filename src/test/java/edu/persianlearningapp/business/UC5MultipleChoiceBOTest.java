@@ -330,4 +330,141 @@ UC5MultipleChoiceBO service = new UC5MultipleChoiceBO(stub, stub);
 assertThrows(BusinessException.class, () -> service.getQuestion(1, 0));
 assertEquals(0, stub.findCalls);
 }
+private static class MCQWriteStub extends StubDALFacade {
+private UC5MultipleChoiceQuestionDTO saved;
+private UC5MultipleChoiceQuestionDTO updated;
+private boolean writeSucceeds = true;
+private int updateCalls;
+private int deleteCalls;
+private int deletedChapterId;
+private int deletedQuestionId;
+
+@Override
+public ChapterDTO findById(int chapterId) {
+return chapterId == 1 ? new ChapterDTO(1, "پہلا باب") : null;
+}
+
+@Override
+public UC5MultipleChoiceQuestionDTO findQuestionById(int chapterId, int questionId) {
+return saved;
+}
+
+@Override
+public boolean updateQuestion(UC5MultipleChoiceQuestionDTO question) {
+updateCalls++;
+updated = question;
+return writeSucceeds;
+}
+
+@Override
+public boolean deleteQuestion(int chapterId, int questionId) {
+deleteCalls++;
+deletedChapterId = chapterId;
+deletedQuestionId = questionId;
+return writeSucceeds;
+}
+}
+
+private UC5MultipleChoiceQuestionDTO savedQuestionForWriteTest() {
+UC5MultipleChoiceQuestionDTO question =
+withValidOptions(validQuestionBuilder().questionId(5).displayOrder(1).build());
+question.getOptions().get(0).setOptionId((short) 10);
+question.getOptions().get(1).setOptionId((short) 11);
+return question;
+}
+
+@Test
+void validEditWithExistingAndNewOptionsCallsUpdate() {
+MCQWriteStub stub = new MCQWriteStub();
+stub.saved = savedQuestionForWriteTest();
+UC5MultipleChoiceQuestionDTO edit = withValidOptions(
+validQuestionBuilder().questionId(5).displayOrder(1).prompt("نیا سوال").build());
+edit.getOptions().get(0).setOptionId((short) 10);
+UC5MultipleChoiceBO service = new UC5MultipleChoiceBO(stub, stub);
+
+service.updateQuestion(edit);
+
+assertEquals(1, stub.updateCalls);
+assertSame(edit, stub.updated);
+}
+
+@Test
+void invalidEditDoesNotCallUpdate() {
+MCQWriteStub stub = new MCQWriteStub();
+stub.saved = savedQuestionForWriteTest();
+UC5MultipleChoiceQuestionDTO edit = withValidOptions(
+validQuestionBuilder().questionId(5).displayOrder(1).prompt("").build());
+UC5MultipleChoiceBO service = new UC5MultipleChoiceBO(stub, stub);
+
+assertThrows(BusinessException.class, () -> service.updateQuestion(edit));
+assertEquals(0, stub.updateCalls);
+}
+
+@Test
+void changingQuestionOrderThroughEditDoesNotCallUpdate() {
+MCQWriteStub stub = new MCQWriteStub();
+stub.saved = savedQuestionForWriteTest();
+UC5MultipleChoiceQuestionDTO edit = withValidOptions(
+validQuestionBuilder().questionId(5).displayOrder(2).build());
+UC5MultipleChoiceBO service = new UC5MultipleChoiceBO(stub, stub);
+
+assertThrows(BusinessException.class, () -> service.updateQuestion(edit));
+assertEquals(0, stub.updateCalls);
+}
+
+@Test
+void foreignOptionIdDoesNotCallUpdate() {
+MCQWriteStub stub = new MCQWriteStub();
+stub.saved = savedQuestionForWriteTest();
+UC5MultipleChoiceQuestionDTO edit = savedQuestionForWriteTest();
+edit.getOptions().get(1).setOptionId((short) 99);
+UC5MultipleChoiceBO service = new UC5MultipleChoiceBO(stub, stub);
+
+assertThrows(BusinessException.class, () -> service.updateQuestion(edit));
+assertEquals(0, stub.updateCalls);
+}
+
+@Test
+void failedDaoUpdateIsReported() {
+MCQWriteStub stub = new MCQWriteStub();
+stub.saved = savedQuestionForWriteTest();
+stub.writeSucceeds = false;
+UC5MultipleChoiceQuestionDTO edit = savedQuestionForWriteTest();
+UC5MultipleChoiceBO service = new UC5MultipleChoiceBO(stub, stub);
+
+assertThrows(BusinessException.class, () -> service.updateQuestion(edit));
+assertEquals(1, stub.updateCalls);
+}
+
+@Test
+void unconfirmedDeleteDoesNotCallDao() {
+MCQWriteStub stub = new MCQWriteStub();
+UC5MultipleChoiceBO service = new UC5MultipleChoiceBO(stub, stub);
+
+service.deleteQuestion(1, 5, false);
+
+assertEquals(0, stub.deleteCalls);
+}
+
+@Test
+void confirmedDeletePassesCorrectIdsToDao() {
+MCQWriteStub stub = new MCQWriteStub();
+UC5MultipleChoiceBO service = new UC5MultipleChoiceBO(stub, stub);
+
+service.deleteQuestion(1, 5, true);
+
+assertEquals(1, stub.deleteCalls);
+assertEquals(1, stub.deletedChapterId);
+assertEquals(5, stub.deletedQuestionId);
+}
+
+@Test
+void deletingMissingQuestionIsReported() {
+MCQWriteStub stub = new MCQWriteStub();
+stub.writeSucceeds = false;
+UC5MultipleChoiceBO service = new UC5MultipleChoiceBO(stub, stub);
+
+assertThrows(BusinessException.class, () -> service.deleteQuestion(1, 5, true));
+assertEquals(1, stub.deleteCalls);
+}
 }
