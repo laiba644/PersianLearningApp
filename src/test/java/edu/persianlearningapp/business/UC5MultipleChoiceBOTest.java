@@ -47,7 +47,6 @@ assertThrows(BusinessException.class, () -> business.validateQuestion(question))
 @Test
 void existingQuestionWithZeroOrderIsRejected() {
 UC5MultipleChoiceQuestionDTO question = withValidOptions(validQuestionBuilder().questionId(5).displayOrder(0).build());
-assertDoesNotThrow(() -> validQuestionBuilder());
 assertThrows(BusinessException.class, () -> business.validateQuestion(question));
 }
 @Test
@@ -84,5 +83,44 @@ void twoCorrectAnswersAreRejected() {
 UC5MultipleChoiceQuestionDTO question = withValidOptions(validQuestionBuilder().build());
 question.getOptions().get(1).setCorrect(true);
 assertThrows(BusinessException.class, () -> business.validateQuestion(question));
+}
+@Test
+void nullOptionIsRejected() {
+UC5MultipleChoiceQuestionDTO question = validQuestionBuilder().build();
+question.addOption(null);
+question.addOption(new UC5AnswerOptionDTO((short) 0, "قلم", (short) 2, true));
+assertThrows(BusinessException.class, () -> business.validateQuestion(question));
+}
+@Test
+void zeroOptionOrderIsRejected() {
+UC5MultipleChoiceQuestionDTO question = withValidOptions(validQuestionBuilder().build());
+question.getOptions().get(0).setDisplayOrder((short) 0);
+assertThrows(BusinessException.class, () -> business.validateQuestion(question));
+}
+@Test
+void duplicateOptionOrdersAreRejected() {
+UC5MultipleChoiceQuestionDTO question = withValidOptions(validQuestionBuilder().build());
+question.getOptions().get(1).setDisplayOrder((short) 1);
+assertThrows(BusinessException.class, () -> business.validateQuestion(question));
+}
+@Test
+void negativeOptionIdIsRejected() {
+UC5MultipleChoiceQuestionDTO question = withValidOptions(validQuestionBuilder().build());
+question.getOptions().get(0).setOptionId((short) -1);
+assertThrows(BusinessException.class, () -> business.validateQuestion(question));
+}
+@Test
+void duplicatePositiveOptionIdsAreRejected() {
+UC5MultipleChoiceQuestionDTO question = withValidOptions(validQuestionBuilder().questionId(5).displayOrder(1).build());
+question.getOptions().get(0).setOptionId((short) 10);
+question.getOptions().get(1).setOptionId((short) 10);
+assertThrows(BusinessException.class, () -> business.validateQuestion(question));
+}
+@Test
+void distinctPositiveOptionIdsAreAccepted() {
+UC5MultipleChoiceQuestionDTO question = withValidOptions(validQuestionBuilder().questionId(5).displayOrder(1).build());
+question.getOptions().get(0).setOptionId((short) 10);
+question.getOptions().get(1).setOptionId((short) 11);
+assertDoesNotThrow(() -> business.validateQuestion(question));
 }
 }
