@@ -1,6 +1,7 @@
 package edu.persianlearningapp;
 
 import javax.swing.SwingUtilities;
+import edu.persianlearningapp.business.UC6VocabularyMatchingBO;
 
 import edu.persianlearningapp.business.BusinessFacade;
 import edu.persianlearningapp.business.ChapterBO;
@@ -25,7 +26,8 @@ public class App {
         GlossaryBO glossaryBO = new GlossaryBO(dal);
         ExerciseConfigurationBO exerciseConfigurationBO =new ExerciseConfigurationBO(dal);
         QuestionOrderBO questionOrderBO = new QuestionOrderBO(dal);
-        BusinessFacade businessFacade = new BusinessFacade(chapterBO, structurebo, contentBO, glossaryBO, exerciseConfigurationBO, questionOrderBO);
+        UC6VocabularyMatchingBO vocabularyMatchingBO = new UC6VocabularyMatchingBO(dal);
+        BusinessFacade businessFacade = new BusinessFacade(chapterBO, structurebo, contentBO, glossaryBO, exerciseConfigurationBO, questionOrderBO, vocabularyMatchingBO);
         SwingUtilities.invokeLater(new Runnable() {
             public void run() {
                 MainFrame frame = new MainFrame(businessFacade, events);
