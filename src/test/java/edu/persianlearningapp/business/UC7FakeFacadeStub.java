@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 import edu.persianlearningapp.DTO.ChapterDTO;
-import edu.persianlearningapp.DTO.ExerciseConfiguration;
+import edu.persianlearningapp.DTO.ExerciseConfigurationDTO;
 import edu.persianlearningapp.DTO.ExerciseTypeEnum;
 import edu.persianlearningapp.DTO.UC7SentenceCompletionQuestionDTO;
 
@@ -19,8 +19,8 @@ class UC7FakeFacadeStub extends StubDALFacade {
     private final Map<Integer, UC7SentenceCompletionQuestionDTO> questions =
             new HashMap<Integer, UC7SentenceCompletionQuestionDTO>();
 
-    private final Map<Integer, ExerciseConfiguration> configurations =
-            new HashMap<Integer, ExerciseConfiguration>();
+    private final Map<Integer, ExerciseConfigurationDTO> configurations =
+            new HashMap<Integer, ExerciseConfigurationDTO>();
 
     private int nextQuestionId = 1;
 
@@ -33,11 +33,11 @@ class UC7FakeFacadeStub extends StubDALFacade {
 
     void addChapter(int id, String title) {
         chapters.put(id, new ChapterDTO(id, title));
-        configurations.put(id, new ExerciseConfiguration(id));
+        configurations.put(id, new ExerciseConfigurationDTO(id));
     }
 
     void enableSentenceCompletion(int chapterId) {
-        ExerciseConfiguration configuration =
+        ExerciseConfigurationDTO configuration =
                 configurations.get(chapterId);
 
         if (configuration != null) {
@@ -62,7 +62,7 @@ class UC7FakeFacadeStub extends StubDALFacade {
     }
 
     @Override
-    public ExerciseConfiguration findExerciseConfiguration(int chapterId) {
+    public ExerciseConfigurationDTO findExerciseConfiguration(int chapterId) {
         return configurations.get(chapterId);
     }
 
@@ -137,5 +137,9 @@ class UC7FakeFacadeStub extends StubDALFacade {
 
         questions.remove(questionId);
         return true;
+    }
+    
+    void removeExerciseConfiguration(int chapterId) {
+        configurations.remove(chapterId);
     }
 }

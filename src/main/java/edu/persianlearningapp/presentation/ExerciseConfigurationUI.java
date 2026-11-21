@@ -1,17 +1,24 @@
 package edu.persianlearningapp.presentation;
+
 import edu.persianlearningapp.DTO.ChapterDTO;
-import edu.persianlearningapp.DTO.ExerciseConfiguration;
+import edu.persianlearningapp.DTO.ExerciseConfigurationDTO;
 import edu.persianlearningapp.DTO.ExerciseTypeEnum;
 import edu.persianlearningapp.business.BusinessException;
 import edu.persianlearningapp.business.IBusinessFacade;
 import edu.persianlearningapp.dao.DataAccessException;
+import edu.persianlearningapp.observer.LearningEventSource;
+import edu.persianlearningapp.observer.Observable;
+import edu.persianlearningapp.observer.Observer;
+
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.ComponentOrientation;
+import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+
 import javax.swing.BorderFactory;
 import javax.swing.DefaultListCellRenderer;
 import javax.swing.JButton;
@@ -21,66 +28,97 @@ import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import edu.persianlearningapp.DTO.LearningEventDTO;
-import edu.persianlearningapp.observer.LearningEventSource;
-import edu.persianlearningapp.observer.Observable;
-import edu.persianlearningapp.observer.Observer;
 import javax.swing.SwingUtilities;
-import java.awt.FlowLayout;
 
 public class ExerciseConfigurationUI extends JPanel implements Observer {
+
     private static final long serialVersionUID = 1L;
+
     private final IBusinessFacade businessFacade;
+    private final LearningEventSource events;
+
     private final JComboBox<ChapterDTO> chapterBox = new JComboBox<ChapterDTO>();
     private final Map<ExerciseTypeEnum, JCheckBox> choices = new EnumMap<ExerciseTypeEnum, JCheckBox>(ExerciseTypeEnum.class);
     private final JButton saveButton = new JButton("محفوظ کریں");
+
     private boolean loadingChapters;
-    private final LearningEventSource events;
     private boolean observing;
+
     public ExerciseConfigurationUI(IBusinessFacade businessFacade, LearningEventSource events) {
         this.businessFacade = businessFacade;
         this.events = events;
-        setLayout(new BorderLayout(10, 15));
-        setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+
+        setLayout(new BorderLayout(10, 20));
+        setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+
+        JPanel topPanel = new JPanel(new BorderLayout(10, 15));
+
+        JLabel heading = new JLabel("مشقوں کا انتخاب", JLabel.CENTER);
+        AppStyle.heading(heading);
+        topPanel.add(heading, BorderLayout.NORTH);
+
         JPanel chapterPanel = new JPanel(new BorderLayout(10, 0));
-        chapterPanel.add(new JLabel("باب منتخب کریں:"), BorderLayout.EAST);
+
+        JLabel chapterLabel = new JLabel("باب منتخب کریں:");
+        chapterPanel.add(chapterLabel, BorderLayout.EAST);
         chapterPanel.add(chapterBox, BorderLayout.CENTER);
+
         JButton refreshButton = new JButton("فہرست تازہ کریں");
         chapterPanel.add(refreshButton, BorderLayout.WEST);
-        add(chapterPanel, BorderLayout.NORTH);
+
+        topPanel.add(chapterPanel, BorderLayout.CENTER);
+        add(topPanel, BorderLayout.NORTH);
+
         chapterBox.setRenderer(new DefaultListCellRenderer() {
+            private static final long serialVersionUID = 1L;
+
             @Override
             public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean selected, boolean focused) {
                 JLabel label = (JLabel) super.getListCellRendererComponent(list, value, index, selected, focused);
+
                 if (value instanceof ChapterDTO) {
                     ChapterDTO chapter = (ChapterDTO) value;
                     label.setText(chapter.getId() + " | " + chapter.getTitle());
                 }
+
                 label.setComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
                 return label;
             }
         });
-        JPanel optionsPanel = new JPanel(new GridLayout(4, 1, 0, 10));
+
+        JPanel optionsPanel = new JPanel(new GridLayout(4, 1, 0, 12));
+
         addChoice(optionsPanel, ExerciseTypeEnum.MULTIPLE_CHOICE, "کثیر الانتخابی سوالات");
         addChoice(optionsPanel, ExerciseTypeEnum.VOCABULARY_MATCHING, "الفاظ کا ملاپ");
         addChoice(optionsPanel, ExerciseTypeEnum.SENTENCE_COMPLETION, "جملے مکمل کریں");
         addChoice(optionsPanel, ExerciseTypeEnum.TRANSLATION, "ترجمہ");
-        add(optionsPanel, BorderLayout.CENTER);
-        JPanel bottomPanel = new JPanel(new BorderLayout(0, 10));
-        bottomPanel.add(new JLabel("باب بدلنے یا فہرست تازہ کرنے سے پہلے انتخاب محفوظ کریں۔", JLabel.CENTER), BorderLayout.NORTH);
+
+        JPanel optionsContainer = new JPanel(new BorderLayout());
+        optionsContainer.add(optionsPanel, BorderLayout.NORTH);
+        add(optionsContainer, BorderLayout.CENTER);
+
+        JPanel bottomPanel = new JPanel(new BorderLayout(0, 12));
+
+        JLabel instructionLabel = new JLabel("باب بدلنے یا فہرست تازہ کرنے سے پہلے انتخاب محفوظ کریں۔", JLabel.CENTER);
+        bottomPanel.add(instructionLabel, BorderLayout.NORTH);
+
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
         buttonPanel.add(saveButton);
+
         bottomPanel.add(buttonPanel, BorderLayout.SOUTH);
         add(bottomPanel, BorderLayout.SOUTH);
+
         chapterBox.addActionListener(event -> {
             if (!loadingChapters) {
                 loadConfiguration();
             }
         });
-        refreshButton.addActionListener(event -> loadChapters());
+
+        refreshButton.addActionListener(event -> loadChapters(false));
         saveButton.addActionListener(event -> saveConfiguration());
-        applyComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
-        loadChapters();
+
+        AppStyle.apply(this);
+        loadChapters(false);
     }
 
     private void addChoice(JPanel panel, ExerciseTypeEnum type, String label) {
@@ -93,24 +131,31 @@ public class ExerciseConfigurationUI extends JPanel implements Observer {
         for (JCheckBox checkBox : choices.values()) {
             checkBox.setEnabled(enabled);
         }
+
         saveButton.setEnabled(enabled);
     }
 
-    private void loadChapters() {
-        loadChapters(false);
+    private void clearChoices() {
+        for (JCheckBox checkBox : choices.values()) {
+            checkBox.setSelected(false);
+        }
     }
 
     private void loadChapters(boolean preserveSelection) {
         ChapterDTO previous = (ChapterDTO) chapterBox.getSelectedItem();
-        boolean hadLoadedConfiguration = saveButton.isEnabled();
+        boolean configurationLoaded = saveButton.isEnabled();
+
         try {
             List<ChapterDTO> chapters = businessFacade.listChapters();
             loadingChapters = true;
+
             try {
                 chapterBox.removeAllItems();
+
                 for (ChapterDTO chapter : chapters) {
                     chapterBox.addItem(chapter);
                 }
+
                 if (previous != null) {
                     for (ChapterDTO chapter : chapters) {
                         if (chapter.getId() == previous.getId()) {
@@ -122,11 +167,16 @@ public class ExerciseConfigurationUI extends JPanel implements Observer {
             } finally {
                 loadingChapters = false;
             }
+
             ChapterDTO selected = (ChapterDTO) chapterBox.getSelectedItem();
             boolean sameChapter = previous != null && selected != null && previous.getId() == selected.getId();
-            if (!preserveSelection || !sameChapter || !hadLoadedConfiguration) {
+
+            if (!preserveSelection || !sameChapter || !configurationLoaded) {
                 loadConfiguration();
             }
+        } catch (BusinessException e) {
+            setChoicesEnabled(false);
+            showError(e.getMessage());
         } catch (DataAccessException e) {
             setChoicesEnabled(false);
             showError("ابواب لوڈ نہیں ہو سکے۔ ڈیٹا بیس کا کنکشن چیک کریں۔");
@@ -135,18 +185,26 @@ public class ExerciseConfigurationUI extends JPanel implements Observer {
 
     private void loadConfiguration() {
         setChoicesEnabled(false);
-        for (JCheckBox checkBox : choices.values()) {
-            checkBox.setSelected(false);
-        }
+        clearChoices();
+
         ChapterDTO chapter = (ChapterDTO) chapterBox.getSelectedItem();
+
         if (chapter == null) {
             return;
         }
+
         try {
-            ExerciseConfiguration configuration = businessFacade.getExerciseConfiguration(chapter.getId());
-            for (ExerciseTypeEnum type : choices.keySet()) {
-                choices.get(type).setSelected(configuration.hasExerciseType(type));
+            ExerciseConfigurationDTO configuration = businessFacade.getExerciseConfiguration(chapter.getId());
+
+            if (configuration == null) {
+                showError("مشقوں کا انتخاب لوڈ نہیں ہو سکا۔");
+                return;
             }
+
+            for (Map.Entry<ExerciseTypeEnum, JCheckBox> choice : choices.entrySet()) {
+                choice.getValue().setSelected(configuration.hasExerciseType(choice.getKey()));
+            }
+
             setChoicesEnabled(true);
         } catch (BusinessException e) {
             showError(e.getMessage());
@@ -157,16 +215,20 @@ public class ExerciseConfigurationUI extends JPanel implements Observer {
 
     private void saveConfiguration() {
         ChapterDTO chapter = (ChapterDTO) chapterBox.getSelectedItem();
+
         if (chapter == null) {
             showError("پہلے ایک باب منتخب کریں۔");
             return;
         }
-        ExerciseConfiguration configuration = new ExerciseConfiguration(chapter.getId());
-        for (ExerciseTypeEnum type : choices.keySet()) {
-            if (choices.get(type).isSelected()) {
-                configuration.addExerciseType(type);
+
+        ExerciseConfigurationDTO configuration = new ExerciseConfigurationDTO(chapter.getId());
+
+        for (Map.Entry<ExerciseTypeEnum, JCheckBox> choice : choices.entrySet()) {
+            if (choice.getValue().isSelected()) {
+                configuration.addExerciseType(choice.getKey());
             }
         }
+
         try {
             businessFacade.saveExerciseConfiguration(configuration);
             JOptionPane.showMessageDialog(this, "مشقوں کا انتخاب محفوظ ہو گیا۔", "محفوظ", JOptionPane.INFORMATION_MESSAGE);
@@ -177,15 +239,19 @@ public class ExerciseConfigurationUI extends JPanel implements Observer {
         }
     }
 
-    private void showError(String message) {
-        JOptionPane.showMessageDialog(this, message, "خرابی", JOptionPane.ERROR_MESSAGE);
-    }
     @Override
     public void addNotify() {
         super.addNotify();
+
         if (!observing) {
             events.addObserver(this);
             observing = true;
+
+            SwingUtilities.invokeLater(() -> {
+                if (observing) {
+                    loadChapters(true);
+                }
+            });
         }
     }
 
@@ -195,6 +261,7 @@ public class ExerciseConfigurationUI extends JPanel implements Observer {
             events.removeObserver(this);
             observing = false;
         }
+
         super.removeNotify();
     }
 
@@ -203,21 +270,15 @@ public class ExerciseConfigurationUI extends JPanel implements Observer {
         if (subject != events) {
             return;
         }
-        LearningEventDTO event = events.getLatestEvent();
-        if (event == null) {
-            return;
-        }
-        String type = event.getType();
-        if (!"CHAPTER_CREATED".equals(type) && !"CHAPTER_UPDATED".equals(type) && !"CHAPTER_DELETED".equals(type)) {
-            return;
-        }
-        SwingUtilities.invokeLater(new Runnable() {
-            @Override
-            public void run() {
-                if (observing) {
-                    loadChapters(true);
-                }
+
+        SwingUtilities.invokeLater(() -> {
+            if (observing) {
+                loadChapters(true);
             }
         });
+    }
+
+    private void showError(String message) {
+        JOptionPane.showMessageDialog(this, message, "خرابی", JOptionPane.ERROR_MESSAGE);
     }
 }

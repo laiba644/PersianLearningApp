@@ -1,6 +1,6 @@
 package edu.persianlearningapp.dao.mysql;
 
-import edu.persianlearningapp.DTO.ExerciseConfiguration;
+import edu.persianlearningapp.DTO.ExerciseConfigurationDTO;
 import edu.persianlearningapp.DTO.ExerciseTypeEnum;
 import edu.persianlearningapp.dao.DataAccessException;
 import edu.persianlearningapp.dao.IExerciseConfigurationDAO;
@@ -14,9 +14,9 @@ public class MySQLExerciseConfigurationDAO implements IExerciseConfigurationDAO 
     private static final String FIND_CONFIGURATION ="SELECT exercise_type FROM chapter_exercise_types " + "WHERE chapter_id = ? AND is_enabled = 1";
     private static final String SAVE_CONFIGURATION = "INSERT INTO chapter_exercise_types "+ "(chapter_id, exercise_type, is_enabled) " + "VALUES (?, ?, ?), (?, ?, ?), (?, ?, ?), (?, ?, ?) "+ "ON DUPLICATE KEY UPDATE is_enabled = VALUES(is_enabled)";
     @Override
-    public ExerciseConfiguration findExerciseConfiguration(int chapterId) {
-        ExerciseConfiguration configuration =
-                new ExerciseConfiguration(chapterId);
+    public ExerciseConfigurationDTO findExerciseConfiguration(int chapterId) {
+        ExerciseConfigurationDTO configuration =
+                new ExerciseConfigurationDTO(chapterId);
         try {
             Connection connection = DatabaseConnection.open();
             try (PreparedStatement statement =connection.prepareStatement(FIND_CONFIGURATION)) {
@@ -37,7 +37,7 @@ public class MySQLExerciseConfigurationDAO implements IExerciseConfigurationDAO 
         }
     }
     @Override
-    public void saveExerciseConfiguration(ExerciseConfiguration configuration) {
+    public void saveExerciseConfiguration(ExerciseConfigurationDTO configuration) {
         try {
             Connection connection = DatabaseConnection.open();
             try (PreparedStatement statement =connection.prepareStatement(SAVE_CONFIGURATION)) {

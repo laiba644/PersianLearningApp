@@ -4,12 +4,11 @@ import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Set;
 
-public class ExerciseConfiguration {
-
+public class ExerciseConfigurationDTO {
     private final int chapterId;
     private final Set<ExerciseTypeEnum> selectedTypes =
             EnumSet.noneOf(ExerciseTypeEnum.class);
-    public ExerciseConfiguration(int chapterId) {
+    public ExerciseConfigurationDTO(int chapterId) {
         this.chapterId = chapterId;
     }
     public int getChapterId() {

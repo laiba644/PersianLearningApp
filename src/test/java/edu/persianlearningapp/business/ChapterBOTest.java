@@ -144,9 +144,8 @@ public class ChapterBOTest {
 
     @Test
     public void renameChapterThrowsErrorWhenChapterDoesNotExist() {
-        assertThrows(BusinessException.class,
-                () -> chapterBO.renameChapter(99, "New Title"));
-
+        assertThrows(BusinessException.class,() -> chapterBO.renameChapter(99, "نیا عنوان"));
+        assertEquals(0, dal.updateCalls);
         assertEquals(0, eventCount);
     }
 
@@ -197,12 +196,10 @@ public class ChapterBOTest {
             insertedChapter = chapter;
             return 1;
         }
-
         @Override
         public List<ChapterDTO> findAll() {
             return new ArrayList<ChapterDTO>(chapters);
         }
-
         @Override
         public ChapterDTO findById(int chapterId) {
             for (ChapterDTO chapter : chapters) {
@@ -212,10 +209,12 @@ public class ChapterBOTest {
             }
             return null;
         }
-
         @Override
         public boolean updateTitle(int chapterId, String title) {
             updateCalls++;
+            if (failUpdate) {
+                return false;
+            }
             ChapterDTO chapter = findById(chapterId);
             if (chapter == null) {
                 return false;
@@ -223,18 +222,84 @@ public class ChapterBOTest {
             chapter.setTitle(title);
             return true;
         }
-
         @Override
         public boolean deleteById(int chapterId) {
             deleteCalls++;
             ChapterDTO chapter = findById(chapterId);
             return chapter != null && chapters.remove(chapter);
         }
-
         private ChapterDTO addChapter(int id, String title) {
             ChapterDTO chapter = new ChapterDTO(id, title);
             chapters.add(chapter);
             return chapter;
         }
+        private boolean failUpdate;
+        @Override
+        public boolean existsByTitleExceptId(String title, int excludedChapterId) {
+            for (ChapterDTO chapter : chapters) {
+                if (chapter.getId() != excludedChapterId && title.equals(chapter.getTitle())) {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
+    @Test
+    public void createChapterAcceptsTitleWithExactly255Characters() {
+        StringBuilder title = new StringBuilder();
+        for (int i = 0; i < 255; i++) {
+            title.append('ا');
+        }
+
+        chapterBO.createChapter(title.toString());
+        assertEquals(title.toString(), dal.insertedChapter.getTitle());
+    }
+
+    @Test
+    public void createChapterRejectsUnsupportedScript() {
+        assertThrows(BusinessException.class, () -> chapterBO.createChapter("New Title"));
+        assertEquals(0, dal.insertCalls);
+        assertEquals(0, eventCount);
+    }
+
+    @Test
+    public void createChapterRejectsAllowedPunctuationWithoutLetters() {
+        assertThrows(BusinessException.class, () -> chapterBO.createChapter("؟۔"));
+        assertEquals(0, dal.insertCalls);
+        assertEquals(0, eventCount);
+    }
+
+    @Test
+    public void createChapterRejectsDuplicateTitleAfterTrimming() {
+        dal.addChapter(1, "پہلا باب");
+        assertThrows(BusinessException.class, () -> chapterBO.createChapter("  پہلا باب  "));
+        assertEquals(0, dal.insertCalls);
+        assertEquals(0, eventCount);
+    }
+
+    @Test
+    public void getChapterRejectsZeroIdBeforeLookup() {
+        dal.addChapter(0, "آزمائشی باب");
+        assertThrows(BusinessException.class, () -> chapterBO.getChapter(0));
+    }
+
+    @Test
+    public void renameChapterRejectsTitleUsedByAnotherChapter() {
+        ChapterDTO existing = dal.addChapter(3, "پرانا عنوان");
+        dal.addChapter(4, "دوسرا باب");
+        assertThrows(BusinessException.class,() -> chapterBO.renameChapter(3, "دوسرا باب"));
+        assertEquals("پرانا عنوان", existing.getTitle());
+        assertEquals(0, dal.updateCalls);
+        assertEquals(0, eventCount);
+    }
+
+    @Test
+    public void renameChapterReportsFailedDaoUpdateWithoutPublishingEvent() {
+        ChapterDTO existing = dal.addChapter(3, "پرانا عنوان");
+        dal.failUpdate = true;
+        assertThrows(BusinessException.class,() -> chapterBO.renameChapter(3, "نیا عنوان"));
+        assertEquals("پرانا عنوان", existing.getTitle());
+        assertEquals(1, dal.updateCalls);
+        assertEquals(0, eventCount);
     }
 }

@@ -4,7 +4,7 @@ package edu.persianlearningapp.dao.mysql;
 import edu.persianlearningapp.DTO.AcceptedAlternative;
 import edu.persianlearningapp.DTO.UC7SentenceCompletionQuestionDTO;
 import edu.persianlearningapp.dao.DataAccessException;
-import edu.persianlearningapp.dao.UC7SentenceCompletionDAO;
+import edu.persianlearningapp.dao.IUC7SentenceCompletionDAO;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -15,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class UC7MySQLSentenceCompletionDAO
-        implements UC7SentenceCompletionDAO {
+        implements IUC7SentenceCompletionDAO {
 
     private static final String SQL_FIND_BY_CHAPTER =
             "SELECT q.question_id, q.chapter_id, q.prompt, "

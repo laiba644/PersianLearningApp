@@ -4,7 +4,7 @@ package edu.persianlearningapp.DTO;
 import java.util.ArrayList;
 import java.util.List;
 
-public class UC7SentenceCompletionQuestionDTO extends ExerciseQuestion {
+public class UC7SentenceCompletionQuestionDTO extends ExerciseQuestionDTO {
 
     private String modelCompletion;
     private List<AcceptedAlternative> alternatives;
