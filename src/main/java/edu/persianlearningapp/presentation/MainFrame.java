@@ -49,10 +49,7 @@ public class MainFrame extends JFrame {
         
         setContentPane(tabs);
 
-        setFontRecursively(
-                getContentPane(),
-                new Font("Arial", Font.PLAIN, 30)
-        );
+        AppStyle.apply(tabs);
 
         applyComponentOrientation(
                 ComponentOrientation.RIGHT_TO_LEFT
