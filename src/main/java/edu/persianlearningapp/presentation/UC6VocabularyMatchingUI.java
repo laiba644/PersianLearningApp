@@ -39,6 +39,19 @@ public class UC6VocabularyMatchingUI extends JPanel {
     private static final String TITLE_ERROR  = "خرابی";
     private static final String MSG_DB_ERROR =
             "ڈیٹا بیس میں خرابی ہے۔ براہ کرم دوبارہ کوشش کریں۔";
+    private static final String LBL_ADD         = "اضافہ کریں";
+    private static final String LBL_SAVE        = "محفوظ کریں";
+    private static final String LBL_CANCEL      = "منسوخ کریں";
+    private static final String LBL_PROMPT      = "ہدایت:";
+    private static final String LBL_ADD_PAIR    = "جوڑا شامل کریں";
+    private static final String LBL_REMOVE_PAIR = "جوڑا ہٹائیں";
+    private static final String LBL_UP          = "اوپر";
+    private static final String LBL_DOWN        = "نیچے";
+    private static final String TITLE_ADD_FORM  = "نیا سوال شامل کریں";
+    private static final String MSG_NO_CHAPTER  =
+            "براہ کرم پہلے ایک باب منتخب کریں۔";
+    private static final String MSG_NO_PAIR_SELECTED =
+            "براہ کرم پہلے ایک جوڑا منتخب کریں۔";	
 
     private final IBusinessFacade businessFacade;
     private final JComboBox<ChapterDTO> chapterBox;
@@ -83,6 +96,7 @@ public class UC6VocabularyMatchingUI extends JPanel {
 
         add(buildNorthPanel(), BorderLayout.NORTH);
         add(buildCenterPanel(), BorderLayout.CENTER);
+        add(buildSouthPanel(), BorderLayout.SOUTH);
 
         loadChapters();
     }
@@ -267,6 +281,165 @@ public class UC6VocabularyMatchingUI extends JPanel {
             });
         }
     }
+    private JPanel buildSouthPanel() {
+        JPanel south = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 4));
+        south.setComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
+
+        JButton addBtn = new JButton(LBL_ADD);
+        addBtn.setFont(rtlFont);
+        addBtn.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                handleAdd();
+            }
+        });
+        south.add(addBtn);
+        return south;
+    }
+
+    private void handleAdd() {
+        int chapterId = currentChapterId();
+        if (chapterId <= 0) {
+            showError(MSG_NO_CHAPTER);
+            return;
+        }
+        showQuestionForm(chapterId);
+    }
+
+    private void showQuestionForm(final int chapterId) {
+        Window owner = SwingUtilities.getWindowAncestor(this);
+        final JDialog dialog = new JDialog(owner, TITLE_ADD_FORM,
+                Dialog.ModalityType.APPLICATION_MODAL);
+        dialog.setLayout(new BorderLayout(6, 6));
+        ((JComponent) dialog.getContentPane())
+                .setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+
+        // --- prompt row ---
+        JLabel promptLabel = new JLabel(LBL_PROMPT);
+        promptLabel.setFont(rtlFont);
+        final JTextField promptField = new JTextField(30);
+        promptField.setFont(rtlFont);
+        promptField.setHorizontalAlignment(SwingConstants.RIGHT);
+
+        JPanel promptRow = new JPanel(new BorderLayout(6, 0));
+        promptRow.add(promptLabel, BorderLayout.LINE_START);
+        promptRow.add(promptField, BorderLayout.CENTER);
+        dialog.add(promptRow, BorderLayout.NORTH);
+
+        // --- editable pairs table (starts with two empty rows) ---
+        final DefaultTableModel formModel = new DefaultTableModel(
+                new Object[]{HDR_LEFT, HDR_RIGHT}, 0);
+        formModel.addRow(new Object[]{"", ""});
+        formModel.addRow(new Object[]{"", ""});
+
+        final JTable formTable = new JTable(formModel);
+        formTable.setFont(rtlFont);
+        formTable.setRowHeight(45);
+        formTable.getTableHeader().setFont(rtlFont);
+        formTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        dialog.add(new JScrollPane(formTable), BorderLayout.CENTER);
+
+        // --- buttons ---
+        JButton addPairBtn = new JButton(LBL_ADD_PAIR);
+        JButton removePairBtn = new JButton(LBL_REMOVE_PAIR);
+        JButton upBtn = new JButton(LBL_UP);
+        JButton downBtn = new JButton(LBL_DOWN);
+        JButton saveBtn = new JButton(LBL_SAVE);
+        JButton cancelBtn = new JButton(LBL_CANCEL);
+        JButton[] all = {addPairBtn, removePairBtn, upBtn, downBtn, saveBtn, cancelBtn};
+        for (JButton b : all) {
+            b.setFont(rtlFont);
+        }
+
+        addPairBtn.addActionListener(e -> {
+            stopEditing(formTable);
+            formModel.addRow(new Object[]{"", ""});
+            int last = formModel.getRowCount() - 1;
+            formTable.setRowSelectionInterval(last, last);
+        });
+
+        removePairBtn.addActionListener(e -> {
+            stopEditing(formTable);
+            int row = formTable.getSelectedRow();
+            if (row < 0) {
+                showError(dialog, MSG_NO_PAIR_SELECTED);
+                return;
+            }
+            formModel.removeRow(row);
+        });
+
+        upBtn.addActionListener(e -> {
+            stopEditing(formTable);
+            int row = formTable.getSelectedRow();
+            if (row > 0) {
+                formModel.moveRow(row, row, row - 1);
+                formTable.setRowSelectionInterval(row - 1, row - 1);
+            }
+        });
+
+        downBtn.addActionListener(e -> {
+            stopEditing(formTable);
+            int row = formTable.getSelectedRow();
+            if (row >= 0 && row < formModel.getRowCount() - 1) {
+                formModel.moveRow(row, row, row + 1);
+                formTable.setRowSelectionInterval(row + 1, row + 1);
+            }
+        });
+
+        saveBtn.addActionListener(e -> {
+            stopEditing(formTable);
+            List<UC6MatchingPair> pairs = new ArrayList<UC6MatchingPair>();
+            for (int i = 0; i < formModel.getRowCount(); i++) {
+                pairs.add(new UC6MatchingPair(0,
+                        cellText(formModel, i, 0),
+                        cellText(formModel, i, 1),
+                        i + 1));
+            }
+            try {
+                businessFacade.addVocabularyMatchingQuestion(
+                        chapterId, promptField.getText(), pairs);
+                dialog.dispose();
+                refreshTable();
+            } catch (BusinessException ex) {
+                showError(dialog, ex.getMessage());
+            } catch (DataAccessException ex) {
+                showError(dialog, MSG_DB_ERROR);
+            }
+        });
+
+        cancelBtn.addActionListener(e -> dialog.dispose());
+
+        JPanel pairButtons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 4));
+        pairButtons.add(addPairBtn);
+        pairButtons.add(removePairBtn);
+        pairButtons.add(upBtn);
+        pairButtons.add(downBtn);
+
+        JPanel saveButtons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 4));
+        saveButtons.add(saveBtn);
+        saveButtons.add(cancelBtn);
+
+        JPanel south = new JPanel(new GridLayout(2, 1));
+        south.add(pairButtons);
+        south.add(saveButtons);
+        dialog.add(south, BorderLayout.SOUTH);
+
+        dialog.applyComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
+        dialog.setSize(1000, 650);
+        dialog.setLocationRelativeTo(this);
+        dialog.setVisible(true);
+    }
+
+    private static void stopEditing(JTable table) {
+        if (table.isEditing()) {
+            table.getCellEditor().stopCellEditing();
+        }
+    }
+
+    private static String cellText(DefaultTableModel model, int row, int col) {
+        Object value = model.getValueAt(row, col);
+        return (value == null) ? "" : value.toString();
+    }
 
     private int currentChapterId() {
         ChapterDTO c = (ChapterDTO) chapterBox.getSelectedItem();
@@ -277,10 +450,14 @@ public class UC6VocabularyMatchingUI extends JPanel {
     }
 
     private void showError(String message) {
+        showError(this, message);
+    }
+
+    private void showError(Component parent, String message) {
         JLabel label = new JLabel(message);
         label.setFont(rtlFont);
         label.setComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
-        JOptionPane.showMessageDialog(this, label, TITLE_ERROR,
+        JOptionPane.showMessageDialog(parent, label, TITLE_ERROR,
                 JOptionPane.ERROR_MESSAGE);
     }
 }
