@@ -20,8 +20,10 @@ import javax.swing.text.AbstractDocument;
 import javax.swing.text.AttributeSet;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.DocumentFilter;
-public class UC6VocabularyMatchingUI extends JPanel {
-
+import edu.persianlearningapp.observer.LearningEventSource;
+import edu.persianlearningapp.observer.Observable;
+import edu.persianlearningapp.observer.Observer;
+public class UC6VocabularyMatchingUI extends JPanel implements Observer {
     private static final long serialVersionUID = 1L;
 
     private static final int COL_QUESTION_ID = 0;  // hidden column
@@ -68,6 +70,7 @@ public class UC6VocabularyMatchingUI extends JPanel {
             "اس باب کی لغت میں کوئی اندراج موجود نہیں۔";
 
     private final IBusinessFacade businessFacade;
+    private final LearningEventSource events;
     private final JComboBox<ChapterDTO> chapterBox;
     private boolean loadingChapters = false;
 
@@ -86,8 +89,10 @@ public class UC6VocabularyMatchingUI extends JPanel {
     private List<UC6VocabularyMatchingQuestionDTO> currentQuestions =
             new ArrayList<UC6VocabularyMatchingQuestionDTO>();
 
-    public UC6VocabularyMatchingUI(IBusinessFacade businessFacade) {
+    public UC6VocabularyMatchingUI(IBusinessFacade businessFacade,
+            LearningEventSource events) {
         this.businessFacade = businessFacade;
+        this.events = events;
         this.rtlFont = new Font("Arial", Font.PLAIN, 30);
 
         questionModel = new DefaultTableModel(
@@ -120,6 +125,35 @@ public class UC6VocabularyMatchingUI extends JPanel {
 
         updateButtons();
         loadChapters();
+        updateButtons();
+        loadChapters();
+        events.addObserver(this);
+    }
+    /**
+     * Observer: called when another screen publishes an event (for example a
+     * chapter was created, renamed or deleted). The chapter list and the
+     * question table reload by themselves, and the selected question stays
+     * selected if it still exists.
+     */
+    @Override
+    public void update(Observable subject) {
+        if (subject != events) {
+            return;
+        }
+        SwingUtilities.invokeLater(new Runnable() {
+            @Override
+            public void run() {
+                UC6VocabularyMatchingQuestionDTO selected = selectedQuestion();
+                int keepQuestionId = (selected == null) ? -1 : selected.getQuestionId();
+                loadChapters();
+                for (int i = 0; i < currentQuestions.size(); i++) {
+                    if (currentQuestions.get(i).getQuestionId() == keepQuestionId) {
+                        questionTable.setRowSelectionInterval(i, i);
+                        break;
+                    }
+                }
+            }
+        });
     }
 
     // ------------------------------------------------------------------
@@ -651,6 +685,9 @@ public class UC6VocabularyMatchingUI extends JPanel {
         });
 
         saveBtn.addActionListener(e -> {
+        	 if (!stopEditing(formTable)) {
+        	        return;
+        	    }
             stopEditing(formTable);
          // Validate question instruction
             if (!isArabicText(promptField.getText())) {
@@ -784,10 +821,11 @@ public class UC6VocabularyMatchingUI extends JPanel {
         return -1;
     }
 
-    private static void stopEditing(JTable table) {
+    private static boolean stopEditing(JTable table) {
         if (table.isEditing()) {
-            table.getCellEditor().stopCellEditing();
+            return table.getCellEditor().stopCellEditing();
         }
+        return true;
     }
     private boolean isArabicText(String text) {
 
