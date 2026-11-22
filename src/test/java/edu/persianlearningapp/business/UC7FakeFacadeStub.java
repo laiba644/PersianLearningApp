@@ -6,15 +6,15 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import edu.persianlearningapp.DTO.ChapterDTO;
+import edu.persianlearningapp.DTO.UC1ChapterDTO;
 import edu.persianlearningapp.DTO.ExerciseConfigurationDTO;
 import edu.persianlearningapp.DTO.ExerciseTypeEnum;
 import edu.persianlearningapp.DTO.UC7SentenceCompletionQuestionDTO;
 
 class UC7FakeFacadeStub extends StubDALFacade {
 
-    private final Map<Integer, ChapterDTO> chapters =
-            new HashMap<Integer, ChapterDTO>();
+    private final Map<Integer, UC1ChapterDTO> chapters =
+            new HashMap<Integer, UC1ChapterDTO>();
 
     private final Map<Integer, UC7SentenceCompletionQuestionDTO> questions =
             new HashMap<Integer, UC7SentenceCompletionQuestionDTO>();
@@ -32,7 +32,7 @@ class UC7FakeFacadeStub extends StubDALFacade {
     boolean forceDeleteFailure = false;
 
     void addChapter(int id, String title) {
-        chapters.put(id, new ChapterDTO(id, title));
+        chapters.put(id, new UC1ChapterDTO(id, title));
         configurations.put(id, new ExerciseConfigurationDTO(id));
     }
 
@@ -57,7 +57,7 @@ class UC7FakeFacadeStub extends StubDALFacade {
     }
 
     @Override
-    public ChapterDTO findById(int chapterId) {
+    public UC1ChapterDTO findById(int chapterId) {
         return chapters.get(chapterId);
     }
 

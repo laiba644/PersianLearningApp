@@ -1,6 +1,6 @@
 package edu.persianlearningapp.business;
 
-import edu.persianlearningapp.DTO.AcceptedAlternative;
+import edu.persianlearningapp.DTO.UC7UC8AcceptedAlternative;
 import edu.persianlearningapp.DTO.ExerciseTypeEnum;
 import edu.persianlearningapp.DTO.UC8TranslationQuestionDTO;
 import edu.persianlearningapp.dao.IDALFacade;
@@ -94,7 +94,7 @@ public class UC8TranslationBO implements IUC8TranslationBO {
 
         Set<String> answers = new HashSet<String>();
         answers.add(model);
-        for (AcceptedAlternative alternative : question.getAlternatives()) {
+        for (UC7UC8AcceptedAlternative alternative : question.getAlternatives()) {
             String text = alternative == null ? null : alternative.getAnswerText();
             if (!answers.add(validateText(text, "متبادل ترجمہ"))) {
                 throw new IllegalArgumentException("متبادل ترجمہ پہلے سے موجود ہے۔ مختلف ترجمہ درج کریں۔");

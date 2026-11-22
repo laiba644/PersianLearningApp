@@ -1,8 +1,8 @@
 package edu.persianlearningapp.business;
-import edu.persianlearningapp.DTO.ChapterDTO;
-import edu.persianlearningapp.DTO.ChapterComponentDTO;
-import edu.persianlearningapp.DTO.ComponentContentDTO;
-import edu.persianlearningapp.DTO.GlossaryEntryDTO;
+import edu.persianlearningapp.DTO.UC1ChapterDTO;
+import edu.persianlearningapp.DTO.UC2ChapterComponentDTO;
+import edu.persianlearningapp.DTO.UC3ComponentContentDTO;
+import edu.persianlearningapp.DTO.UC4GlossaryEntryDTO;
 import edu.persianlearningapp.DTO.ExerciseConfigurationDTO;
 import edu.persianlearningapp.dao.IDALFacade;
 import java.util.Collections;
@@ -13,9 +13,9 @@ import edu.persianlearningapp.DTO.UC7SentenceCompletionQuestionDTO;
 import edu.persianlearningapp.DTO.UC8TranslationQuestionDTO;
 public class StubDALFacade implements IDALFacade {
     // UC-01
-    public int insert(ChapterDTO chapter) { return 1; }
-    public List<ChapterDTO> findAll() { return Collections.<ChapterDTO>emptyList(); }
-    public ChapterDTO findById(int chapterId) { return null; }
+    public int insert(UC1ChapterDTO chapter) { return 1; }
+    public List<UC1ChapterDTO> findAll() { return Collections.<UC1ChapterDTO>emptyList(); }
+    public UC1ChapterDTO findById(int chapterId) { return null; }
     public boolean updateTitle(int chapterId, String title) { return false; }
     public boolean deleteById(int chapterId) { return false; }
 
@@ -25,14 +25,14 @@ public class StubDALFacade implements IDALFacade {
     }
 
     // UC-02
-    public List<ChapterComponentDTO> findComponentsByChapterId(int chapterId) {
-        return Collections.<ChapterComponentDTO>emptyList();
+    public List<UC2ChapterComponentDTO> findComponentsByChapterId(int chapterId) {
+        return Collections.<UC2ChapterComponentDTO>emptyList();
     }
-    public void replaceStructure(int chapterId, List<ChapterComponentDTO> components) {
+    public void replaceStructure(int chapterId, List<UC2ChapterComponentDTO> components) {
     }
 
     // UC-03
-    public ComponentContentDTO findContent(int chapterId, int componentId) {
+    public UC3ComponentContentDTO findContent(int chapterId, int componentId) {
         return null;
     }
     public boolean saveContent(int chapterId, int componentId, String persian, String urdu) {
@@ -43,11 +43,11 @@ public class StubDALFacade implements IDALFacade {
     }
 
     // UC-04
-    public List<GlossaryEntryDTO> findGlossaryByChapterId(int chapterId) {
-        return Collections.<GlossaryEntryDTO>emptyList();
+    public List<UC4GlossaryEntryDTO> findGlossaryByChapterId(int chapterId) {
+        return Collections.<UC4GlossaryEntryDTO>emptyList();
     }
-    public int insert(GlossaryEntryDTO entry) { return 1; }
-    public boolean update(GlossaryEntryDTO entry) { return false; }
+    public int insert(UC4GlossaryEntryDTO entry) { return 1; }
+    public boolean update(UC4GlossaryEntryDTO entry) { return false; }
     public boolean delete(int chapterId, int entryId) { return false; }
 
     // Shared exercise configuration and question ordering

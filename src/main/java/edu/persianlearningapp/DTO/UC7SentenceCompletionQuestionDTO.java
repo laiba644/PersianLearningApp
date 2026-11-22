@@ -7,7 +7,7 @@ import java.util.List;
 public class UC7SentenceCompletionQuestionDTO extends ExerciseQuestionDTO {
 
     private String modelCompletion;
-    private List<AcceptedAlternative> alternatives;
+    private List<UC7UC8AcceptedAlternative> alternatives;
 
     public UC7SentenceCompletionQuestionDTO(int questionId, int chapterId,
             String incompleteSentence, String modelCompletion,
@@ -18,7 +18,7 @@ public class UC7SentenceCompletionQuestionDTO extends ExerciseQuestionDTO {
                 incompleteSentence, displayOrder);
 
         this.modelCompletion = modelCompletion;
-        this.alternatives = new ArrayList<AcceptedAlternative>();
+        this.alternatives = new ArrayList<UC7UC8AcceptedAlternative>();
     }
 
     public String getIncompleteSentence() {
@@ -37,26 +37,26 @@ public class UC7SentenceCompletionQuestionDTO extends ExerciseQuestionDTO {
         this.modelCompletion = modelCompletion;
     }
 
-    public List<AcceptedAlternative> getAlternatives() {
+    public List<UC7UC8AcceptedAlternative> getAlternatives() {
         return alternatives;
     }
 
-    public void setAlternatives(List<AcceptedAlternative> alternatives) {
+    public void setAlternatives(List<UC7UC8AcceptedAlternative> alternatives) {
         if (alternatives == null) {
-            this.alternatives = new ArrayList<AcceptedAlternative>();
+            this.alternatives = new ArrayList<UC7UC8AcceptedAlternative>();
         } else {
             this.alternatives =
-                    new ArrayList<AcceptedAlternative>(alternatives);
+                    new ArrayList<UC7UC8AcceptedAlternative>(alternatives);
         }
     }
 
-    public void addAlternative(AcceptedAlternative alternative) {
+    public void addAlternative(UC7UC8AcceptedAlternative alternative) {
         if (alternative != null) {
             alternatives.add(alternative);
         }
     }
 
-    public void removeAlternative(AcceptedAlternative alternative) {
+    public void removeAlternative(UC7UC8AcceptedAlternative alternative) {
         alternatives.remove(alternative);
     }
 }

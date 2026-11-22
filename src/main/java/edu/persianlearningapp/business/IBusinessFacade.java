@@ -1,11 +1,11 @@
 package edu.persianlearningapp.business;
 import edu.persianlearningapp.DTO.UC5MultipleChoiceQuestionDTO;
-import edu.persianlearningapp.DTO.ChapterDTO;
+import edu.persianlearningapp.DTO.UC1ChapterDTO;
 import edu.persianlearningapp.DTO.UC6MatchingPairDTO;
 import edu.persianlearningapp.DTO.UC6VocabularyMatchingQuestionDTO;
-import edu.persianlearningapp.DTO.ChapterComponentDTO;
-import edu.persianlearningapp.DTO.ComponentContentDTO;
-import edu.persianlearningapp.DTO.GlossaryEntryDTO;
+import edu.persianlearningapp.DTO.UC2ChapterComponentDTO;
+import edu.persianlearningapp.DTO.UC3ComponentContentDTO;
+import edu.persianlearningapp.DTO.UC4GlossaryEntryDTO;
 import edu.persianlearningapp.DTO.LearningMode;
 import edu.persianlearningapp.DTO.ExerciseConfigurationDTO;
 import edu.persianlearningapp.DTO.UC7SentenceCompletionQuestionDTO;
@@ -14,24 +14,24 @@ import java.util.List;
 import edu.persianlearningapp.observer.Observer;
 public interface IBusinessFacade {
     int createChapter(String title);
-    List<ChapterDTO> listChapters();
-    ChapterDTO getChapter(int chapterId);
+    List<UC1ChapterDTO> listChapters();
+    UC1ChapterDTO getChapter(int chapterId);
     void renameChapter(int chapterId, String title);
     void deleteChapter(int chapterId, boolean confirmed);
 
-    List<ChapterComponentDTO> getStructure(int chapterId);
-    void saveStructure(int chapterId, List<ChapterComponentDTO> components);
+    List<UC2ChapterComponentDTO> getStructure(int chapterId);
+    void saveStructure(int chapterId, List<UC2ChapterComponentDTO> components);
 
-    List<ChapterComponentDTO> listConfiguredComponents(int chapterId);
-    ComponentContentDTO getContent(int chapterId, int componentId);
+    List<UC2ChapterComponentDTO> listConfiguredComponents(int chapterId);
+    UC3ComponentContentDTO getContent(int chapterId, int componentId);
     void saveContent(int chapterId, int componentId, String persian, String urdu);
     void removeContent(int chapterId, int componentId);
 
     int addEntry(int chapterId, String persianWord, String urduMeaning);
     void editEntry(int chapterId, int entryId, String persianWord, String urduMeaning);
     void deleteEntry(int chapterId, int entryId, boolean confirmed);
-    List<GlossaryEntryDTO> listForAdmin(int chapterId);
-    List<GlossaryEntryDTO> listForLearner(int chapterId, LearningMode mode);
+    List<UC4GlossaryEntryDTO> listForAdmin(int chapterId);
+    List<UC4GlossaryEntryDTO> listForLearner(int chapterId, LearningMode mode);
     ExerciseConfigurationDTO getExerciseConfiguration(int chapterId);
     void saveExerciseConfiguration(ExerciseConfigurationDTO configuration);
     List<Integer> getQuestionOrder(int chapterId);

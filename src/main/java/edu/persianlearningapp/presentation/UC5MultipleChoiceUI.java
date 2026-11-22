@@ -21,7 +21,7 @@ import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingUtilities;
-import edu.persianlearningapp.DTO.ChapterDTO;
+import edu.persianlearningapp.DTO.UC1ChapterDTO;
 import edu.persianlearningapp.DTO.UC5AnswerOptionDTO;
 import edu.persianlearningapp.DTO.UC5MultipleChoiceQuestionDTO;
 import edu.persianlearningapp.business.BusinessException;
@@ -39,7 +39,7 @@ public class UC5MultipleChoiceUI extends JPanel implements Observer {
 private static final long serialVersionUID = 1L;
 private final IBusinessFacade businessFacade;
 private final LearningEventSource events;
-private final JComboBox<ChapterDTO> chapterBox = new JComboBox<ChapterDTO>();
+private final JComboBox<UC1ChapterDTO> chapterBox = new JComboBox<UC1ChapterDTO>();
 private final JTextArea promptArea = new JTextArea(4, 30);
 private final JPanel optionsPanel = new JPanel(new GridLayout(0, 1, 10, 10));
 private final ButtonGroup correctAnswerGroup = new ButtonGroup();
@@ -99,8 +99,8 @@ private static final long serialVersionUID = 1L;
 @Override
 public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean selected, boolean focused) {
 JLabel label = (JLabel) super.getListCellRendererComponent(list, value, index, selected, focused);
-if (value instanceof ChapterDTO) {
-ChapterDTO chapter = (ChapterDTO) value;
+if (value instanceof UC1ChapterDTO) {
+UC1ChapterDTO chapter = (UC1ChapterDTO) value;
 label.setText(chapter.getId() + " | " + chapter.getTitle());
 }
 label.setComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
@@ -178,7 +178,7 @@ loadChapters();
 });
 }
 private void updateFormControls() {
-ChapterDTO chapter = (ChapterDTO) chapterBox.getSelectedItem();
+UC1ChapterDTO chapter = (UC1ChapterDTO) chapterBox.getSelectedItem();
 chapterBox.setEnabled(editingQuestion == null && chapterBox.getItemCount() > 0);
 boolean canSave = chapter != null;
 if (editingQuestion != null) {
@@ -249,7 +249,7 @@ optionsPanel.revalidate();
 optionsPanel.repaint();
 }
 private void saveQuestion() {
-ChapterDTO chapter = (ChapterDTO) chapterBox.getSelectedItem();
+UC1ChapterDTO chapter = (UC1ChapterDTO) chapterBox.getSelectedItem();
 if (chapter == null) {
 showError("پہلے ایک موجودہ باب منتخب کریں۔");
 return;
@@ -294,7 +294,7 @@ JOptionPane.showMessageDialog(this, "سوال محفوظ ہو گیا۔", "محف
 loadQuestions();
 }
 private void editQuestion() {
-ChapterDTO chapter = (ChapterDTO) chapterBox.getSelectedItem();
+UC1ChapterDTO chapter = (UC1ChapterDTO) chapterBox.getSelectedItem();
 UC5MultipleChoiceQuestionDTO selected = questionList.getSelectedValue();
 if (chapter == null || selected == null) {
 showError("فہرست سے ایک سوال منتخب کریں۔");
@@ -356,7 +356,7 @@ return true;
 return false;
 }
 private void viewQuestion() {
-ChapterDTO chapter = (ChapterDTO) chapterBox.getSelectedItem();
+UC1ChapterDTO chapter = (UC1ChapterDTO) chapterBox.getSelectedItem();
 UC5MultipleChoiceQuestionDTO selected = questionList.getSelectedValue();
 if (chapter == null || selected == null) {
 showError("فہرست سے ایک سوال منتخب کریں۔");
@@ -389,7 +389,7 @@ showError("سوال کی تفصیل لوڈ نہیں ہو سکی۔");
 }
 }
 private void deleteQuestion() {
-ChapterDTO chapter = (ChapterDTO) chapterBox.getSelectedItem();
+UC1ChapterDTO chapter = (UC1ChapterDTO) chapterBox.getSelectedItem();
 UC5MultipleChoiceQuestionDTO selected = questionList.getSelectedValue();
 if (chapter == null || selected == null) {
 showError("فہرست سے ایک سوال منتخب کریں۔");
@@ -439,7 +439,7 @@ promptArea.requestFocusInWindow();
 private void loadQuestions() {
 UC5MultipleChoiceQuestionDTO previous = questionList.getSelectedValue();
 questionListModel.clear();
-ChapterDTO chapter = (ChapterDTO) chapterBox.getSelectedItem();
+UC1ChapterDTO chapter = (UC1ChapterDTO) chapterBox.getSelectedItem();
 if (chapter == null) {
 return;
 }
@@ -458,23 +458,23 @@ showError("سوالات کی فہرست لوڈ نہیں ہو سکی۔");
 }
 }
 private void loadChapters() {
-ChapterDTO previous = (ChapterDTO) chapterBox.getSelectedItem();
+UC1ChapterDTO previous = (UC1ChapterDTO) chapterBox.getSelectedItem();
 int previousId = previous == null ? 0 : previous.getId();
 if (editingQuestion != null) {
 previousId = editingQuestion.getChapterId();
 }
 try {
-List<ChapterDTO> chapters = businessFacade.listChapters();
+List<UC1ChapterDTO> chapters = businessFacade.listChapters();
 boolean foundPrevious = false;
 loadingChapters = true;
 try {
 chapterBox.removeAllItems();
-for (ChapterDTO chapter : chapters) {
+for (UC1ChapterDTO chapter : chapters) {
 chapterBox.addItem(chapter);
 }
 if (previousId > 0) {
 chapterBox.setSelectedItem(null);
-for (ChapterDTO chapter : chapters) {
+for (UC1ChapterDTO chapter : chapters) {
 if (chapter.getId() == previousId) {
 chapterBox.setSelectedItem(chapter);
 foundPrevious = true;

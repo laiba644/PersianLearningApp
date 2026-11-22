@@ -1,7 +1,7 @@
 package edu.persianlearningapp.presentation;
 
-import edu.persianlearningapp.DTO.ChapterDTO;
-import edu.persianlearningapp.DTO.GlossaryEntryDTO;
+import edu.persianlearningapp.DTO.UC1ChapterDTO;
+import edu.persianlearningapp.DTO.UC4GlossaryEntryDTO;
 import edu.persianlearningapp.DTO.UC6MatchingPairDTO;
 import edu.persianlearningapp.DTO.UC6VocabularyMatchingQuestionDTO;
 import edu.persianlearningapp.business.BusinessException;
@@ -71,7 +71,7 @@ public class UC6VocabularyMatchingUI extends JPanel implements Observer {
 
     private final IBusinessFacade businessFacade;
     private final LearningEventSource events;
-    private final JComboBox<ChapterDTO> chapterBox;
+    private final JComboBox<UC1ChapterDTO> chapterBox;
     private boolean loadingChapters = false;
 
     private final DefaultTableModel questionModel;
@@ -302,8 +302,8 @@ public class UC6VocabularyMatchingUI extends JPanel implements Observer {
         return table;
     }
 
-    private JComboBox<ChapterDTO> buildChapterBox() {
-        JComboBox<ChapterDTO> box = new JComboBox<ChapterDTO>();
+    private JComboBox<UC1ChapterDTO> buildChapterBox() {
+        JComboBox<UC1ChapterDTO> box = new JComboBox<UC1ChapterDTO>();
         box.setFont(rtlFont);
         box.setEditable(false);
         box.setComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
@@ -314,8 +314,8 @@ public class UC6VocabularyMatchingUI extends JPanel implements Observer {
                     int index, boolean isSelected, boolean cellHasFocus) {
                 JLabel label = (JLabel) super.getListCellRendererComponent(
                         list, value, index, isSelected, cellHasFocus);
-                if (value instanceof ChapterDTO) {
-                    ChapterDTO c = (ChapterDTO) value;
+                if (value instanceof UC1ChapterDTO) {
+                    UC1ChapterDTO c = (UC1ChapterDTO) value;
                     label.setText(c.getId() + " - " + c.getTitle());
                 }
                 label.setHorizontalAlignment(SwingConstants.CENTER);
@@ -341,7 +341,7 @@ public class UC6VocabularyMatchingUI extends JPanel implements Observer {
         loadingChapters = true;
         try {
             chapterBox.removeAllItems();
-            for (ChapterDTO c : businessFacade.listChapters()) {
+            for (UC1ChapterDTO c : businessFacade.listChapters()) {
                 chapterBox.addItem(c);
             }
             for (int i = 0; i < chapterBox.getItemCount(); i++) {
@@ -763,7 +763,7 @@ public class UC6VocabularyMatchingUI extends JPanel implements Observer {
      */
     private void pickFromGlossary(Component parent, int chapterId,
             DefaultTableModel formModel) {
-        List<GlossaryEntryDTO> entries;
+        List<UC4GlossaryEntryDTO> entries;
         try {
             entries = businessFacade.listForAdmin(chapterId);
         } catch (BusinessException ex) {
@@ -779,7 +779,7 @@ public class UC6VocabularyMatchingUI extends JPanel implements Observer {
         }
 
         DefaultListModel<String> listModel = new DefaultListModel<String>();
-        for (GlossaryEntryDTO entry : entries) {
+        for (UC4GlossaryEntryDTO entry : entries) {
             listModel.addElement(entry.getPersianWord() + "   —   "
                     + entry.getUrduMeaning());
         }
@@ -799,7 +799,7 @@ public class UC6VocabularyMatchingUI extends JPanel implements Observer {
             return;
         }
         for (int index : list.getSelectedIndices()) {
-            GlossaryEntryDTO entry = entries.get(index);
+            UC4GlossaryEntryDTO entry = entries.get(index);
             int blankRow = firstBlankRow(formModel);
             if (blankRow >= 0) {
                 formModel.setValueAt(entry.getPersianWord(), blankRow, 0);
@@ -860,7 +860,7 @@ public class UC6VocabularyMatchingUI extends JPanel implements Observer {
     }
 
     private int currentChapterId() {
-        ChapterDTO c = (ChapterDTO) chapterBox.getSelectedItem();
+        UC1ChapterDTO c = (UC1ChapterDTO) chapterBox.getSelectedItem();
         if (c == null) {
             return -1;
         }

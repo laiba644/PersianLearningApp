@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-import edu.persianlearningapp.DTO.AcceptedAlternative;
+import edu.persianlearningapp.DTO.UC7UC8AcceptedAlternative;
 import edu.persianlearningapp.DTO.UC7SentenceCompletionQuestionDTO;
 import edu.persianlearningapp.dao.IDALFacade;
 
@@ -169,7 +169,7 @@ private void validatePersianText(String text, String fieldName) {
 
 
     private void validateAlternatives(
-            List<AcceptedAlternative> alternatives) {
+            List<UC7UC8AcceptedAlternative> alternatives) {
 
         if (alternatives == null) {
             return;
@@ -177,7 +177,7 @@ private void validatePersianText(String text, String fieldName) {
 
         Set<String> uniqueAnswers = new HashSet<String>();
 
-        for (AcceptedAlternative alternative : alternatives) {
+        for (UC7UC8AcceptedAlternative alternative : alternatives) {
 
             if (alternative == null) {
                 throw new BusinessException(

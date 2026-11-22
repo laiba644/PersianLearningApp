@@ -11,7 +11,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import edu.persianlearningapp.DTO.ChapterDTO;
+import edu.persianlearningapp.DTO.UC1ChapterDTO;
 import edu.persianlearningapp.DTO.UC6MatchingPairDTO;
 import edu.persianlearningapp.DTO.UC6VocabularyMatchingQuestionDTO;
 
@@ -30,8 +30,8 @@ public class UC6VocabularyMatchingBOTest {
         int nextId = 100;
 
         @Override
-        public ChapterDTO findById(int chapterId) {
-            return (chapterId == 1) ? new ChapterDTO(1, "Test Chapter") : null;
+        public UC1ChapterDTO findById(int chapterId) {
+            return (chapterId == 1) ? new UC1ChapterDTO(1, "Test Chapter") : null;
         }
 
         @Override

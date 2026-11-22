@@ -1,8 +1,8 @@
 
 package edu.persianlearningapp.business;
 
-import edu.persianlearningapp.DTO.ChapterDTO;
-import edu.persianlearningapp.DTO.ChapterComponentDTO;
+import edu.persianlearningapp.DTO.UC1ChapterDTO;
+import edu.persianlearningapp.DTO.UC2ChapterComponentDTO;
 import edu.persianlearningapp.DTO.ComponentType;
 import edu.persianlearningapp.dao.IDALFacade;
 
@@ -24,10 +24,10 @@ public class UC2StructureBO implements IUC2StructureBO {
         this.dal = dal;
     }
     @Override
-    public List<ChapterComponentDTO> getStructure(int chapterId) {
+    public List<UC2ChapterComponentDTO> getStructure(int chapterId) {
         requirePositiveId(chapterId);
         requireChapterExists(chapterId);
-        List<ChapterComponentDTO> components =
+        List<UC2ChapterComponentDTO> components =
                 dal.findComponentsByChapterId(chapterId);
 
         if (components == null) {
@@ -39,7 +39,7 @@ public class UC2StructureBO implements IUC2StructureBO {
     @Override
     public void saveStructure(
             int chapterId,
-            List<ChapterComponentDTO> components) {
+            List<UC2ChapterComponentDTO> components) {
 
         requirePositiveId(chapterId);
         requireChapterExists(chapterId);
@@ -49,10 +49,10 @@ public class UC2StructureBO implements IUC2StructureBO {
                     "Chapter components are required.");
         }
 
-        List<ChapterComponentDTO> validatedComponents =new ArrayList<ChapterComponentDTO>();
+        List<UC2ChapterComponentDTO> validatedComponents =new ArrayList<UC2ChapterComponentDTO>();
         Set<String> usedTypes = new HashSet<String>();
         Set<Integer> usedOrders = new HashSet<Integer>();
-        for (ChapterComponentDTO component : components) {
+        for (UC2ChapterComponentDTO component : components) {
             if (component == null) {
                 throw new BusinessException(
                         "A chapter component cannot be null.");
@@ -85,13 +85,13 @@ public class UC2StructureBO implements IUC2StructureBO {
                         "Display order values must be unique.");
             }
             validatedComponents.add(
-                    new ChapterComponentDTO( 0,chapterId,componentType.name(),displayOrder));
+                    new UC2ChapterComponentDTO( 0,chapterId,componentType.name(),displayOrder));
         }
         Collections.sort(
                 validatedComponents,
-                new Comparator<ChapterComponentDTO>() {
+                new Comparator<UC2ChapterComponentDTO>() {
                     @Override
-                    public int compare(ChapterComponentDTO first,ChapterComponentDTO second) {
+                    public int compare(UC2ChapterComponentDTO first,UC2ChapterComponentDTO second) {
                     	return Integer.compare(first.getDisplayOrder(),second.getDisplayOrder());
                     }
                 });
@@ -99,7 +99,7 @@ public class UC2StructureBO implements IUC2StructureBO {
         dal.replaceStructure(chapterId, validatedComponents);
     }
     private void requireChapterExists(int chapterId) {
-        ChapterDTO chapter = dal.findById(chapterId);
+        UC1ChapterDTO chapter = dal.findById(chapterId);
         if (chapter == null) {
             throw new BusinessException(
                     "Chapter not found: " + chapterId);

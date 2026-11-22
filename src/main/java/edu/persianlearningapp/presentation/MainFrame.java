@@ -24,15 +24,15 @@ public class MainFrame extends JFrame {
 
         JTabbedPane tabs = new JTabbedPane();
 
-        ChapterUI chapterPanel = new ChapterUI(businessFacade, events);
+        UC1ChapterUI chapterPanel = new UC1ChapterUI(businessFacade, events);
         tabs.addTab("ابواب کا انتظام", chapterPanel);
 
-        StructureUI structurePanel = new StructureUI(businessFacade, events);
+        UC2StructureUI structurePanel = new UC2StructureUI(businessFacade, events);
         tabs.addTab("اجزاء کا انتظام", structurePanel);
 
-        ContentUI contentPanel = new ContentUI(businessFacade, events);
+        UC3ContentUI contentPanel = new UC3ContentUI(businessFacade, events);
         tabs.addTab("تعلیمی مواد کا انتظام", contentPanel);
-        GlossaryUI glossaryPanel = new GlossaryUI(businessFacade, events);
+        UC4GlossaryUI glossaryPanel = new UC4GlossaryUI(businessFacade, events);
         tabs.addTab("لغت", glossaryPanel);
 
         ExerciseConfigurationUI exercisePanel =

@@ -1,8 +1,8 @@
 
 package edu.persianlearningapp.dao.mysql;
 
-import edu.persianlearningapp.DTO.ChapterComponentDTO;
-import edu.persianlearningapp.dao.ComponentDAO;
+import edu.persianlearningapp.DTO.UC2ChapterComponentDTO;
+import edu.persianlearningapp.dao.IUC2ComponentDAO;
 import edu.persianlearningapp.dao.DataAccessException;
 
 import java.sql.Connection;
@@ -16,18 +16,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-public class MySQLComponentDAO implements ComponentDAO {
+public class UC2MySQLComponentDAO implements IUC2ComponentDAO {
 
     @Override
-    public List<ChapterComponentDTO> findComponentsByChapterId(int chapterId) {
+    public List<UC2ChapterComponentDTO> findComponentsByChapterId(int chapterId) {
         String sql =
                 "SELECT component_id, chapter_id, component_type, display_order "
               + "FROM chapter_components "
               + "WHERE chapter_id = ? "
               + "ORDER BY display_order ASC";
 
-        List<ChapterComponentDTO> components =
-                new ArrayList<ChapterComponentDTO>();
+        List<UC2ChapterComponentDTO> components =
+                new ArrayList<UC2ChapterComponentDTO>();
 
         try {
             Connection connection = DatabaseConnection.open();
@@ -38,7 +38,7 @@ public class MySQLComponentDAO implements ComponentDAO {
 
                 try (ResultSet result = statement.executeQuery()) {
                     while (result.next()) {
-                        components.add(new ChapterComponentDTO(
+                        components.add(new UC2ChapterComponentDTO(
                                 result.getInt("component_id"),
                                 result.getInt("chapter_id"),
                                 result.getString("component_type"),
@@ -59,7 +59,7 @@ public class MySQLComponentDAO implements ComponentDAO {
     @Override
     public void replaceStructure(
             int chapterId,
-            List<ChapterComponentDTO> components) {
+            List<UC2ChapterComponentDTO> components) {
 
         if (chapterId <= 0) {
             throw new IllegalArgumentException(
@@ -105,8 +105,8 @@ public class MySQLComponentDAO implements ComponentDAO {
                     connection.setAutoCommit(false);
                 }
 
-                Map<String, ChapterComponentDTO> existing =
-                        new HashMap<String, ChapterComponentDTO>();
+                Map<String, UC2ChapterComponentDTO> existing =
+                        new HashMap<String, UC2ChapterComponentDTO>();
 
                 try (PreparedStatement statement =
                              connection.prepareStatement(selectSql)) {
@@ -115,8 +115,8 @@ public class MySQLComponentDAO implements ComponentDAO {
 
                     try (ResultSet result = statement.executeQuery()) {
                         while (result.next()) {
-                            ChapterComponentDTO component =
-                                    new ChapterComponentDTO(
+                            UC2ChapterComponentDTO component =
+                                    new UC2ChapterComponentDTO(
                                             result.getInt("component_id"),
                                             result.getInt("chapter_id"),
                                             result.getString("component_type"),
@@ -131,7 +131,7 @@ public class MySQLComponentDAO implements ComponentDAO {
 
                 Set<String> requestedTypes = new HashSet<String>();
 
-                for (ChapterComponentDTO component : components) {
+                for (UC2ChapterComponentDTO component : components) {
                     if (component == null
                             || component.getComponentType() == null
                             || component.getDisplayOrder() <= 0) {
@@ -177,7 +177,7 @@ public class MySQLComponentDAO implements ComponentDAO {
 
                     int temporaryOrder = Integer.MIN_VALUE;
 
-                    for (ChapterComponentDTO component : components) {
+                    for (UC2ChapterComponentDTO component : components) {
                         if (!existing.containsKey(
                                 component.getComponentType())) {
 
@@ -196,7 +196,7 @@ public class MySQLComponentDAO implements ComponentDAO {
                 try (PreparedStatement statement =
                              connection.prepareStatement(updateOrderSql)) {
 
-                    for (ChapterComponentDTO component : components) {
+                    for (UC2ChapterComponentDTO component : components) {
                         statement.setInt(
                                 1, component.getDisplayOrder());
                         statement.setInt(2, chapterId);

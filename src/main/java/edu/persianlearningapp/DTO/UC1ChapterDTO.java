@@ -5,15 +5,15 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public class ChapterDTO {
+public class UC1ChapterDTO {
     private int id;
     private String title;
     private Timestamp createdAt;
     private Timestamp updatedAt;
-    private final List<ChapterComponentDTO> components = new ArrayList<ChapterComponentDTO>();
-    private final List<GlossaryEntryDTO> glossaryEntries = new ArrayList<GlossaryEntryDTO>();
+    private final List<UC2ChapterComponentDTO> components = new ArrayList<UC2ChapterComponentDTO>();
+    private final List<UC4GlossaryEntryDTO> glossaryEntries = new ArrayList<UC4GlossaryEntryDTO>();
 
-    public ChapterDTO(int id, String title) {
+    public UC1ChapterDTO(int id, String title) {
         this.id = id;
         this.title = title;
     }
@@ -41,16 +41,16 @@ public class ChapterDTO {
     public void setUpdatedAt(Timestamp updatedAt) {
     	this.updatedAt = updatedAt;
     	}
-    public List<ChapterComponentDTO> getComponents() {
+    public List<UC2ChapterComponentDTO> getComponents() {
     	return Collections.unmodifiableList(components); 
     	}
-    public void addComponent(ChapterComponentDTO component) { 
+    public void addComponent(UC2ChapterComponentDTO component) { 
     	components.add(component); 
     	}
-    public List<GlossaryEntryDTO> getGlossaryEntries() { 
+    public List<UC4GlossaryEntryDTO> getGlossaryEntries() { 
     	return Collections.unmodifiableList(glossaryEntries); 
     	}
-    public void addGlossaryEntry(GlossaryEntryDTO entry) { 
+    public void addGlossaryEntry(UC4GlossaryEntryDTO entry) { 
     	glossaryEntries.add(entry);
     	}
 }

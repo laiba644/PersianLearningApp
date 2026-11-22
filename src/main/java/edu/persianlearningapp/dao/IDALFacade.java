@@ -4,8 +4,8 @@ import edu.persianlearningapp.DTO.UC8TranslationQuestionDTO;
 import java.util.List;
 
 /** Unified DAO contract used by business objects, matching the course DAL Facade notes. */
-public interface IDALFacade extends ChapterDAO, ComponentDAO,
-ComponentContentDAO, GlossaryDAO, IExerciseConfigurationDAO,
+public interface IDALFacade extends IUC1ChapterDAO, IUC2ComponentDAO,
+IUC3ComponentContentDAO, IUC4GlossaryDAO, IExerciseConfigurationDAO,
 IQuestionOrderDAO, IUC5MultipleChoiceDAO, IUC7SentenceCompletionDAO,
 IUC6VocabularyMatchingDAO {
 

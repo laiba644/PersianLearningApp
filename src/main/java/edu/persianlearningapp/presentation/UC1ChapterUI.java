@@ -2,7 +2,7 @@ package edu.persianlearningapp.presentation;
 import javax.swing.ListSelectionModel;
 
 
-import edu.persianlearningapp.DTO.ChapterDTO;
+import edu.persianlearningapp.DTO.UC1ChapterDTO;
 import edu.persianlearningapp.business.BusinessException;
 import edu.persianlearningapp.business.IBusinessFacade;
 import edu.persianlearningapp.observer.LearningEventSource;
@@ -26,15 +26,15 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
-public class ChapterUI extends JPanel implements Observer {
+public class UC1ChapterUI extends JPanel implements Observer {
 
     private final IBusinessFacade businessFacade;
-    private final DefaultListModel<ChapterDTO> chapterModel = new DefaultListModel<ChapterDTO>();
-    private final JList<ChapterDTO> chapterList = new JList<ChapterDTO>(chapterModel);
+    private final DefaultListModel<UC1ChapterDTO> chapterModel = new DefaultListModel<UC1ChapterDTO>();
+    private final JList<UC1ChapterDTO> chapterList = new JList<UC1ChapterDTO>(chapterModel);
     private final JButton viewButton = new JButton("باب دیکھیں");
     private final JButton renameButton = new JButton("عنوان تبدیل کریں");
     private final JButton deleteButton = new JButton("حذف کریں");
-    public ChapterUI(IBusinessFacade businessFacade, LearningEventSource eventSource) {
+    public UC1ChapterUI(IBusinessFacade businessFacade, LearningEventSource eventSource) {
         this.businessFacade = businessFacade;
         setLayout(new BorderLayout(16, 16));
         setBackground(new Color(245, 247, 250));
@@ -63,7 +63,7 @@ public class ChapterUI extends JPanel implements Observer {
                 JLabel label = (JLabel) super.getListCellRendererComponent(
                         list, value, index, selected, focused);
 
-                ChapterDTO chapter = (ChapterDTO) value;
+                UC1ChapterDTO chapter = (UC1ChapterDTO) value;
                 label.setText(chapter.getId() + "  |  " + chapter.getTitle());
                 label.setHorizontalAlignment(JLabel.RIGHT);
                 label.setBorder(BorderFactory.createCompoundBorder(
@@ -164,12 +164,12 @@ public class ChapterUI extends JPanel implements Observer {
     }
 
     private void viewChapter() {
-        ChapterDTO selected = selectedChapter();
+        UC1ChapterDTO selected = selectedChapter();
         if (selected == null) {
             return;
         }
 
-        ChapterDTO chapter;
+        UC1ChapterDTO chapter;
         try {
             chapter = businessFacade.getChapter(selected.getId());
         } catch (BusinessException e) {
@@ -184,7 +184,7 @@ public class ChapterUI extends JPanel implements Observer {
     }
 
     private void renameChapter() {
-        ChapterDTO selected = selectedChapter();
+        UC1ChapterDTO selected = selectedChapter();
         if (selected == null) {
             return;
         }
@@ -207,7 +207,7 @@ public class ChapterUI extends JPanel implements Observer {
     }
 
     private void deleteChapter() {
-        ChapterDTO selected = selectedChapter();
+        UC1ChapterDTO selected = selectedChapter();
         if (selected == null) {
             return;
         }
@@ -227,8 +227,8 @@ public class ChapterUI extends JPanel implements Observer {
         }
         showMessage("باب حذف ہوگیا۔");
     }
-    private ChapterDTO selectedChapter() {
-        ChapterDTO selected = chapterList.getSelectedValue();
+    private UC1ChapterDTO selectedChapter() {
+        UC1ChapterDTO selected = chapterList.getSelectedValue();
         if (selected == null) {
             showError("پہلے فہرست سے ایک باب منتخب کریں۔");
         }
@@ -237,9 +237,9 @@ public class ChapterUI extends JPanel implements Observer {
 
     private void loadChapters() {
         try {
-            List<ChapterDTO> chapters = businessFacade.listChapters();
+            List<UC1ChapterDTO> chapters = businessFacade.listChapters();
             chapterModel.clear();
-            for (ChapterDTO chapter : chapters) {
+            for (UC1ChapterDTO chapter : chapters) {
                 chapterModel.addElement(chapter);
             }
         } catch (RuntimeException e) {

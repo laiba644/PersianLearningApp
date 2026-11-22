@@ -1,10 +1,10 @@
 flowchart TD
 UI["UC Swing presentation"] --> BO["UC business object"]
 BO --> F["IDALFacade"]
-F --> CH["ChapterDAO / MySQLChapterDAO"]
-F --> ST["ComponentDAO / MySQLComponentDAO (UC-02)"]
-F --> CT["ComponentContentDAO / MySQLComponentContentDAO (UC-03)"]
-F --> GL["GlossaryDAO / MySQLGlossaryDAO (UC-04)"]
+F --> CH["IUC1ChapterDAO / UC1MySQLChapterDAO"]
+F --> ST["IUC2ComponentDAO / UC2MySQLComponentDAO (UC-02)"]
+F --> CT["IUC3ComponentContentDAO / UC3MySQLComponentContentDAO (UC-03)"]
+F --> GL["IUC4GlossaryDAO / UC4MySQLGlossaryDAO (UC-04)"]
 CH --> DB[("XAMPP MySQL database")]
 ST --> DB
 CT --> DB

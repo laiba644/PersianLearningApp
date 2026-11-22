@@ -1,7 +1,7 @@
 package edu.persianlearningapp.presentation;
 
-import edu.persianlearningapp.DTO.ChapterDTO;
-import edu.persianlearningapp.DTO.GlossaryEntryDTO;
+import edu.persianlearningapp.DTO.UC1ChapterDTO;
+import edu.persianlearningapp.DTO.UC4GlossaryEntryDTO;
 import edu.persianlearningapp.business.BusinessException;
 import edu.persianlearningapp.business.IBusinessFacade;
 
@@ -24,7 +24,7 @@ import edu.persianlearningapp.DTO.LearningEventDTO;
 import edu.persianlearningapp.observer.LearningEventSource;
 import edu.persianlearningapp.observer.Observable;
 import edu.persianlearningapp.observer.Observer;
-public class GlossaryUI extends JPanel implements Observer {
+public class UC4GlossaryUI extends JPanel implements Observer {
 
     private static final int COL_ENTRY_ID     = 0;  // hidden column
     private static final int COL_PERSIAN_WORD = 1;
@@ -81,7 +81,7 @@ public class GlossaryUI extends JPanel implements Observer {
     
     private final IBusinessFacade businessFacade;
     private final LearningEventSource events;
-    private final JComboBox<ChapterDTO> chapterBox;
+    private final JComboBox<UC1ChapterDTO> chapterBox;
 
     private boolean loadingChapters = false;
 
@@ -97,7 +97,7 @@ public class GlossaryUI extends JPanel implements Observer {
     private JButton addBtn;
     private JButton editBtn;     
     private JButton deleteBtn;   
-    public GlossaryUI(IBusinessFacade businessFacade, LearningEventSource events) {
+    public UC4GlossaryUI(IBusinessFacade businessFacade, LearningEventSource events) {
         this.businessFacade = businessFacade;
         this.events = events;
         this.rtlFont    = resolveRtlFont();
@@ -257,8 +257,8 @@ public class GlossaryUI extends JPanel implements Observer {
         });
         return btn;
     }
-    private JComboBox<ChapterDTO> buildChapterBox() {
-        JComboBox<ChapterDTO> box = new JComboBox<ChapterDTO>();
+    private JComboBox<UC1ChapterDTO> buildChapterBox() {
+        JComboBox<UC1ChapterDTO> box = new JComboBox<UC1ChapterDTO>();
         box.setFont(rtlFont);
         box.setEditable(false);
         box.setComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
@@ -268,8 +268,8 @@ public class GlossaryUI extends JPanel implements Observer {
                     int index, boolean isSelected, boolean cellHasFocus) {
                 JLabel label = (JLabel) super.getListCellRendererComponent(
                         list, value, index, isSelected, cellHasFocus);
-                if (value instanceof ChapterDTO) {
-                    ChapterDTO c = (ChapterDTO) value;
+                if (value instanceof UC1ChapterDTO) {
+                    UC1ChapterDTO c = (UC1ChapterDTO) value;
                     label.setText(c.getId() + " - " + c.getTitle());
                 }
                 label.setHorizontalAlignment(SwingConstants.CENTER);
@@ -291,7 +291,7 @@ public class GlossaryUI extends JPanel implements Observer {
         loadingChapters = true;
         try {
             chapterBox.removeAllItems();
-            for (ChapterDTO c : businessFacade.listChapters()) {
+            for (UC1ChapterDTO c : businessFacade.listChapters()) {
                 chapterBox.addItem(c);
             }
             for (int i = 0; i < chapterBox.getItemCount(); i++) {
@@ -395,8 +395,8 @@ public class GlossaryUI extends JPanel implements Observer {
         tableModel.setRowCount(0);
 
         try {
-            List<GlossaryEntryDTO> entries = businessFacade.listForAdmin(chapterId);
-            for (GlossaryEntryDTO entry : entries) {
+            List<UC4GlossaryEntryDTO> entries = businessFacade.listForAdmin(chapterId);
+            for (UC4GlossaryEntryDTO entry : entries) {
                 tableModel.addRow(new Object[]{
                     entry.getId(),
                     entry.getPersianWord(),
@@ -421,7 +421,7 @@ public class GlossaryUI extends JPanel implements Observer {
     }
 
     private int currentChapterId() {
-        ChapterDTO c = (ChapterDTO) chapterBox.getSelectedItem();
+        UC1ChapterDTO c = (UC1ChapterDTO) chapterBox.getSelectedItem();
         if (c == null) {
             return -1;
         } else {
