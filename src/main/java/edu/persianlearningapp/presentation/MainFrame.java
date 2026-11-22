@@ -32,8 +32,7 @@ public class MainFrame extends JFrame {
 
         ContentUI contentPanel = new ContentUI(businessFacade, events);
         tabs.addTab("تعلیمی مواد کا انتظام", contentPanel);
-
-        GlossaryUI glossaryPanel = new GlossaryUI(businessFacade);
+        GlossaryUI glossaryPanel = new GlossaryUI(businessFacade, events);
         tabs.addTab("لغت", glossaryPanel);
 
         ExerciseConfigurationUI exercisePanel =
