@@ -96,8 +96,8 @@ public class UC7SentenceCompletionBO implements IUC7SentenceCompletionBO {
     }
 
 
-private void validateQuestion(
-        UC7SentenceCompletionQuestionDTO question) {
+
+private void validateQuestion(UC7SentenceCompletionQuestionDTO question) {
 
     if (question == null) {
         throw new BusinessException("سوال کی معلومات فراہم کریں۔");
@@ -107,8 +107,7 @@ private void validateQuestion(
     String modelCompletion = trim(question.getModelCompletion());
 
     if (sentence.isEmpty()) {
-        throw new BusinessException(
-                "نامکمل جملہ خالی نہیں ہو سکتا۔");
+        throw new BusinessException("نامکمل جملہ خالی نہیں ہو سکتا۔");
     }
 
     if (!containsMissingPosition(sentence)) {
@@ -117,16 +116,56 @@ private void validateQuestion(
     }
 
     if (modelCompletion.isEmpty()) {
-        throw new BusinessException(
-                "درست جواب فراہم کرنا ضروری ہے۔");
+        throw new BusinessException("درست جواب فراہم کرنا ضروری ہے۔");
     }
 
-    // Store normalized values in the DTO.
+    // Validate Persian text
+    String sentenceWithoutMarker = sentence
+            .replace("____", "")
+            .replaceAll("(?i)\\[blank\\]|\\{blank\\}", "");
+
+    validatePersianText(sentenceWithoutMarker, "نامکمل جملہ");
+    validatePersianText(modelCompletion, "درست جواب");
+
     question.setIncompleteSentence(sentence);
     question.setModelCompletion(modelCompletion);
 
     validateAlternatives(question.getAlternatives());
 }
+
+
+private void validatePersianText(String text, String fieldName) {
+
+    boolean hasArabicLetter = false;
+
+    for (int i = 0; i < text.length();) {
+
+        int codePoint = text.codePointAt(i);
+
+        if (Character.isLetter(codePoint)) {
+
+            Character.UnicodeScript script =
+                    Character.UnicodeScript.of(codePoint);
+
+            if (script != Character.UnicodeScript.ARABIC) {
+                throw new BusinessException(
+                        fieldName + " صرف فارسی رسم الخط میں ہونا چاہیے۔"
+                );
+            }
+
+            hasArabicLetter = true;
+        }
+
+        i += Character.charCount(codePoint);
+    }
+
+    if (!hasArabicLetter) {
+        throw new BusinessException(
+                fieldName + " میں فارسی حروف ہونا ضروری ہیں۔"
+        );
+    }
+}
+
 
 
     private void validateAlternatives(
@@ -146,12 +185,12 @@ private void validateQuestion(
             }
 
             String answer = trim(alternative.getAnswerText());
-
             if (answer.isEmpty()) {
                 throw new BusinessException(
                         "متبادل جواب خالی نہیں ہو سکتا۔");
             }
 
+            validatePersianText(answer, "متبادل جواب");
             String normalizedAnswer =
                     answer.toLowerCase(Locale.ROOT);
 
@@ -217,5 +256,5 @@ private void validateQuestion(
 
     private String trim(String value) {
         return value == null ? "" : value.trim();
-    }
+    } 
 }
