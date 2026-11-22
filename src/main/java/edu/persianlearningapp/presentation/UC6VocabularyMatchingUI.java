@@ -16,9 +16,14 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
 import java.util.List;
-
-public class UC6VocabularyMatchingUI extends JPanel {
-
+import javax.swing.text.AbstractDocument;
+import javax.swing.text.AttributeSet;
+import javax.swing.text.BadLocationException;
+import javax.swing.text.DocumentFilter;
+import edu.persianlearningapp.observer.LearningEventSource;
+import edu.persianlearningapp.observer.Observable;
+import edu.persianlearningapp.observer.Observer;
+public class UC6VocabularyMatchingUI extends JPanel implements Observer {
     private static final long serialVersionUID = 1L;
 
     private static final int COL_QUESTION_ID = 0;  // hidden column
@@ -65,6 +70,7 @@ public class UC6VocabularyMatchingUI extends JPanel {
             "اس باب کی لغت میں کوئی اندراج موجود نہیں۔";
 
     private final IBusinessFacade businessFacade;
+    private final LearningEventSource events;
     private final JComboBox<ChapterDTO> chapterBox;
     private boolean loadingChapters = false;
 
@@ -77,12 +83,16 @@ public class UC6VocabularyMatchingUI extends JPanel {
     private JButton addBtn;
     private JButton editBtn;
     private JButton deleteBtn;
+    private JButton questionUpBtn;
+    private JButton questionDownBtn;
 
     private List<UC6VocabularyMatchingQuestionDTO> currentQuestions =
             new ArrayList<UC6VocabularyMatchingQuestionDTO>();
 
-    public UC6VocabularyMatchingUI(IBusinessFacade businessFacade) {
+    public UC6VocabularyMatchingUI(IBusinessFacade businessFacade,
+            LearningEventSource events) {
         this.businessFacade = businessFacade;
+        this.events = events;
         this.rtlFont = new Font("Arial", Font.PLAIN, 30);
 
         questionModel = new DefaultTableModel(
@@ -115,6 +125,35 @@ public class UC6VocabularyMatchingUI extends JPanel {
 
         updateButtons();
         loadChapters();
+        updateButtons();
+        loadChapters();
+        events.addObserver(this);
+    }
+    /**
+     * Observer: called when another screen publishes an event (for example a
+     * chapter was created, renamed or deleted). The chapter list and the
+     * question table reload by themselves, and the selected question stays
+     * selected if it still exists.
+     */
+    @Override
+    public void update(Observable subject) {
+        if (subject != events) {
+            return;
+        }
+        SwingUtilities.invokeLater(new Runnable() {
+            @Override
+            public void run() {
+                UC6VocabularyMatchingQuestionDTO selected = selectedQuestion();
+                int keepQuestionId = (selected == null) ? -1 : selected.getQuestionId();
+                loadChapters();
+                for (int i = 0; i < currentQuestions.size(); i++) {
+                    if (currentQuestions.get(i).getQuestionId() == keepQuestionId) {
+                        questionTable.setRowSelectionInterval(i, i);
+                        break;
+                    }
+                }
+            }
+        });
     }
 
     // ------------------------------------------------------------------
@@ -171,7 +210,9 @@ public class UC6VocabularyMatchingUI extends JPanel {
         addBtn = newButton(LBL_ADD);
         editBtn = newButton(LBL_EDIT);
         deleteBtn = newButton(LBL_DELETE);
-        
+        questionUpBtn = newButton(LBL_UP);
+        questionDownBtn = newButton(LBL_DOWN);
+
         addBtn.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -190,11 +231,24 @@ public class UC6VocabularyMatchingUI extends JPanel {
                 handleDelete();
             }
         });
-        
+        questionUpBtn.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                handleMove(-1);
+            }
+        });
+        questionDownBtn.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                handleMove(1);
+            }
+        });
 
         south.add(addBtn);
         south.add(editBtn);
         south.add(deleteBtn);
+        south.add(questionUpBtn);
+        south.add(questionDownBtn);
         return south;
     }
 
@@ -358,6 +412,8 @@ public class UC6VocabularyMatchingUI extends JPanel {
         addBtn.setEnabled(currentChapterId() > 0);
         editBtn.setEnabled(hasRow);
         deleteBtn.setEnabled(hasRow);
+        questionUpBtn.setEnabled(hasRow && row > 0);
+        questionDownBtn.setEnabled(hasRow && row < currentQuestions.size() - 1);
     }
 
     private UC6VocabularyMatchingQuestionDTO selectedQuestion() {
@@ -426,7 +482,54 @@ public class UC6VocabularyMatchingUI extends JPanel {
         }
         refreshTable();
     }
+    private void applyArabicOnlyFilter(JTextField field) {
 
+        AbstractDocument doc =
+                (AbstractDocument) field.getDocument();
+
+        doc.setDocumentFilter(new DocumentFilter() {
+
+            @Override
+            public void insertString(FilterBypass fb, int offset,
+                    String string, AttributeSet attr)
+                    throws BadLocationException {
+
+                if (isAllowedText(string)) {
+                    super.insertString(fb, offset, string, attr);
+                }
+            }
+
+            @Override
+            public void replace(FilterBypass fb, int offset,
+                    int length, String text, AttributeSet attrs)
+                    throws BadLocationException {
+
+                if (isAllowedText(text)) {
+                    super.replace(fb, offset, length, text, attrs);
+                }
+            }
+
+            private boolean isAllowedText(String text) {
+
+                if (text == null) return true;
+
+                for (int i = 0; i < text.length();) {
+
+                    int cp = text.codePointAt(i);
+
+                    if (Character.isLetter(cp) &&
+                        Character.UnicodeScript.of(cp)
+                        != Character.UnicodeScript.ARABIC) {
+                        return false;
+                    }
+
+                    i += Character.charCount(cp);
+                }
+
+                return true;
+            }
+        });
+    }
     /**
      * Move the selected question up (-1) or down (+1) among this type's
      * questions. The chapter-wide order (shared with other question types)
@@ -488,6 +591,7 @@ public class UC6VocabularyMatchingUI extends JPanel {
         promptLabel.setFont(rtlFont);
         final JTextField promptField = new JTextField(30);
         promptField.setFont(rtlFont);
+        applyArabicOnlyFilter(promptField);
         promptField.setHorizontalAlignment(SwingConstants.RIGHT);
 
         JPanel promptRow = new JPanel(new BorderLayout(6, 0));
@@ -497,15 +601,7 @@ public class UC6VocabularyMatchingUI extends JPanel {
 
         // --- editable pairs table ---
         final DefaultTableModel formModel = new DefaultTableModel(
-                new Object[]{HDR_LEFT, HDR_RIGHT}, 0) {
-
-            private static final long serialVersionUID = 1L;
-
-            @Override
-            public boolean isCellEditable(int row, int col) {
-                return true;
-            }
-        };
+                new Object[]{HDR_LEFT, HDR_RIGHT}, 0);
         if (existing == null) {
             formModel.addRow(new Object[]{"", ""});
             formModel.addRow(new Object[]{"", ""});
@@ -515,39 +611,34 @@ public class UC6VocabularyMatchingUI extends JPanel {
                 formModel.addRow(new Object[]{pair.getLeftText(), pair.getRightText()});
             }
         }
+
         final JTable formTable = new JTable(formModel);
+
+        JTextField cellField = new JTextField();
+        cellField.setFont(rtlFont);
+        applyArabicOnlyFilter(cellField);
+
+        DefaultCellEditor cellEditor = new DefaultCellEditor(cellField);
+        cellEditor.setClickCountToStart(1);
+
+        formTable.setDefaultEditor(Object.class, cellEditor);
 
         formTable.setFont(rtlFont);
         formTable.setRowHeight(45);
-
-        formTable.setEnabled(true);
-        formTable.setCellSelectionEnabled(true);
-        formTable.setRowSelectionAllowed(true);
-        formTable.setColumnSelectionAllowed(false);
-
-        formTable.setFillsViewportHeight(false);
-        formTable.setSelectionMode(
-            ListSelectionModel.SINGLE_SELECTION
-        );
-
         formTable.getTableHeader().setFont(rtlFont);
+        formTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 
-        formTable.setComponentOrientation(
-            ComponentOrientation.RIGHT_TO_LEFT
-        );
-
-        formTable.getTableHeader().setComponentOrientation(
-            ComponentOrientation.RIGHT_TO_LEFT
-        );
         dialog.add(new JScrollPane(formTable), BorderLayout.CENTER);
 
         // --- buttons ---
         JButton addPairBtn = new JButton(LBL_ADD_PAIR);
         JButton removePairBtn = new JButton(LBL_REMOVE_PAIR);
+        JButton upBtn = new JButton(LBL_UP);
+        JButton downBtn = new JButton(LBL_DOWN);
         JButton glossaryBtn = new JButton(LBL_FROM_GLOSSARY);
         JButton saveBtn = new JButton(LBL_SAVE);
         JButton cancelBtn = new JButton(LBL_CANCEL);
-        JButton[] all = {addPairBtn, removePairBtn,
+        JButton[] all = {addPairBtn, removePairBtn, upBtn, downBtn,
                 glossaryBtn, saveBtn, cancelBtn};
         for (JButton b : all) {
             b.setFont(rtlFont);
@@ -570,7 +661,23 @@ public class UC6VocabularyMatchingUI extends JPanel {
             formModel.removeRow(row);
         });
 
-       
+        upBtn.addActionListener(e -> {
+            stopEditing(formTable);
+            int row = formTable.getSelectedRow();
+            if (row > 0) {
+                formModel.moveRow(row, row, row - 1);
+                formTable.setRowSelectionInterval(row - 1, row - 1);
+            }
+        });
+
+        downBtn.addActionListener(e -> {
+            stopEditing(formTable);
+            int row = formTable.getSelectedRow();
+            if (row >= 0 && row < formModel.getRowCount() - 1) {
+                formModel.moveRow(row, row, row + 1);
+                formTable.setRowSelectionInterval(row + 1, row + 1);
+            }
+        });
 
         glossaryBtn.addActionListener(e -> {
             stopEditing(formTable);
@@ -578,7 +685,28 @@ public class UC6VocabularyMatchingUI extends JPanel {
         });
 
         saveBtn.addActionListener(e -> {
+        	 if (!stopEditing(formTable)) {
+        	        return;
+        	    }
             stopEditing(formTable);
+         // Validate question instruction
+            if (!isArabicText(promptField.getText())) {
+                showError(dialog, "براہ کرم ہدایت فارسی یا اردو میں لکھیں۔");
+                return;
+            }
+
+            // Validate matching pairs
+            for (int i = 0; i < formModel.getRowCount(); i++) {
+
+                String left = cellText(formModel, i, 0);
+                String right = cellText(formModel, i, 1);
+
+                if (!isArabicText(left) || !isArabicText(right)) {
+                    showError(dialog,
+                        "براہ کرم تمام جوڑوں میں فارسی اور اردو الفاظ لکھیں۔");
+                    return;
+                }
+            }
             List<UC6MatchingPairDTO> pairs = new ArrayList<UC6MatchingPairDTO>();
             for (int i = 0; i < formModel.getRowCount(); i++) {
                 pairs.add(new UC6MatchingPairDTO(0,
@@ -610,6 +738,8 @@ public class UC6VocabularyMatchingUI extends JPanel {
         JPanel pairButtons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 4));
         pairButtons.add(addPairBtn);
         pairButtons.add(removePairBtn);
+        pairButtons.add(upBtn);
+        pairButtons.add(downBtn);
         pairButtons.add(glossaryBtn);
 
         JPanel saveButtons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 4));
@@ -691,12 +821,39 @@ public class UC6VocabularyMatchingUI extends JPanel {
         return -1;
     }
 
-    private static void stopEditing(JTable table) {
+    private static boolean stopEditing(JTable table) {
         if (table.isEditing()) {
-            table.getCellEditor().stopCellEditing();
+            return table.getCellEditor().stopCellEditing();
         }
+        return true;
     }
+    private boolean isArabicText(String text) {
 
+        if (text == null || text.trim().isEmpty()) {
+            return false;
+        }
+
+        boolean hasArabicLetter = false;
+
+        for (int i = 0; i < text.length();) {
+
+            int cp = text.codePointAt(i);
+
+            if (Character.isLetter(cp)) {
+
+                if (Character.UnicodeScript.of(cp)
+                        != Character.UnicodeScript.ARABIC) {
+                    return false;
+                }
+
+                hasArabicLetter = true;
+            }
+
+            i += Character.charCount(cp);
+        }
+
+        return hasArabicLetter;
+    }
     private static String cellText(DefaultTableModel model, int row, int col) {
         Object value = model.getValueAt(row, col);
         return (value == null) ? "" : value.toString();

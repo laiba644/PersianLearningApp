@@ -32,16 +32,14 @@ public class MainFrame extends JFrame {
 
         ContentUI contentPanel = new ContentUI(businessFacade, events);
         tabs.addTab("تعلیمی مواد کا انتظام", contentPanel);
-
-        GlossaryUI glossaryPanel = new GlossaryUI(businessFacade);
+        GlossaryUI glossaryPanel = new GlossaryUI(businessFacade, events);
         tabs.addTab("لغت", glossaryPanel);
 
         ExerciseConfigurationUI exercisePanel =
                 new ExerciseConfigurationUI(businessFacade, events);
         tabs.addTab("مشقوں کا انتخاب", exercisePanel);
 
-        UC6VocabularyMatchingUI vocabularyMatchingPanel =
-                new UC6VocabularyMatchingUI(businessFacade);
+        UC6VocabularyMatchingUI vocabularyMatchingPanel = new UC6VocabularyMatchingUI(businessFacade, events);
         tabs.addTab("الفاظ کا ملاپ", vocabularyMatchingPanel);
 
         UC5MultipleChoiceUI mcqPanel = new UC5MultipleChoiceUI(businessFacade, events);

@@ -80,7 +80,7 @@ public class GlossaryUI extends JPanel implements Observer {
         + "براہ کرم دوبارہ کوشش کریں۔";
     
     private final IBusinessFacade businessFacade;
-
+    private final LearningEventSource events;
     private final JComboBox<ChapterDTO> chapterBox;
 
     private boolean loadingChapters = false;
@@ -97,8 +97,9 @@ public class GlossaryUI extends JPanel implements Observer {
     private JButton addBtn;
     private JButton editBtn;     
     private JButton deleteBtn;   
-    public GlossaryUI(IBusinessFacade businessFacade) {
+    public GlossaryUI(IBusinessFacade businessFacade, LearningEventSource events) {
         this.businessFacade = businessFacade;
+        this.events = events;
         this.rtlFont    = resolveRtlFont();
         tableModel = new DefaultTableModel(
                 new Object[]{HDR_ID, HDR_PERSIAN, HDR_URDU}, 0) {
@@ -122,23 +123,11 @@ public class GlossaryUI extends JPanel implements Observer {
         add(buildSouthPanel(), BorderLayout.SOUTH);
         updateButtons();
         loadChapters();
-        businessFacade.addObserver(this);
+        businessFacade.addObserver(this);   // glossary entry events
+        events.addObserver(this);           // shared events (chapter changes etc.)
+    
     }
-    @Override
-    public void update(Observable subject) {     
-        LearningEventDTO event = ((LearningEventSource) subject).getLatestEvent();
-        if (event == null || !event.getType().startsWith("GLOSSARY_")) {
-            return;
-        }
-        SwingUtilities.invokeLater(new Runnable() {
-            @Override
-            public void run() {
-                if (event.getChapterId() == currentChapterId()) {
-                    refreshTable();
-                }
-            }
-        });
-    }
+    
 
     private JPanel buildNorthPanel() {
         JPanel north = new JPanel(new FlowLayout(FlowLayout.RIGHT));
@@ -479,6 +468,32 @@ public class GlossaryUI extends JPanel implements Observer {
         addBtn.setEnabled(hasText());
         editBtn.setEnabled(hasRow && hasText() && selectionChanged());
         deleteBtn.setEnabled(hasRow);
+    }
+    @Override
+    public void update(Observable subject) {
+        if (subject == events) {
+            // Shared event from another screen (e.g. a chapter was created,
+            // renamed or deleted): reload the chapter list and the table.
+            SwingUtilities.invokeLater(new Runnable() {
+                @Override
+                public void run() {
+                    loadChapters();
+                }
+            });
+            return;
+        }
+        LearningEventDTO event = ((LearningEventSource) subject).getLatestEvent();
+        if (event == null || !event.getType().startsWith("GLOSSARY_")) {
+            return;
+        }
+        SwingUtilities.invokeLater(new Runnable() {
+            @Override
+            public void run() {
+                if (event.getChapterId() == currentChapterId()) {
+                    refreshTable();
+                }
+            }
+        });
     }
     private void showError(String message) {
         JLabel label = new JLabel(message);
