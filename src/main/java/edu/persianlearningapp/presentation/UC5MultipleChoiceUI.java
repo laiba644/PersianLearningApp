@@ -30,6 +30,11 @@ import edu.persianlearningapp.dao.DataAccessException;
 import edu.persianlearningapp.observer.LearningEventSource;
 import edu.persianlearningapp.observer.Observable;
 import edu.persianlearningapp.observer.Observer;
+import javax.swing.text.AbstractDocument;
+import javax.swing.text.AttributeSet;
+import javax.swing.text.BadLocationException;
+import javax.swing.text.DocumentFilter;
+import javax.swing.text.JTextComponent;
 public class UC5MultipleChoiceUI extends JPanel implements Observer {
 private static final long serialVersionUID = 1L;
 private final IBusinessFacade businessFacade;
@@ -61,6 +66,7 @@ add(topPanel, BorderLayout.NORTH);
 JPanel questionPanel = new JPanel(new BorderLayout(10, 10));
 questionPanel.add(new JLabel("سوال کا متن:"), BorderLayout.NORTH);
 promptArea.setLineWrap(true);
+restrictUrduPersianInput(promptArea);
 promptArea.setWrapStyleWord(true);
 questionPanel.add(new JScrollPane(promptArea), BorderLayout.CENTER);
 JPanel formPanel = new JPanel(new BorderLayout(10, 10));
@@ -191,6 +197,7 @@ return;
 JPanel row = new JPanel(new BorderLayout(10, 0));
 row.putClientProperty("optionId", optionId);
 JTextField optionText = new JTextField(text, 25);
+restrictUrduPersianInput(optionText);
 JRadioButton correctButton = new JRadioButton("درست جواب");
 JButton removeButton = new JButton("ہٹائیں");
 JButton upButton = new JButton("اوپر");
@@ -495,5 +502,46 @@ showError("ابواب لوڈ نہیں ہو سکے۔");
 }
 private void showError(String message) {
 JOptionPane.showMessageDialog(this, message, "خرابی", JOptionPane.ERROR_MESSAGE);
+}
+private static void restrictUrduPersianInput(JTextComponent field) {
+    AbstractDocument document = (AbstractDocument) field.getDocument();
+
+    document.setDocumentFilter(new DocumentFilter() {
+        @Override
+        public void insertString(FilterBypass fb, int offset, String text,
+                AttributeSet attributes) throws BadLocationException {
+            replace(fb, offset, 0, text, attributes);
+        }
+
+        @Override
+        public void replace(FilterBypass fb, int offset, int length,
+                String text, AttributeSet attributes) throws BadLocationException {
+            if (text == null
+                    || text.codePoints().allMatch(UC5MultipleChoiceUI::isAllowedInput)) {
+                fb.replace(offset, length, text, attributes);
+            }
+        }
+    });
+}
+
+private static boolean isAllowedInput(int ch) {
+    if (ch == ' ' || ch == '\n' || ch == '\r'
+            || ch == '\u200C' || ch == '\u200D') {
+        return true;
+    }
+
+    if ((ch >= '0' && ch <= '9')
+            || (ch >= '\u0660' && ch <= '\u0669')
+            || (ch >= '\u06F0' && ch <= '\u06F9')) {
+        return true;
+    }
+
+    if (".,!?;:()[]«»\"'،۔؟؛٪-–/".indexOf(ch) >= 0) {
+        return true;
+    }
+
+    return (Character.isLetter(ch)
+            && Character.UnicodeScript.of(ch) == Character.UnicodeScript.ARABIC)
+            || (ch >= '\u064B' && ch <= '\u065F');
 }
 }
