@@ -25,9 +25,6 @@ class UC7SentenceCompletionBOTest {
         dal.enableSentenceCompletion(1);
     }
 
-    // =========================
-    // ADD QUESTION TESTS
-    // =========================
 
     @Test
     void addQuestionSuccessfully() {
@@ -414,9 +411,7 @@ class UC7SentenceCompletionBOTest {
         assertEquals(0, dal.insertCalls);
     }
 
-    // =========================
-    // EXERCISE CONFIGURATION TESTS
-    // =========================
+    
 
     @Test
     void isSentenceCompletionEnabledReturnsCorrectStatus() {
@@ -445,10 +440,7 @@ class UC7SentenceCompletionBOTest {
         assertFalse(bo.isSentenceCompletionEnabled(1));
     }
 
-    // =========================
-    // UPDATE QUESTION TESTS
-    // =========================
-
+   
     @Test
     void updateQuestionSuccessfully() {
 
@@ -692,9 +684,7 @@ class UC7SentenceCompletionBOTest {
         );
     }
 
-    // =========================
-    // DELETE QUESTION TESTS
-    // =========================
+    
 
     @Test
     void deleteQuestionDoesNothingWhenNotConfirmed() {
@@ -798,10 +788,7 @@ class UC7SentenceCompletionBOTest {
         assertEquals(0, dal.deleteCalls);
     }
 
-    // =========================
-    // LIST QUESTION TESTS
-    // =========================
-
+    
     @Test
     void listQuestionsReturnsQuestionsOfChapter() {
 
@@ -843,9 +830,7 @@ class UC7SentenceCompletionBOTest {
         );
     }
 
-    // =========================
-    // GET QUESTION TESTS
-    // =========================
+   
 
     @Test
     void getQuestionReturnsExistingQuestion() {
