@@ -2,11 +2,13 @@
 package edu.persianlearningapp.business;
 
 import static org.junit.jupiter.api.Assertions.*;
+
 import java.util.Arrays;
-import edu.persianlearningapp.DTO.AcceptedAlternative;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import edu.persianlearningapp.DTO.AcceptedAlternative;
 import edu.persianlearningapp.DTO.UC7SentenceCompletionQuestionDTO;
 
 class UC7SentenceCompletionBOTest {
@@ -19,9 +21,13 @@ class UC7SentenceCompletionBOTest {
         dal = new UC7FakeFacadeStub();
         bo = new UC7SentenceCompletionBO(dal);
 
-        dal.addChapter(1, "Chapter One");
+        dal.addChapter(1, "پہلا باب");
         dal.enableSentenceCompletion(1);
     }
+
+    // =========================
+    // ADD QUESTION TESTS
+    // =========================
 
     @Test
     void addQuestionSuccessfully() {
@@ -29,8 +35,8 @@ class UC7SentenceCompletionBOTest {
         UC7SentenceCompletionQuestionDTO question =
                 new UC7SentenceCompletionQuestionDTO(
                         0, 1,
-                        "She ____ to university every day.",
-                        "goes",
+                        "میں ہر روز یونیورسٹی ____ جاتا ہوں۔",
+                        "پیدل",
                         0
                 );
 
@@ -39,8 +45,9 @@ class UC7SentenceCompletionBOTest {
         assertEquals(1, id);
         assertEquals(1, dal.insertCalls);
         assertEquals(1, question.getQuestionId());
+
         assertEquals(
-                "She ____ to university every day.",
+                "میں ہر روز یونیورسٹی ____ جاتا ہوں۔",
                 question.getIncompleteSentence()
         );
     }
@@ -61,7 +68,7 @@ class UC7SentenceCompletionBOTest {
 
         UC7SentenceCompletionQuestionDTO question =
                 new UC7SentenceCompletionQuestionDTO(
-                        0, 1, "   ", "goes", 0
+                        0, 1, "   ", "جاتا ہوں", 0
                 );
 
         assertThrows(
@@ -77,8 +84,10 @@ class UC7SentenceCompletionBOTest {
 
         UC7SentenceCompletionQuestionDTO question =
                 new UC7SentenceCompletionQuestionDTO(
-                        0, 1, "She goes to university every day.",
-                        "goes", 0
+                        0, 1,
+                        "میں ہر روز یونیورسٹی جاتا ہوں۔",
+                        "جاتا ہوں",
+                        0
                 );
 
         assertThrows(
@@ -94,8 +103,10 @@ class UC7SentenceCompletionBOTest {
 
         UC7SentenceCompletionQuestionDTO question =
                 new UC7SentenceCompletionQuestionDTO(
-                        0, 1, "She ____ to university every day.",
-                        "   ", 0
+                        0, 1,
+                        "میں ہر روز یونیورسٹی ____ جاتا ہوں۔",
+                        "   ",
+                        0
                 );
 
         assertThrows(
@@ -105,29 +116,80 @@ class UC7SentenceCompletionBOTest {
 
         assertEquals(0, dal.insertCalls);
     }
-    
 
-@Test
-void addQuestionTrimsSentenceAndModelCompletion() {
+    @Test
+    void addQuestionRejectsNullModelCompletion() {
 
-    UC7SentenceCompletionQuestionDTO question =
-            new UC7SentenceCompletionQuestionDTO(
-                    0, 1, "  She ____ home.  ", "  goes  ", 0
-            );
+        UC7SentenceCompletionQuestionDTO question =
+                new UC7SentenceCompletionQuestionDTO(
+                        0, 1,
+                        "میں ہر روز یونیورسٹی ____ جاتا ہوں۔",
+                        null,
+                        0
+                );
 
-    bo.addQuestion(question);
+        assertThrows(
+                BusinessException.class,
+                () -> bo.addQuestion(question)
+        );
 
-    assertEquals("She ____ home.", question.getIncompleteSentence());
-    assertEquals("goes", question.getModelCompletion());
-    assertEquals(1, dal.insertCalls);
-}
+        assertEquals(0, dal.insertCalls);
+    }
+
+    @Test
+    void addQuestionRejectsEnglishText() {
+
+        UC7SentenceCompletionQuestionDTO question =
+                new UC7SentenceCompletionQuestionDTO(
+                        0, 1,
+                        "I go to university ____ every day.",
+                        "regularly",
+                        0
+                );
+
+        assertThrows(
+                BusinessException.class,
+                () -> bo.addQuestion(question)
+        );
+
+        assertEquals(0, dal.insertCalls);
+    }
+
+    @Test
+    void addQuestionTrimsSentenceAndModelCompletion() {
+
+        UC7SentenceCompletionQuestionDTO question =
+                new UC7SentenceCompletionQuestionDTO(
+                        0, 1,
+                        "  میں ہر روز گھر ____ آتا ہوں۔  ",
+                        "  پیدل  ",
+                        0
+                );
+
+        bo.addQuestion(question);
+
+        assertEquals(
+                "میں ہر روز گھر ____ آتا ہوں۔",
+                question.getIncompleteSentence()
+        );
+
+        assertEquals(
+                "پیدل",
+                question.getModelCompletion()
+        );
+
+        assertEquals(1, dal.insertCalls);
+    }
 
     @Test
     void addQuestionRejectsBlankAlternative() {
 
         UC7SentenceCompletionQuestionDTO question =
                 new UC7SentenceCompletionQuestionDTO(
-                        0, 1, "She ____ home.", "goes", 0
+                        0, 1,
+                        "میں ہر روز گھر ____ آتا ہوں۔",
+                        "پیدل",
+                        0
                 );
 
         question.addAlternative(
@@ -143,19 +205,22 @@ void addQuestionTrimsSentenceAndModelCompletion() {
     }
 
     @Test
-    void addQuestionRejectsDuplicateAlternativesIgnoringCase() {
+    void addQuestionRejectsDuplicateAlternatives() {
 
         UC7SentenceCompletionQuestionDTO question =
                 new UC7SentenceCompletionQuestionDTO(
-                        0, 1, "She ____ home.", "goes", 0
+                        0, 1,
+                        "میں گھر ____ آتا ہوں۔",
+                        "پیدل",
+                        0
                 );
 
         question.addAlternative(
-                new AcceptedAlternative(0, 0, "Go", 1)
+                new AcceptedAlternative(0, 0, "پیدل", 1)
         );
 
         question.addAlternative(
-                new AcceptedAlternative(0, 0, "go", 2)
+                new AcceptedAlternative(0, 0, "پیدل", 2)
         );
 
         assertThrows(
@@ -171,7 +236,10 @@ void addQuestionTrimsSentenceAndModelCompletion() {
 
         UC7SentenceCompletionQuestionDTO question =
                 new UC7SentenceCompletionQuestionDTO(
-                        0, 1, "She ____ home.", "goes", 0
+                        0, 1,
+                        "میں گھر ____ آتا ہوں۔",
+                        "پیدل",
+                        0
                 );
 
         question.setAlternatives(
@@ -189,11 +257,14 @@ void addQuestionTrimsSentenceAndModelCompletion() {
     @Test
     void addQuestionRejectsWhenExerciseIsDisabled() {
 
-        dal.addChapter(2, "Disabled Chapter");
+        dal.addChapter(2, "دوسرا باب");
 
         UC7SentenceCompletionQuestionDTO question =
                 new UC7SentenceCompletionQuestionDTO(
-                        0, 2, "She ____ home.", "goes", 0
+                        0, 2,
+                        "میں گھر ____ آتا ہوں۔",
+                        "پیدل",
+                        0
                 );
 
         assertThrows(
@@ -209,7 +280,10 @@ void addQuestionTrimsSentenceAndModelCompletion() {
 
         UC7SentenceCompletionQuestionDTO question =
                 new UC7SentenceCompletionQuestionDTO(
-                        0, 99, "She ____ home.", "goes", 0
+                        0, 99,
+                        "میں گھر ____ آتا ہوں۔",
+                        "پیدل",
+                        0
                 );
 
         assertThrows(
@@ -221,37 +295,195 @@ void addQuestionTrimsSentenceAndModelCompletion() {
     }
 
     @Test
+    void addQuestionAcceptsUrduAlternative() {
+
+        UC7SentenceCompletionQuestionDTO question =
+                new UC7SentenceCompletionQuestionDTO(
+                        0, 1,
+                        "میں گھر ____ آتا ہوں۔",
+                        "پیدل",
+                        0
+                );
+
+        question.addAlternative(
+                new AcceptedAlternative(0, 0, "چل کر", 1)
+        );
+
+        int id = bo.addQuestion(question);
+
+        assertTrue(id > 0);
+        assertEquals(1, dal.insertCalls);
+    }
+
+    @Test
+    void addQuestionTrimsAlternativeAnswers() {
+
+        UC7SentenceCompletionQuestionDTO question =
+                new UC7SentenceCompletionQuestionDTO(
+                        0, 1,
+                        "میں گھر ____ آتا ہوں۔",
+                        "پیدل",
+                        0
+                );
+
+        question.addAlternative(
+                new AcceptedAlternative(0, 0, "  چل کر  ", 1)
+        );
+
+        bo.addQuestion(question);
+
+        assertEquals(
+                "چل کر",
+                question.getAlternatives().get(0).getAnswerText()
+        );
+
+        assertEquals(1, dal.insertCalls);
+    }
+
+    @Test
+    void addQuestionAcceptsSquareBracketBlankMarker() {
+
+        UC7SentenceCompletionQuestionDTO question =
+                new UC7SentenceCompletionQuestionDTO(
+                        0, 1,
+                        "میں [blank] گھر جاتا ہوں۔",
+                        "روزانہ",
+                        0
+                );
+
+        int id = bo.addQuestion(question);
+
+        assertTrue(id > 0);
+        assertEquals(1, dal.insertCalls);
+    }
+
+    @Test
+    void addQuestionAcceptsCurlyBraceBlankMarker() {
+
+        UC7SentenceCompletionQuestionDTO question =
+                new UC7SentenceCompletionQuestionDTO(
+                        0, 1,
+                        "میں {blank} گھر جاتا ہوں۔",
+                        "روزانہ",
+                        0
+                );
+
+        int id = bo.addQuestion(question);
+
+        assertTrue(id > 0);
+        assertEquals(1, dal.insertCalls);
+    }
+
+    @Test
+    void addQuestionRejectsInvalidBlankMarker() {
+
+        UC7SentenceCompletionQuestionDTO question =
+                new UC7SentenceCompletionQuestionDTO(
+                        0, 1,
+                        "میں __ گھر جاتا ہوں۔",
+                        "روزانہ",
+                        0
+                );
+
+        assertThrows(
+                BusinessException.class,
+                () -> bo.addQuestion(question)
+        );
+
+        assertEquals(0, dal.insertCalls);
+    }
+
+    @Test
+    void addQuestionRejectsMissingExerciseConfiguration() {
+
+        dal.removeExerciseConfiguration(1);
+
+        UC7SentenceCompletionQuestionDTO question =
+                new UC7SentenceCompletionQuestionDTO(
+                        0, 1,
+                        "میں گھر ____ آتا ہوں۔",
+                        "پیدل",
+                        0
+                );
+
+        assertThrows(
+                BusinessException.class,
+                () -> bo.addQuestion(question)
+        );
+
+        assertEquals(0, dal.insertCalls);
+    }
+
+    // =========================
+    // EXERCISE CONFIGURATION TESTS
+    // =========================
+
+    @Test
     void isSentenceCompletionEnabledReturnsCorrectStatus() {
 
         assertTrue(bo.isSentenceCompletionEnabled(1));
 
-        dal.addChapter(2, "Disabled Chapter");
+        dal.addChapter(2, "دوسرا باب");
 
         assertFalse(bo.isSentenceCompletionEnabled(2));
     }
 
+    @Test
+    void isSentenceCompletionEnabledRejectsNonExistingChapter() {
+
+        assertThrows(
+                BusinessException.class,
+                () -> bo.isSentenceCompletionEnabled(99)
+        );
+    }
+
+    @Test
+    void isSentenceCompletionEnabledReturnsFalseWhenConfigurationMissing() {
+
+        dal.removeExerciseConfiguration(1);
+
+        assertFalse(bo.isSentenceCompletionEnabled(1));
+    }
+
+    // =========================
+    // UPDATE QUESTION TESTS
+    // =========================
 
     @Test
     void updateQuestionSuccessfully() {
 
         UC7SentenceCompletionQuestionDTO existing =
                 new UC7SentenceCompletionQuestionDTO(
-                        10, 1, "She ____ home.", "goes", 1
+                        10, 1,
+                        "میں گھر ____ آتا ہوں۔",
+                        "پیدل",
+                        1
                 );
 
         dal.addExistingQuestion(existing);
 
         UC7SentenceCompletionQuestionDTO updated =
                 new UC7SentenceCompletionQuestionDTO(
-                        10, 1, "He ____ to school.", "goes", 1
+                        10, 1,
+                        "وہ اسکول ____ جاتا ہے۔",
+                        "روزانہ",
+                        1
                 );
 
         bo.updateQuestion(updated);
 
         assertEquals(1, dal.updateCalls);
-        assertSame(updated, dal.findSentenceCompletionById(10));
-        assertEquals("He ____ to school.",
-                dal.findSentenceCompletionById(10).getIncompleteSentence());
+
+        assertSame(
+                updated,
+                dal.findSentenceCompletionById(10)
+        );
+
+        assertEquals(
+                "وہ اسکول ____ جاتا ہے۔",
+                dal.findSentenceCompletionById(10)
+                        .getIncompleteSentence()
+        );
     }
 
     @Test
@@ -259,7 +491,10 @@ void addQuestionTrimsSentenceAndModelCompletion() {
 
         UC7SentenceCompletionQuestionDTO question =
                 new UC7SentenceCompletionQuestionDTO(
-                        99, 1, "She ____ home.", "goes", 1
+                        99, 1,
+                        "میں گھر ____ آتا ہوں۔",
+                        "پیدل",
+                        1
                 );
 
         assertThrows(
@@ -273,19 +508,25 @@ void addQuestionTrimsSentenceAndModelCompletion() {
     @Test
     void updateQuestionRejectsQuestionFromAnotherChapter() {
 
-        dal.addChapter(2, "Chapter Two");
+        dal.addChapter(2, "دوسرا باب");
         dal.enableSentenceCompletion(2);
 
         UC7SentenceCompletionQuestionDTO existing =
                 new UC7SentenceCompletionQuestionDTO(
-                        10, 1, "She ____ home.", "goes", 1
+                        10, 1,
+                        "میں گھر ____ آتا ہوں۔",
+                        "پیدل",
+                        1
                 );
 
         dal.addExistingQuestion(existing);
 
         UC7SentenceCompletionQuestionDTO updated =
                 new UC7SentenceCompletionQuestionDTO(
-                        10, 2, "He ____ home.", "goes", 1
+                        10, 2,
+                        "وہ گھر ____ جاتا ہے۔",
+                        "روزانہ",
+                        1
                 );
 
         assertThrows(
@@ -299,11 +540,14 @@ void addQuestionTrimsSentenceAndModelCompletion() {
     @Test
     void updateQuestionRejectsWhenExerciseIsDisabled() {
 
-        dal.addChapter(2, "Disabled Chapter");
+        dal.addChapter(2, "دوسرا باب");
 
         UC7SentenceCompletionQuestionDTO question =
                 new UC7SentenceCompletionQuestionDTO(
-                        10, 2, "She ____ home.", "goes", 1
+                        10, 2,
+                        "میں گھر ____ آتا ہوں۔",
+                        "پیدل",
+                        1
                 );
 
         dal.addExistingQuestion(question);
@@ -317,11 +561,150 @@ void addQuestionTrimsSentenceAndModelCompletion() {
     }
 
     @Test
+    void updateQuestionThrowsExceptionWhenDALUpdateFails() {
+
+        UC7SentenceCompletionQuestionDTO existing =
+                new UC7SentenceCompletionQuestionDTO(
+                        10, 1,
+                        "میں گھر ____ آتا ہوں۔",
+                        "پیدل",
+                        1
+                );
+
+        dal.addExistingQuestion(existing);
+        dal.forceUpdateFailure = true;
+
+        UC7SentenceCompletionQuestionDTO updated =
+                new UC7SentenceCompletionQuestionDTO(
+                        10, 1,
+                        "وہ اسکول ____ جاتا ہے۔",
+                        "روزانہ",
+                        1
+                );
+
+        assertThrows(
+                BusinessException.class,
+                () -> bo.updateQuestion(updated)
+        );
+
+        assertEquals(1, dal.updateCalls);
+    }
+
+    @Test
+    void updateQuestionPreservesUpdatedDataAndAlternatives() {
+
+        UC7SentenceCompletionQuestionDTO original =
+                new UC7SentenceCompletionQuestionDTO(
+                        0, 1,
+                        "میں گھر ____ آتا ہوں۔",
+                        "پیدل",
+                        0
+                );
+
+        int questionId = bo.addQuestion(original);
+
+        UC7SentenceCompletionQuestionDTO updated =
+                new UC7SentenceCompletionQuestionDTO(
+                        questionId, 1,
+                        "وہ اسکول ____ جاتا ہے۔",
+                        "روزانہ",
+                        1
+                );
+
+        updated.addAlternative(
+                new AcceptedAlternative(0, 0, "ہمیشہ", 1)
+        );
+
+        updated.addAlternative(
+                new AcceptedAlternative(0, 0, "اکثر", 2)
+        );
+
+        bo.updateQuestion(updated);
+
+        UC7SentenceCompletionQuestionDTO saved =
+                bo.getQuestion(questionId);
+
+        assertEquals(questionId, saved.getQuestionId());
+        assertEquals(1, saved.getChapterId());
+
+        assertEquals(
+                "وہ اسکول ____ جاتا ہے۔",
+                saved.getIncompleteSentence()
+        );
+
+        assertEquals(
+                "روزانہ",
+                saved.getModelCompletion()
+        );
+
+        assertEquals(2, saved.getAlternatives().size());
+
+        assertEquals(
+                "ہمیشہ",
+                saved.getAlternatives().get(0).getAnswerText()
+        );
+
+        assertEquals(
+                "اکثر",
+                saved.getAlternatives().get(1).getAnswerText()
+        );
+    }
+
+    @Test
+    void failedUpdateDoesNotChangeOriginalQuestionData() {
+
+        UC7SentenceCompletionQuestionDTO original =
+                new UC7SentenceCompletionQuestionDTO(
+                        0, 1,
+                        "میں گھر ____ آتا ہوں۔",
+                        "پیدل",
+                        0
+                );
+
+        int questionId = bo.addQuestion(original);
+
+        UC7SentenceCompletionQuestionDTO updated =
+                new UC7SentenceCompletionQuestionDTO(
+                        questionId, 1,
+                        "وہ اسکول ____ جاتا ہے۔",
+                        "روزانہ",
+                        1
+                );
+
+        dal.forceUpdateFailure = true;
+
+        assertThrows(
+                BusinessException.class,
+                () -> bo.updateQuestion(updated)
+        );
+
+        UC7SentenceCompletionQuestionDTO saved =
+                bo.getQuestion(questionId);
+
+        assertEquals(
+                "میں گھر ____ آتا ہوں۔",
+                saved.getIncompleteSentence()
+        );
+
+        assertEquals(
+                "پیدل",
+                saved.getModelCompletion()
+        );
+    }
+
+    // =========================
+    // DELETE QUESTION TESTS
+    // =========================
+
+    @Test
     void deleteQuestionDoesNothingWhenNotConfirmed() {
 
         UC7SentenceCompletionQuestionDTO question =
                 new UC7SentenceCompletionQuestionDTO(
-                        10, 1, "She ____ home.", "goes", 1
+                        10, 1,
+                        "میں گھر ____ آتا ہوں۔",
+                        "پیدل",
+                        1
                 );
 
         dal.addExistingQuestion(question);
@@ -329,7 +712,10 @@ void addQuestionTrimsSentenceAndModelCompletion() {
         bo.deleteQuestion(1, 10, false);
 
         assertEquals(0, dal.deleteCalls);
-        assertNotNull(dal.findSentenceCompletionById(10));
+
+        assertNotNull(
+                dal.findSentenceCompletionById(10)
+        );
     }
 
     @Test
@@ -337,7 +723,10 @@ void addQuestionTrimsSentenceAndModelCompletion() {
 
         UC7SentenceCompletionQuestionDTO question =
                 new UC7SentenceCompletionQuestionDTO(
-                        10, 1, "She ____ home.", "goes", 1
+                        10, 1,
+                        "میں گھر ____ آتا ہوں۔",
+                        "پیدل",
+                        1
                 );
 
         dal.addExistingQuestion(question);
@@ -345,7 +734,10 @@ void addQuestionTrimsSentenceAndModelCompletion() {
         bo.deleteQuestion(1, 10, true);
 
         assertEquals(1, dal.deleteCalls);
-        assertNull(dal.findSentenceCompletionById(10));
+
+        assertNull(
+                dal.findSentenceCompletionById(10)
+        );
     }
 
     @Test
@@ -360,25 +752,110 @@ void addQuestionTrimsSentenceAndModelCompletion() {
     }
 
     @Test
+    void deleteQuestionThrowsExceptionWhenDALDeleteFails() {
+
+        UC7SentenceCompletionQuestionDTO question =
+                new UC7SentenceCompletionQuestionDTO(
+                        10, 1,
+                        "میں گھر ____ آتا ہوں۔",
+                        "پیدل",
+                        1
+                );
+
+        dal.addExistingQuestion(question);
+        dal.forceDeleteFailure = true;
+
+        assertThrows(
+                BusinessException.class,
+                () -> bo.deleteQuestion(1, 10, true)
+        );
+
+        assertEquals(1, dal.deleteCalls);
+
+        assertNotNull(
+                dal.findSentenceCompletionById(10)
+        );
+    }
+
+    @Test
+    void deleteQuestionRejectsWrongChapter() {
+
+        UC7SentenceCompletionQuestionDTO question =
+                new UC7SentenceCompletionQuestionDTO(
+                        10, 1,
+                        "میں گھر ____ آتا ہوں۔",
+                        "پیدل",
+                        1
+                );
+
+        dal.addExistingQuestion(question);
+
+        assertThrows(
+                BusinessException.class,
+                () -> bo.deleteQuestion(2, 10, true)
+        );
+
+        assertEquals(0, dal.deleteCalls);
+    }
+
+    // =========================
+    // LIST QUESTION TESTS
+    // =========================
+
+    @Test
     void listQuestionsReturnsQuestionsOfChapter() {
 
         UC7SentenceCompletionQuestionDTO question =
                 new UC7SentenceCompletionQuestionDTO(
-                        10, 1, "She ____ home.", "goes", 1
+                        10, 1,
+                        "میں گھر ____ آتا ہوں۔",
+                        "پیدل",
+                        1
                 );
 
         dal.addExistingQuestion(question);
 
         assertEquals(1, bo.listQuestions(1).size());
-        assertEquals(10, bo.listQuestions(1).get(0).getQuestionId());
+
+        assertEquals(
+                10,
+                bo.listQuestions(1).get(0).getQuestionId()
+        );
     }
+
+    @Test
+    void listQuestionsRejectsWhenExerciseIsDisabled() {
+
+        dal.addChapter(2, "دوسرا باب");
+
+        assertThrows(
+                BusinessException.class,
+                () -> bo.listQuestions(2)
+        );
+    }
+
+    @Test
+    void listQuestionsRejectsNonExistingChapter() {
+
+        assertThrows(
+                BusinessException.class,
+                () -> bo.listQuestions(99)
+        );
+    }
+
+    // =========================
+    // GET QUESTION TESTS
+    // =========================
 
     @Test
     void getQuestionReturnsExistingQuestion() {
 
         UC7SentenceCompletionQuestionDTO question =
                 new UC7SentenceCompletionQuestionDTO(
-                        10, 1, "She ____ home.", "goes", 1
+                        10, 1,
+                        "میں گھر ____ آتا ہوں۔",
+                        "پیدل",
+                        1
                 );
 
         dal.addExistingQuestion(question);
@@ -388,7 +865,11 @@ void addQuestionTrimsSentenceAndModelCompletion() {
 
         assertNotNull(result);
         assertEquals(10, result.getQuestionId());
-        assertEquals("goes", result.getModelCompletion());
+
+        assertEquals(
+                "پیدل",
+                result.getModelCompletion()
+        );
     }
 
     @Test
@@ -408,264 +889,4 @@ void addQuestionTrimsSentenceAndModelCompletion() {
                 () -> bo.getQuestion(999)
         );
     }
-
-
-    @Test
-    void updateQuestionThrowsExceptionWhenDALUpdateFails() {
-
-        UC7SentenceCompletionQuestionDTO existing =
-                new UC7SentenceCompletionQuestionDTO(
-                        10, 1, "She ____ home.", "goes", 1
-                );
-
-        dal.addExistingQuestion(existing);
-        dal.forceUpdateFailure = true;
-
-        UC7SentenceCompletionQuestionDTO updated =
-                new UC7SentenceCompletionQuestionDTO(
-                        10, 1, "He ____ home.", "goes", 1
-                );
-
-        assertThrows(
-                BusinessException.class,
-                () -> bo.updateQuestion(updated)
-        );
-
-        assertEquals(1, dal.updateCalls);
-    }
-
-    @Test
-    void deleteQuestionThrowsExceptionWhenDALDeleteFails() {
-
-        UC7SentenceCompletionQuestionDTO question =
-                new UC7SentenceCompletionQuestionDTO(
-                        10, 1, "She ____ home.", "goes", 1
-                );
-
-        dal.addExistingQuestion(question);
-        dal.forceDeleteFailure = true;
-
-        assertThrows(
-                BusinessException.class,
-                () -> bo.deleteQuestion(1, 10, true)
-        );
-
-        assertEquals(1, dal.deleteCalls);
-        assertNotNull(dal.findSentenceCompletionById(10));
-    }
-
-    @Test
-    void deleteQuestionRejectsWrongChapter() {
-
-        UC7SentenceCompletionQuestionDTO question =
-                new UC7SentenceCompletionQuestionDTO(
-                        10, 1, "She ____ home.", "goes", 1
-                );
-
-        dal.addExistingQuestion(question);
-
-        assertThrows(
-                BusinessException.class,
-                () -> bo.deleteQuestion(2, 10, true)
-        );
-
-        assertEquals(0, dal.deleteCalls);
-    }
-
-    @Test
-    void listQuestionsRejectsWhenExerciseIsDisabled() {
-
-        dal.addChapter(2, "Disabled Chapter");
-
-        assertThrows(
-                BusinessException.class,
-                () -> bo.listQuestions(2)
-        );
-    }
-
-    @Test
-    void listQuestionsRejectsNonExistingChapter() {
-
-        assertThrows(
-                BusinessException.class,
-                () -> bo.listQuestions(99)
-        );
-    }
-
-    @Test
-    void isSentenceCompletionEnabledRejectsNonExistingChapter() {
-
-        assertThrows(
-                BusinessException.class,
-                () -> bo.isSentenceCompletionEnabled(99)
-        );
-    }
-
-
-    @Test
-    void addQuestionRejectsInvalidBlankMarker() {
-
-        UC7SentenceCompletionQuestionDTO question =
-                new UC7SentenceCompletionQuestionDTO(
-                        0, 1, "She __ home.", "goes", 0
-                );
-
-        assertThrows(
-                BusinessException.class,
-                () -> bo.addQuestion(question)
-        );
-
-        assertEquals(0, dal.insertCalls);
-    }
-
-    @Test
-    void addQuestionRejectsNullModelCompletion() {
-
-        UC7SentenceCompletionQuestionDTO question =
-                new UC7SentenceCompletionQuestionDTO(
-                        0, 1, "She ____ home.", null, 0
-                );
-
-        assertThrows(
-                BusinessException.class,
-                () -> bo.addQuestion(question)
-        );
-
-        assertEquals(0, dal.insertCalls);
-    }
-
-    @Test
-    void addQuestionTrimsAlternativeAnswers() {
-
-        UC7SentenceCompletionQuestionDTO question =
-                new UC7SentenceCompletionQuestionDTO(
-                        0, 1, "She ____ home.", "goes", 0
-                );
-
-        question.addAlternative(
-                new AcceptedAlternative(0, 0, "  walks  ", 1)
-        );
-
-        bo.addQuestion(question);
-
-        assertEquals(
-                "walks",
-                question.getAlternatives().get(0).getAnswerText()
-        );
-
-        assertEquals(1, dal.insertCalls);
-    }
-
-    @Test
-    void addQuestionAcceptsSquareBracketBlankMarker() {
-
-        UC7SentenceCompletionQuestionDTO question =
-                new UC7SentenceCompletionQuestionDTO(
-                        0, 1, "She [blank] home.", "goes", 0
-                );
-
-        int id = bo.addQuestion(question);
-
-        assertTrue(id > 0);
-        assertEquals(1, dal.insertCalls);
-    }
-
-    @Test
-    void addQuestionAcceptsCurlyBraceBlankMarker() {
-
-        UC7SentenceCompletionQuestionDTO question =
-                new UC7SentenceCompletionQuestionDTO(
-                        0, 1, "She {blank} home.", "goes", 0
-                );
-
-        int id = bo.addQuestion(question);
-
-        assertTrue(id > 0);
-        assertEquals(1, dal.insertCalls);
-    }
-    @Test
-    void updateQuestionPreservesUpdatedDataAndAlternatives() {
-        UC7SentenceCompletionQuestionDTO original =
-            new UC7SentenceCompletionQuestionDTO(
-                0, 1, "She ____ home.", "goes", 0
-            );
-
-        int questionId = bo.addQuestion(original);
-
-        UC7SentenceCompletionQuestionDTO updated =
-            new UC7SentenceCompletionQuestionDTO(
-                questionId, 1, "He ____ to school.", "walks", 1
-            );
-
-        updated.addAlternative(
-            new AcceptedAlternative(0, 0, "goes", 1)
-        );
-        updated.addAlternative(
-            new AcceptedAlternative(0, 0, "travels", 2)
-        );
-
-        bo.updateQuestion(updated);
-
-        UC7SentenceCompletionQuestionDTO saved =
-            bo.getQuestion(questionId);
-
-        assertEquals(questionId, saved.getQuestionId());
-        assertEquals(1, saved.getChapterId());
-        assertEquals("He ____ to school.", saved.getIncompleteSentence());
-        assertEquals("walks", saved.getModelCompletion());
-
-        assertEquals(2, saved.getAlternatives().size());
-        assertEquals("goes", saved.getAlternatives().get(0).getAnswerText());
-        assertEquals("travels", saved.getAlternatives().get(1).getAnswerText());
-    }
-
-    @Test
-    void failedUpdateDoesNotChangeOriginalQuestionData() {
-        UC7SentenceCompletionQuestionDTO original =
-            new UC7SentenceCompletionQuestionDTO(
-                0, 1, "She ____ home.", "goes", 0
-            );
-
-        int questionId = bo.addQuestion(original);
-
-        UC7SentenceCompletionQuestionDTO updated =
-            new UC7SentenceCompletionQuestionDTO(
-                questionId, 1, "He ____ to school.", "walks", 1
-            );
-
-        dal.forceUpdateFailure = true;
-
-        assertThrows(
-            BusinessException.class,
-            () -> bo.updateQuestion(updated)
-        );
-
-        UC7SentenceCompletionQuestionDTO saved =
-            bo.getQuestion(questionId);
-
-        assertEquals("She ____ home.", saved.getIncompleteSentence());
-        assertEquals("goes", saved.getModelCompletion());
-    }
-
-    @Test
-    void addQuestionRejectsMissingExerciseConfiguration() {
-        dal.removeExerciseConfiguration(1);
-
-        UC7SentenceCompletionQuestionDTO question =
-            new UC7SentenceCompletionQuestionDTO(
-                0, 1, "She ____ home.", "goes", 0
-            );
-
-        assertThrows(BusinessException.class, () -> bo.addQuestion(question));
-        assertEquals(0, dal.insertCalls);
-    }
-
-    @Test
-    void isSentenceCompletionEnabledReturnsFalseWhenConfigurationMissing() {
-        dal.removeExerciseConfiguration(1);
-
-        assertFalse(bo.isSentenceCompletionEnabled(1));
-    }
-
-
 }
