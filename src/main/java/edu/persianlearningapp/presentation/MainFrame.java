@@ -40,8 +40,7 @@ public class MainFrame extends JFrame {
                 new ExerciseConfigurationUI(businessFacade, events);
         tabs.addTab("مشقوں کا انتخاب", exercisePanel);
 
-        UC6VocabularyMatchingUI vocabularyMatchingPanel =
-                new UC6VocabularyMatchingUI(businessFacade);
+        UC6VocabularyMatchingUI vocabularyMatchingPanel = new UC6VocabularyMatchingUI(businessFacade, events);
         tabs.addTab("الفاظ کا ملاپ", vocabularyMatchingPanel);
 
         UC5MultipleChoiceUI mcqPanel = new UC5MultipleChoiceUI(businessFacade, events);
