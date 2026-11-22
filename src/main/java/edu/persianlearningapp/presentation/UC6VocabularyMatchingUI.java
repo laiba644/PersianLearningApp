@@ -16,7 +16,10 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
 import java.util.List;
-
+import javax.swing.text.AbstractDocument;
+import javax.swing.text.AttributeSet;
+import javax.swing.text.BadLocationException;
+import javax.swing.text.DocumentFilter;
 public class UC6VocabularyMatchingUI extends JPanel {
 
     private static final long serialVersionUID = 1L;
@@ -445,7 +448,54 @@ public class UC6VocabularyMatchingUI extends JPanel {
         }
         refreshTable();
     }
+    private void applyArabicOnlyFilter(JTextField field) {
 
+        AbstractDocument doc =
+                (AbstractDocument) field.getDocument();
+
+        doc.setDocumentFilter(new DocumentFilter() {
+
+            @Override
+            public void insertString(FilterBypass fb, int offset,
+                    String string, AttributeSet attr)
+                    throws BadLocationException {
+
+                if (isAllowedText(string)) {
+                    super.insertString(fb, offset, string, attr);
+                }
+            }
+
+            @Override
+            public void replace(FilterBypass fb, int offset,
+                    int length, String text, AttributeSet attrs)
+                    throws BadLocationException {
+
+                if (isAllowedText(text)) {
+                    super.replace(fb, offset, length, text, attrs);
+                }
+            }
+
+            private boolean isAllowedText(String text) {
+
+                if (text == null) return true;
+
+                for (int i = 0; i < text.length();) {
+
+                    int cp = text.codePointAt(i);
+
+                    if (Character.isLetter(cp) &&
+                        Character.UnicodeScript.of(cp)
+                        != Character.UnicodeScript.ARABIC) {
+                        return false;
+                    }
+
+                    i += Character.charCount(cp);
+                }
+
+                return true;
+            }
+        });
+    }
     /**
      * Move the selected question up (-1) or down (+1) among this type's
      * questions. The chapter-wide order (shared with other question types)
@@ -507,6 +557,7 @@ public class UC6VocabularyMatchingUI extends JPanel {
         promptLabel.setFont(rtlFont);
         final JTextField promptField = new JTextField(30);
         promptField.setFont(rtlFont);
+        applyArabicOnlyFilter(promptField);
         promptField.setHorizontalAlignment(SwingConstants.RIGHT);
 
         JPanel promptRow = new JPanel(new BorderLayout(6, 0));
@@ -528,6 +579,15 @@ public class UC6VocabularyMatchingUI extends JPanel {
         }
 
         final JTable formTable = new JTable(formModel);
+        JTextField cellField = new JTextField();
+        cellField.setFont(rtlFont);
+
+        applyArabicOnlyFilter(cellField);
+
+        formTable.setDefaultEditor(
+            Object.class,
+            new DefaultCellEditor(cellField)
+        );
         formTable.setFont(rtlFont);
         formTable.setRowHeight(45);
         formTable.getTableHeader().setFont(rtlFont);
