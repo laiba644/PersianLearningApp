@@ -48,6 +48,7 @@ public class App {
                 vocabularyMatchingBO);
         SwingUtilities.invokeLater(new Runnable() {
             public void run() {
+                javax.swing.UIManager.put("OptionPane.messageFont",javax.swing.UIManager.getFont("Label.font").deriveFont(22f));
                 MainFrame frame = new MainFrame(businessFacade, events);
                 frame.setVisible(true);
             }

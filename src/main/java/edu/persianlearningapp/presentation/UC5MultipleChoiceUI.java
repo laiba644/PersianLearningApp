@@ -279,7 +279,7 @@ businessFacade.updateMCQ(question);
 showError(e.getMessage());
 return;
 } catch (DataAccessException e) {
-showError("سوال محفوظ نہیں ہو سکا۔ ڈیٹا بیس کا کنکشن چیک کریں۔");
+showError("سوال محفوظ نہیں ہو سکا۔");
 return;
 }
 clearQuestionForm();
@@ -490,7 +490,7 @@ saveButton.setEnabled(false);
 showError(e.getMessage());
 } catch (DataAccessException e) {
 saveButton.setEnabled(false);
-showError("ابواب لوڈ نہیں ہو سکے۔ ڈیٹا بیس کا کنکشن چیک کریں۔");
+showError("ابواب لوڈ نہیں ہو سکے۔");
 }
 }
 private void showError(String message) {

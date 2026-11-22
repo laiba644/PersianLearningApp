@@ -82,7 +82,7 @@ assertThrows(BusinessException.class, () -> business.validateQuestion(question))
 void noCorrectAnswerIsRejected() {
 UC5MultipleChoiceQuestionDTO question = withValidOptions(validQuestionBuilder().build());
 question.getOptions().get(0).setCorrect(false);
-assertThrows(BusinessException.class, () -> business.validateQuestion(question));
+assertThrows(InvalidMCQException.class, () -> business.validateQuestion(question));
 }
 @Test
 void twoCorrectAnswersAreRejected() {
