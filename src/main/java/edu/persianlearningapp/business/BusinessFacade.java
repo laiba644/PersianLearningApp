@@ -11,6 +11,8 @@ import edu.persianlearningapp.DTO.ExerciseConfigurationDTO;
 import edu.persianlearningapp.DTO.UC7SentenceCompletionQuestionDTO;
 import edu.persianlearningapp.DTO.UC8TranslationQuestionDTO;
 import java.util.List;
+import edu.persianlearningapp.dao.IDALFacade;
+import edu.persianlearningapp.observer.LearningEventSource;
 import edu.persianlearningapp.observer.Observer;
 public class BusinessFacade implements IBusinessFacade {
     private final IUC1ChapterBO chapterBO;
@@ -23,6 +25,14 @@ public class BusinessFacade implements IBusinessFacade {
     private final IUC7SentenceCompletionBO sentenceCompletionBO;
     private final IUC8TranslationBO translationBO;
     private final IUC6VocabularyMatchingBO vocabularyMatchingBO;
+
+    public BusinessFacade(IDALFacade dal, LearningEventSource events) {
+        this(new UC1ChapterBO(dal, events), new UC2StructureBO(dal),
+                new UC3ContentBO(dal), new UC4GlossaryBO(dal),
+                new ExerciseConfigurationBO(dal), new QuestionOrderBO(dal),
+                new UC5MultipleChoiceBO(dal, dal), new UC7SentenceCompletionBO(dal),
+                new UC8TranslationBO(dal), new UC6VocabularyMatchingBO(dal));
+    }
 
     public BusinessFacade(IUC1ChapterBO chapterBO, IUC2StructureBO structureBO,
             IUC3ContentBO contentBO, IUC4GlossaryBO glossaryBO,
