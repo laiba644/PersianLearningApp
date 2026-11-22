@@ -579,19 +579,21 @@ public class UC6VocabularyMatchingUI extends JPanel {
         }
 
         final JTable formTable = new JTable(formModel);
+
         JTextField cellField = new JTextField();
         cellField.setFont(rtlFont);
-
         applyArabicOnlyFilter(cellField);
 
-        formTable.setDefaultEditor(
-            Object.class,
-            new DefaultCellEditor(cellField)
-        );
+        DefaultCellEditor cellEditor = new DefaultCellEditor(cellField);
+        cellEditor.setClickCountToStart(1);
+
+        formTable.setDefaultEditor(Object.class, cellEditor);
+
         formTable.setFont(rtlFont);
         formTable.setRowHeight(45);
         formTable.getTableHeader().setFont(rtlFont);
         formTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+
         dialog.add(new JScrollPane(formTable), BorderLayout.CENTER);
 
         // --- buttons ---
