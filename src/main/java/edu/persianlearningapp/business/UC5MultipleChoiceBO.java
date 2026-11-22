@@ -95,25 +95,25 @@ private void requireOwnedOptions(UC5MultipleChoiceQuestionDTO savedQuestion, UC5
 }
     public void validateQuestion(UC5MultipleChoiceQuestionDTO question) {
         if (question == null) {
-            throw new BusinessException("سوال فراہم کریں۔");
+            throw new InvalidMCQException("سوال فراہم کریں۔");
         }
         if (question.getChapterId() <= 0) {
-            throw new BusinessException("درست باب منتخب کریں۔");
+            throw new InvalidMCQException("درست باب منتخب کریں۔");
         }
         if (question.getDisplayOrder() < 0 || (question.getQuestionId() != 0 && question.getDisplayOrder() == 0)) {
-        	throw new BusinessException("سوال کی ترتیب درست نہیں ہے۔");
+        	throw new InvalidMCQException("سوال کی ترتیب درست نہیں ہے۔");
         	}
         if (isBlank(question.getPrompt())) {
-            throw new BusinessException("سوال کا متن درج کریں۔");
+            throw new InvalidMCQException("سوال کا متن درج کریں۔");
         }
         validateOptions(question.getOptions());
     }
     private void validateOptions(List<UC5AnswerOptionDTO> options) {
         if (options == null || options.size() < 2) {
-            throw new BusinessException("کم از کم دو اختیارات درج کریں۔");
+            throw new InvalidMCQException("کم از کم دو اختیارات درج کریں۔");
         }
         if (options.size() > Short.MAX_VALUE) {
-            throw new BusinessException("اختیارات کی تعداد مقررہ حد سے زیادہ ہے۔");
+            throw new InvalidMCQException("اختیارات کی تعداد مقررہ حد سے زیادہ ہے۔");
         }
         Set<String> optionTexts = new HashSet<String>();
         Set<Short> optionOrders = new HashSet<Short>();
@@ -121,35 +121,35 @@ private void requireOwnedOptions(UC5MultipleChoiceQuestionDTO savedQuestion, UC5
         boolean correctFound = false;
         for (UC5AnswerOptionDTO option : options) {
             if (option == null) {
-                throw new BusinessException("اختیار کی معلومات مکمل کریں۔");
+                throw new InvalidMCQException("اختیار کی معلومات مکمل کریں۔");
             }
             if (isBlank(option.getOptionText())) {
-                throw new BusinessException("ہر اختیار کا متن درج کریں۔");
+                throw new InvalidMCQException("ہر اختیار کا متن درج کریں۔");
             }
             String comparisonText = option.getOptionText().trim();
             if (!optionTexts.add(comparisonText)) {
-                throw new BusinessException("ایک جیسے اختیارات درج نہیں کیے جا سکتے۔");
+                throw new InvalidMCQException("ایک جیسے اختیارات درج نہیں کیے جا سکتے۔");
             }
             short position = option.getDisplayOrder();
             if (position <= 0 || !optionOrders.add(position)) {
-                throw new BusinessException("ہر اختیار کی ترتیب مثبت اور الگ ہونی چاہیے۔");
+                throw new InvalidMCQException("ہر اختیار کی ترتیب مثبت اور الگ ہونی چاہیے۔");
             }
             short optionId = option.getOptionId();
             if (optionId < 0) {
-                throw new BusinessException("اختیار کی شناخت منفی نہیں ہو سکتی۔");
+                throw new InvalidMCQException("اختیار کی شناخت منفی نہیں ہو سکتی۔");
             }
             if (optionId > 0 && !optionIds.add(optionId)) {
-                throw new BusinessException("ایک اختیار کی شناخت دوبارہ استعمال نہیں ہو سکتی۔");
+                throw new InvalidMCQException("ایک اختیار کی شناخت دوبارہ استعمال نہیں ہو سکتی۔");
             }
            if (option.isCorrect()) {
                 if (correctFound) {
-                    throw new BusinessException("صرف ایک درست جواب منتخب کریں۔");
+                    throw new InvalidMCQException("صرف ایک درست جواب منتخب کریں۔");
                 }
                 correctFound = true;
             }
         }
         if (!correctFound) {
-            throw new BusinessException("ایک درست جواب منتخب کریں۔");
+            throw new InvalidMCQException("ایک درست جواب منتخب کریں۔");
         }
     }
     private boolean isBlank(String text) {
