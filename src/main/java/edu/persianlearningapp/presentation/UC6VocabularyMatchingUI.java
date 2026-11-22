@@ -590,6 +590,24 @@ public class UC6VocabularyMatchingUI extends JPanel {
 
         saveBtn.addActionListener(e -> {
             stopEditing(formTable);
+         // Validate question instruction
+            if (!isArabicText(promptField.getText())) {
+                showError(dialog, "براہ کرم ہدایت فارسی یا اردو میں لکھیں۔");
+                return;
+            }
+
+            // Validate matching pairs
+            for (int i = 0; i < formModel.getRowCount(); i++) {
+
+                String left = cellText(formModel, i, 0);
+                String right = cellText(formModel, i, 1);
+
+                if (!isArabicText(left) || !isArabicText(right)) {
+                    showError(dialog,
+                        "براہ کرم تمام جوڑوں میں فارسی اور اردو الفاظ لکھیں۔");
+                    return;
+                }
+            }
             List<UC6MatchingPairDTO> pairs = new ArrayList<UC6MatchingPairDTO>();
             for (int i = 0; i < formModel.getRowCount(); i++) {
                 pairs.add(new UC6MatchingPairDTO(0,
@@ -709,7 +727,33 @@ public class UC6VocabularyMatchingUI extends JPanel {
             table.getCellEditor().stopCellEditing();
         }
     }
+    private boolean isArabicText(String text) {
 
+        if (text == null || text.trim().isEmpty()) {
+            return false;
+        }
+
+        boolean hasArabicLetter = false;
+
+        for (int i = 0; i < text.length();) {
+
+            int cp = text.codePointAt(i);
+
+            if (Character.isLetter(cp)) {
+
+                if (Character.UnicodeScript.of(cp)
+                        != Character.UnicodeScript.ARABIC) {
+                    return false;
+                }
+
+                hasArabicLetter = true;
+            }
+
+            i += Character.charCount(cp);
+        }
+
+        return hasArabicLetter;
+    }
     private static String cellText(DefaultTableModel model, int row, int col) {
         Object value = model.getValueAt(row, col);
         return (value == null) ? "" : value.toString();
