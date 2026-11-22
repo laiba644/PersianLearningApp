@@ -77,6 +77,8 @@ public class UC6VocabularyMatchingUI extends JPanel {
     private JButton addBtn;
     private JButton editBtn;
     private JButton deleteBtn;
+    private JButton questionUpBtn;
+    private JButton questionDownBtn;
 
     private List<UC6VocabularyMatchingQuestionDTO> currentQuestions =
             new ArrayList<UC6VocabularyMatchingQuestionDTO>();
@@ -171,7 +173,9 @@ public class UC6VocabularyMatchingUI extends JPanel {
         addBtn = newButton(LBL_ADD);
         editBtn = newButton(LBL_EDIT);
         deleteBtn = newButton(LBL_DELETE);
-        
+        questionUpBtn = newButton(LBL_UP);
+        questionDownBtn = newButton(LBL_DOWN);
+
         addBtn.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -190,11 +194,24 @@ public class UC6VocabularyMatchingUI extends JPanel {
                 handleDelete();
             }
         });
-        
+        questionUpBtn.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                handleMove(-1);
+            }
+        });
+        questionDownBtn.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                handleMove(1);
+            }
+        });
 
         south.add(addBtn);
         south.add(editBtn);
         south.add(deleteBtn);
+        south.add(questionUpBtn);
+        south.add(questionDownBtn);
         return south;
     }
 
@@ -358,6 +375,8 @@ public class UC6VocabularyMatchingUI extends JPanel {
         addBtn.setEnabled(currentChapterId() > 0);
         editBtn.setEnabled(hasRow);
         deleteBtn.setEnabled(hasRow);
+        questionUpBtn.setEnabled(hasRow && row > 0);
+        questionDownBtn.setEnabled(hasRow && row < currentQuestions.size() - 1);
     }
 
     private UC6VocabularyMatchingQuestionDTO selectedQuestion() {
@@ -497,15 +516,7 @@ public class UC6VocabularyMatchingUI extends JPanel {
 
         // --- editable pairs table ---
         final DefaultTableModel formModel = new DefaultTableModel(
-                new Object[]{HDR_LEFT, HDR_RIGHT}, 0) {
-
-            private static final long serialVersionUID = 1L;
-
-            @Override
-            public boolean isCellEditable(int row, int col) {
-                return true;
-            }
-        };
+                new Object[]{HDR_LEFT, HDR_RIGHT}, 0);
         if (existing == null) {
             formModel.addRow(new Object[]{"", ""});
             formModel.addRow(new Object[]{"", ""});
@@ -515,39 +526,23 @@ public class UC6VocabularyMatchingUI extends JPanel {
                 formModel.addRow(new Object[]{pair.getLeftText(), pair.getRightText()});
             }
         }
-        final JTable formTable = new JTable(formModel);
 
+        final JTable formTable = new JTable(formModel);
         formTable.setFont(rtlFont);
         formTable.setRowHeight(45);
-
-        formTable.setEnabled(true);
-        formTable.setCellSelectionEnabled(true);
-        formTable.setRowSelectionAllowed(true);
-        formTable.setColumnSelectionAllowed(false);
-
-        formTable.setFillsViewportHeight(false);
-        formTable.setSelectionMode(
-            ListSelectionModel.SINGLE_SELECTION
-        );
-
         formTable.getTableHeader().setFont(rtlFont);
-
-        formTable.setComponentOrientation(
-            ComponentOrientation.RIGHT_TO_LEFT
-        );
-
-        formTable.getTableHeader().setComponentOrientation(
-            ComponentOrientation.RIGHT_TO_LEFT
-        );
+        formTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         dialog.add(new JScrollPane(formTable), BorderLayout.CENTER);
 
         // --- buttons ---
         JButton addPairBtn = new JButton(LBL_ADD_PAIR);
         JButton removePairBtn = new JButton(LBL_REMOVE_PAIR);
+        JButton upBtn = new JButton(LBL_UP);
+        JButton downBtn = new JButton(LBL_DOWN);
         JButton glossaryBtn = new JButton(LBL_FROM_GLOSSARY);
         JButton saveBtn = new JButton(LBL_SAVE);
         JButton cancelBtn = new JButton(LBL_CANCEL);
-        JButton[] all = {addPairBtn, removePairBtn,
+        JButton[] all = {addPairBtn, removePairBtn, upBtn, downBtn,
                 glossaryBtn, saveBtn, cancelBtn};
         for (JButton b : all) {
             b.setFont(rtlFont);
@@ -570,7 +565,23 @@ public class UC6VocabularyMatchingUI extends JPanel {
             formModel.removeRow(row);
         });
 
-       
+        upBtn.addActionListener(e -> {
+            stopEditing(formTable);
+            int row = formTable.getSelectedRow();
+            if (row > 0) {
+                formModel.moveRow(row, row, row - 1);
+                formTable.setRowSelectionInterval(row - 1, row - 1);
+            }
+        });
+
+        downBtn.addActionListener(e -> {
+            stopEditing(formTable);
+            int row = formTable.getSelectedRow();
+            if (row >= 0 && row < formModel.getRowCount() - 1) {
+                formModel.moveRow(row, row, row + 1);
+                formTable.setRowSelectionInterval(row + 1, row + 1);
+            }
+        });
 
         glossaryBtn.addActionListener(e -> {
             stopEditing(formTable);
@@ -610,6 +621,8 @@ public class UC6VocabularyMatchingUI extends JPanel {
         JPanel pairButtons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 4));
         pairButtons.add(addPairBtn);
         pairButtons.add(removePairBtn);
+        pairButtons.add(upBtn);
+        pairButtons.add(downBtn);
         pairButtons.add(glossaryBtn);
 
         JPanel saveButtons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 4));
