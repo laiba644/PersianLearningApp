@@ -1,6 +1,8 @@
 package edu.persianlearningapp.business;
 import edu.persianlearningapp.DTO.UC5MultipleChoiceQuestionDTO;
 import edu.persianlearningapp.DTO.ChapterDTO;
+import edu.persianlearningapp.DTO.UC6MatchingPairDTO;
+import edu.persianlearningapp.DTO.UC6VocabularyMatchingQuestionDTO;
 import edu.persianlearningapp.DTO.ChapterComponentDTO;
 import edu.persianlearningapp.DTO.ComponentContentDTO;
 import edu.persianlearningapp.DTO.GlossaryEntryDTO;
@@ -34,6 +36,11 @@ public interface IBusinessFacade {
     void saveExerciseConfiguration(ExerciseConfigurationDTO configuration);
     List<Integer> getQuestionOrder(int chapterId);
     void saveQuestionOrder(int chapterId, List<Integer> questionIds);
+    List<UC6VocabularyMatchingQuestionDTO> listVocabularyMatchingQuestions(int chapterId);
+    UC6VocabularyMatchingQuestionDTO getVocabularyMatchingQuestion(int chapterId, int questionId);
+    int addVocabularyMatchingQuestion(int chapterId, String prompt, List<UC6MatchingPairDTO> pairs);
+    void editVocabularyMatchingQuestion(int chapterId, int questionId, String prompt, List<UC6MatchingPairDTO> pairs);
+    void deleteVocabularyMatchingQuestion(int chapterId, int questionId, boolean confirmed);
     void addObserver(Observer observer);
     void removeObserver(Observer observer);
 

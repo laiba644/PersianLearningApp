@@ -16,6 +16,8 @@ import edu.persianlearningapp.business.QuestionOrderBO;
 import edu.persianlearningapp.business.IUC2StructureBO;
 import edu.persianlearningapp.business.UC2StructureBO;
 import edu.persianlearningapp.business.UC5MultipleChoiceBO;
+import edu.persianlearningapp.business.IUC6VocabularyMatchingBO;
+import edu.persianlearningapp.business.UC6VocabularyMatchingBO;
 import edu.persianlearningapp.business.IUC7SentenceCompletionBO;
 import edu.persianlearningapp.business.UC7SentenceCompletionBO;
 import edu.persianlearningapp.business.IUC8TranslationBO;
@@ -27,21 +29,23 @@ import edu.persianlearningapp.observer.LearningEventSource;
 import edu.persianlearningapp.presentation.MainFrame;
 public class App {
     public static void main(String[] args) {
-    	AbstractDAOFactory adf = new MySQLDAOFactory();
+        AbstractDAOFactory adf = new MySQLDAOFactory();
         IDALFacade dal = adf.createDALFacade();
         LearningEventSource events = new LearningEventSource();
         IUC1ChapterBO chapterBO = new UC1ChapterBO(dal, events);
         IUC2StructureBO structurebo = new UC2StructureBO(dal);
         IUC3ContentBO contentBO = new UC3ContentBO(dal);
         IUC4GlossaryBO glossaryBO = new UC4GlossaryBO(dal);
-        IExerciseConfigurationBO exerciseConfigurationBO =new ExerciseConfigurationBO(dal);
+        IExerciseConfigurationBO exerciseConfigurationBO = new ExerciseConfigurationBO(dal);
         IQuestionOrderBO questionOrderBO = new QuestionOrderBO(dal);
         IUC5MultipleChoiceBO mcqBO = new UC5MultipleChoiceBO(dal, dal);
         IUC7SentenceCompletionBO sentenceCompletionBO = new UC7SentenceCompletionBO(dal);
-IUC8TranslationBO translationBO = new UC8TranslationBO(dal);
-BusinessFacade businessFacade = new BusinessFacade(
-        chapterBO, structurebo, contentBO, glossaryBO,
-        exerciseConfigurationBO, questionOrderBO, mcqBO, sentenceCompletionBO, translationBO);
+        IUC8TranslationBO translationBO = new UC8TranslationBO(dal);
+        IUC6VocabularyMatchingBO vocabularyMatchingBO = new UC6VocabularyMatchingBO(dal);
+        BusinessFacade businessFacade = new BusinessFacade(
+                chapterBO, structurebo, contentBO, glossaryBO,
+                exerciseConfigurationBO, questionOrderBO, mcqBO, sentenceCompletionBO, translationBO,
+                vocabularyMatchingBO);
         SwingUtilities.invokeLater(new Runnable() {
             public void run() {
                 MainFrame frame = new MainFrame(businessFacade, events);

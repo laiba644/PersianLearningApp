@@ -40,6 +40,10 @@ public class MainFrame extends JFrame {
                 new ExerciseConfigurationUI(businessFacade, events);
         tabs.addTab("مشقوں کا انتخاب", exercisePanel);
 
+        UC6VocabularyMatchingUI vocabularyMatchingPanel =
+                new UC6VocabularyMatchingUI(businessFacade);
+        tabs.addTab("الفاظ کا ملاپ", vocabularyMatchingPanel);
+
         UC5MultipleChoiceUI mcqPanel = new UC5MultipleChoiceUI(businessFacade, events);
         JScrollPane mcqScrollPane = new JScrollPane(
                 new MCQScrollContent(mcqPanel),
@@ -50,6 +54,7 @@ public class MainFrame extends JFrame {
         UC7SentenceCompletionUI sentenceCompletionPanel =
                 new UC7SentenceCompletionUI(businessFacade, events);
         tabs.addTab("جملے مکمل کریں", sentenceCompletionPanel);
+
         UC8TranslationUI translationPanel = new UC8TranslationUI(businessFacade);
         events.addObserver(translationPanel);
         tabs.addTab("ترجمے کے سوالات", translationPanel);
@@ -58,8 +63,6 @@ public class MainFrame extends JFrame {
                 translationPanel.refreshChapters();
             }
         });
-        setContentPane(tabs);
-     
 
         setContentPane(tabs);
         AppStyle.apply(tabs);
