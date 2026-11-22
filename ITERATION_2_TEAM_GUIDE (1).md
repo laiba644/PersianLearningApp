@@ -33,7 +33,7 @@ Use `UC5`, `UC6`, `UC7`, or `UC8` at the start of use-case class names. Do not u
 | Package                  | Class / interface name          | Purpose                                |
 | ------------------------ | ------------------------------- | -------------------------------------- |
 | `DTO`                    | `UC7SentenceCompletionQuestion` | Incomplete sentence and model answer   |
-| `DTO`                    | `AcceptedAlternative` (shared)  | Other accepted answers and their order |
+| `DTO`                    | `UC7UC8AcceptedAlternative` (shared)  | Other accepted answers and their order |
 | `presentation`           | `UC7SentenceCompletionUI`       | Screen                                 |
 | `business`               | `UC7SentenceCompletionBO`       | Validation and operations              |
 | `dao`                    | `UC7SentenceCompletionDAO`      | DAO interface                          |
@@ -45,7 +45,7 @@ Use `UC5`, `UC6`, `UC7`, or `UC8` at the start of use-case class names. Do not u
 | Package                  | Class / interface name         | Purpose                                     |
 | ------------------------ | ------------------------------ | ------------------------------------------- |
 | `DTO`                    | `UC8TranslationQuestion`       | Source text and model translation           |
-| `DTO`                    | `AcceptedAlternative` (shared) | Other accepted translations and their order |
+| `DTO`                    | `UC7UC8AcceptedAlternative` (shared) | Other accepted translations and their order |
 | `presentation`           | `UC8TranslationUI`             | Screen                                      |
 | `business`               | `UC8TranslationBO`             | Validation and operations                   |
 | `dao`                    | `UC8TranslationDAO`            | DAO interface                               |
@@ -60,7 +60,7 @@ Shared classes keep their names without a UC prefix.
 | ------------------------ | -------------------------------------------------------- | ---------------------------------------------------- |
 | `DTO`                    | `ExerciseQuestion`                                       | Common parent of the four question classes           |
 | `DTO`                    | `ExerciseType`                                           | Enum for the four exercise types                     |
-| `DTO`                    | `AcceptedAlternative`                                    | Shared by UC-07 and UC-08                            |
+| `DTO`                    | `UC7UC8AcceptedAlternative`                                    | Shared by UC-07 and UC-08                            |
 | `DTO`                    | `ExerciseConfiguration`                                  | Chapter's selected exercise types                    |
 | `business`               | `ExerciseConfigurationBO`, `QuestionOrderBO`             | Shared configuration and chapter-wide question order |
 | `dao`                    | `ExerciseConfigurationDAO`, `QuestionOrderDAO`           | Shared DAO interfaces                                |

@@ -1,7 +1,7 @@
  package edu.persianlearningapp.dao.mysql;
 
-import edu.persianlearningapp.DTO.ComponentContentDTO;
-import edu.persianlearningapp.dao.ComponentContentDAO;
+import edu.persianlearningapp.DTO.UC3ComponentContentDTO;
+import edu.persianlearningapp.dao.IUC3ComponentContentDAO;
 import edu.persianlearningapp.dao.DataAccessException;
 
 import java.sql.Connection;
@@ -9,9 +9,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 //UC-03  Faseeh writes SQL 
-public class MySQLComponentContentDAO implements ComponentContentDAO {
+public class UC3MySQLComponentContentDAO implements IUC3ComponentContentDAO {
 	@Override
-    public ComponentContentDTO findContent(int chapterId, int componentId) { 
+    public UC3ComponentContentDTO findContent(int chapterId, int componentId) { 
     	String sql="SELECT cc.component_id,cc.persian_content,cc.urdu_content "+
     				"FROM component_contents cc "+
     				"JOIN chapter_components c ON cc.component_id=c.component_id "+
@@ -23,7 +23,7 @@ public class MySQLComponentContentDAO implements ComponentContentDAO {
         		statement.setInt(2,componentId);
         		try(ResultSet result=statement.executeQuery()){
         			if(result.next()) {
-        				return new ComponentContentDTO(result.getInt("component_id"),result.getString("persian_content"),result.getString("urdu_content"));
+        				return new UC3ComponentContentDTO(result.getInt("component_id"),result.getString("persian_content"),result.getString("urdu_content"));
         				
         			}
         			return null;

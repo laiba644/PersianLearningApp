@@ -1,12 +1,12 @@
 package edu.persianlearningapp.DTO;
 
-public class ChapterComponentDTO {
+public class UC2ChapterComponentDTO {
     private int id;
     private int chapterId;
     private String componentType; 
     private int displayOrder;
 
-    public ChapterComponentDTO(int id, int chapterId, String componentType, int displayOrder) {
+    public UC2ChapterComponentDTO(int id, int chapterId, String componentType, int displayOrder) {
         this.id = id;
         this.chapterId = chapterId;
         this.componentType = componentType;

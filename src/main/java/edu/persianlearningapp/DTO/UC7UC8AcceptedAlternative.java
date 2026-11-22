@@ -1,14 +1,14 @@
 
 package edu.persianlearningapp.DTO;
 
-public class AcceptedAlternative {
+public class UC7UC8AcceptedAlternative {
 
     private int alternativeId;
     private final int questionId;
     private String answerText;
     private int displayOrder;
 
-    public AcceptedAlternative(int alternativeId, int questionId,
+    public UC7UC8AcceptedAlternative(int alternativeId, int questionId,
             String answerText, int displayOrder) {
         this.alternativeId = alternativeId;
         this.questionId = questionId;

@@ -8,7 +8,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
-import edu.persianlearningapp.DTO.ChapterDTO;
+import edu.persianlearningapp.DTO.UC1ChapterDTO;
 import edu.persianlearningapp.DTO.UC5AnswerOptionDTO;
 import edu.persianlearningapp.DTO.UC5MultipleChoiceQuestionDTO;
 public class UC5MultipleChoiceBOTest {
@@ -190,9 +190,9 @@ private boolean chapterExists = true;
 private int insertCalls;
 private UC5MultipleChoiceQuestionDTO receivedQuestion;
 @Override
-public ChapterDTO findById(int chapterId) {
+public UC1ChapterDTO findById(int chapterId) {
 if (chapterExists && chapterId == 1) {
-return new ChapterDTO(1, "پہلا باب");
+return new UC1ChapterDTO(1, "پہلا باب");
 }
 return null;
 }
@@ -256,9 +256,9 @@ private int requestedQuestionId;
 private final List<UC5MultipleChoiceQuestionDTO> questions = new ArrayList<UC5MultipleChoiceQuestionDTO>();
 private UC5MultipleChoiceQuestionDTO savedQuestion;
 @Override
-public ChapterDTO findById(int chapterId) {
+public UC1ChapterDTO findById(int chapterId) {
 if (chapterExists && chapterId == 1) {
-return new ChapterDTO(1, "پہلا باب");
+return new UC1ChapterDTO(1, "پہلا باب");
 }
 return null;
 }
@@ -340,8 +340,8 @@ private int deletedChapterId;
 private int deletedQuestionId;
 
 @Override
-public ChapterDTO findById(int chapterId) {
-return chapterId == 1 ? new ChapterDTO(1, "پہلا باب") : null;
+public UC1ChapterDTO findById(int chapterId) {
+return chapterId == 1 ? new UC1ChapterDTO(1, "پہلا باب") : null;
 }
 
 @Override

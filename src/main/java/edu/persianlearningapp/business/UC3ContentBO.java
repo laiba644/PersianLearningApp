@@ -1,6 +1,6 @@
 package edu.persianlearningapp.business;
-import edu.persianlearningapp.DTO.ChapterComponentDTO;
-import edu.persianlearningapp.DTO.ComponentContentDTO;
+import edu.persianlearningapp.DTO.UC2ChapterComponentDTO;
+import edu.persianlearningapp.DTO.UC3ComponentContentDTO;
 import edu.persianlearningapp.dao.IDALFacade;
 
 import java.util.List;
@@ -10,7 +10,7 @@ public class UC3ContentBO implements IUC3ContentBO {
     private final IDALFacade dal;
     public UC3ContentBO(IDALFacade dal) { this.dal = dal; }
     @Override
-    public List<ChapterComponentDTO> listConfiguredComponents(int chapterId) { 
+    public List<UC2ChapterComponentDTO> listConfiguredComponents(int chapterId) { 
     	if(chapterId<=0) {
     		throw new BusinessException("Invalid chp ID.");
     	}
@@ -25,10 +25,10 @@ public class UC3ContentBO implements IUC3ContentBO {
     		throw new BusinessException("invalid componentID");
     		
     	}
-    	List<ChapterComponentDTO> components=listConfiguredComponents(chapterId);
+    	List<UC2ChapterComponentDTO> components=listConfiguredComponents(chapterId);
     	
     	boolean found=false;
-    	for(ChapterComponentDTO component:components) {
+    	for(UC2ChapterComponentDTO component:components) {
     		if(component.getId()==componentId) {
     			found=true;
     			break;
@@ -112,10 +112,10 @@ public class UC3ContentBO implements IUC3ContentBO {
             throw new BusinessException("Invalid component ID.");
         }
 
-        List<ChapterComponentDTO> components = listConfiguredComponents(chapterId);
+        List<UC2ChapterComponentDTO> components = listConfiguredComponents(chapterId);
 
         boolean found = false;
-        for (ChapterComponentDTO component : components) {
+        for (UC2ChapterComponentDTO component : components) {
             if (component.getId() == componentId) {
                 found = true;
                 break;
@@ -131,15 +131,15 @@ public class UC3ContentBO implements IUC3ContentBO {
     }
 // jab admin kye component gui say select kray ga tou getContent sara data fetch krva kay day ga
 	@Override
-	public ComponentContentDTO getContent(int chapterId, int componentId) {
+	public UC3ComponentContentDTO getContent(int chapterId, int componentId) {
 	
 	    if (componentId <= 0) {
 	        throw new BusinessException("Invalid component ID.");
 	    }
 	
-	    List<ChapterComponentDTO> components = listConfiguredComponents(chapterId);
+	    List<UC2ChapterComponentDTO> components = listConfiguredComponents(chapterId);
 	
-	    for (ChapterComponentDTO component : components) {
+	    for (UC2ChapterComponentDTO component : components) {
 	        if (component.getId() == componentId) {
 	            return dal.findContent(chapterId, componentId);
 	        }

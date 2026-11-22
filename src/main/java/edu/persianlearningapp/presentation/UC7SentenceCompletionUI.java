@@ -30,8 +30,8 @@ import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableModel;
 
-import edu.persianlearningapp.DTO.AcceptedAlternative;
-import edu.persianlearningapp.DTO.ChapterDTO;
+import edu.persianlearningapp.DTO.UC7UC8AcceptedAlternative;
+import edu.persianlearningapp.DTO.UC1ChapterDTO;
 import edu.persianlearningapp.DTO.UC7SentenceCompletionQuestionDTO;
 import edu.persianlearningapp.business.BusinessException;
 import edu.persianlearningapp.business.IBusinessFacade;
@@ -45,8 +45,8 @@ public class UC7SentenceCompletionUI extends JPanel implements Observer{
     private static final int COL_ALTERNATIVES = 3;
     
     private final IBusinessFacade businessFacade;
-    private ChapterDTO lastSelectedChapter;
-    private final JComboBox<ChapterDTO> chapterBox;
+    private UC1ChapterDTO lastSelectedChapter;
+    private final JComboBox<UC1ChapterDTO> chapterBox;
 
     private final DefaultTableModel tableModel;
     private final JTable questionTable;
@@ -103,7 +103,7 @@ public class UC7SentenceCompletionUI extends JPanel implements Observer{
 
         configureTextComponents();
 
-        chapterBox = new JComboBox<ChapterDTO>();
+        chapterBox = new JComboBox<UC1ChapterDTO>();
 
         addButton = new JButton("اضافہ کریں");
         editButton = new JButton("ترمیم کریں");
@@ -168,7 +168,7 @@ public class UC7SentenceCompletionUI extends JPanel implements Observer{
                 return;
             }
 
-            ChapterDTO selectedChapter = getSelectedChapter();
+            UC1ChapterDTO selectedChapter = getSelectedChapter();
 
             if (selectedChapter == null) {
                 return;
@@ -410,7 +410,7 @@ public class UC7SentenceCompletionUI extends JPanel implements Observer{
     
 
     private boolean handleSaveOrder(
-            ChapterDTO chapter,
+            UC1ChapterDTO chapter,
             boolean refreshAfterSave) {
 
         if (chapter == null) {
@@ -513,13 +513,13 @@ public class UC7SentenceCompletionUI extends JPanel implements Observer{
 
             loadingChapters = true;
 
-            DefaultComboBoxModel<ChapterDTO> model =
-                    new DefaultComboBoxModel<ChapterDTO>();
+            DefaultComboBoxModel<UC1ChapterDTO> model =
+                    new DefaultComboBoxModel<UC1ChapterDTO>();
 
-            List<ChapterDTO> chapters =
+            List<UC1ChapterDTO> chapters =
                     businessFacade.listChapters();
 
-            for (ChapterDTO chapter : chapters) {
+            for (UC1ChapterDTO chapter : chapters) {
                 model.addElement(chapter);
             }
 
@@ -545,10 +545,10 @@ public class UC7SentenceCompletionUI extends JPanel implements Observer{
                                     focused
                             );
 
-                            if (value instanceof ChapterDTO) {
+                            if (value instanceof UC1ChapterDTO) {
 
-                                ChapterDTO chapter =
-                                        (ChapterDTO) value;
+                                UC1ChapterDTO chapter =
+                                        (UC1ChapterDTO) value;
 
                                 setText(
                                         chapter.getId()
@@ -580,7 +580,7 @@ public class UC7SentenceCompletionUI extends JPanel implements Observer{
 
         tableModel.setRowCount(0);
 
-        ChapterDTO chapter = getSelectedChapter();
+        UC1ChapterDTO chapter = getSelectedChapter();
 
         if (chapter == null) {
             sentenceCompletionEnabled = false;
@@ -624,7 +624,7 @@ public class UC7SentenceCompletionUI extends JPanel implements Observer{
     	        return;
     	    }
 
-    	    ChapterDTO chapter = getSelectedChapter();
+    	    UC1ChapterDTO chapter = getSelectedChapter();
 
         if (chapter == null) {
             return;
@@ -665,7 +665,7 @@ public class UC7SentenceCompletionUI extends JPanel implements Observer{
             return;
         }
 
-        ChapterDTO chapter = getSelectedChapter();
+        UC1ChapterDTO chapter = getSelectedChapter();
 
         if (chapter == null) {
             return;
@@ -704,7 +704,7 @@ public class UC7SentenceCompletionUI extends JPanel implements Observer{
             return;
         }
 
-        ChapterDTO chapter = getSelectedChapter();
+        UC1ChapterDTO chapter = getSelectedChapter();
 
         if (chapter == null) {
             return;
@@ -760,8 +760,8 @@ public class UC7SentenceCompletionUI extends JPanel implements Observer{
                         questionId == 0 ? 0 : getSelectedDisplayOrder()
                 );
 
-        List<AcceptedAlternative> alternatives =
-                new ArrayList<AcceptedAlternative>();
+        List<UC7UC8AcceptedAlternative> alternatives =
+                new ArrayList<UC7UC8AcceptedAlternative>();
 
         String text = alternativesArea.getText();
 
@@ -772,7 +772,7 @@ public class UC7SentenceCompletionUI extends JPanel implements Observer{
             for (int i = 0; i < answers.length; i++) {
 
                 alternatives.add(
-                        new AcceptedAlternative(
+                        new UC7UC8AcceptedAlternative(
                                 0,
                                 questionId,
                                 answers[i].trim(),
@@ -814,7 +814,7 @@ public class UC7SentenceCompletionUI extends JPanel implements Observer{
 
             StringBuilder alternatives = new StringBuilder();
 
-            for (AcceptedAlternative alternative :
+            for (UC7UC8AcceptedAlternative alternative :
                     question.getAlternatives()) {
 
                 if (alternatives.length() > 0) {
@@ -861,10 +861,10 @@ public class UC7SentenceCompletionUI extends JPanel implements Observer{
         return question.getDisplayOrder();
     }
 
-    private ChapterDTO getSelectedChapter() {
+    private UC1ChapterDTO getSelectedChapter() {
 
-        ChapterDTO chapter =
-                (ChapterDTO) chapterBox.getSelectedItem();
+        UC1ChapterDTO chapter =
+                (UC1ChapterDTO) chapterBox.getSelectedItem();
 
         if (chapter == null) {
             showError("براہ کرم پہلے ایک باب منتخب کریں۔");

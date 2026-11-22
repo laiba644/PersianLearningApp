@@ -1,12 +1,12 @@
 package edu.persianlearningapp.business;
 
-import edu.persianlearningapp.DTO.ChapterComponentDTO;
-import edu.persianlearningapp.DTO.ComponentContentDTO;
+import edu.persianlearningapp.DTO.UC2ChapterComponentDTO;
+import edu.persianlearningapp.DTO.UC3ComponentContentDTO;
 import java.util.List;
 
 public interface IUC3ContentBO {
-    List<ChapterComponentDTO> listConfiguredComponents(int chapterId);
+    List<UC2ChapterComponentDTO> listConfiguredComponents(int chapterId);
     void saveContent(int chapterId, int componentId, String persian, String urdu);
     void removeContent(int chapterId, int componentId);
-    ComponentContentDTO getContent(int chapterId, int componentId);
+    UC3ComponentContentDTO getContent(int chapterId, int componentId);
 }

@@ -14,8 +14,8 @@ import edu.persianlearningapp.observer.LearningEventSource;
 import edu.persianlearningapp.observer.Observable;
 import edu.persianlearningapp.observer.Observer;
 
-import edu.persianlearningapp.DTO.ChapterDTO;
-import edu.persianlearningapp.DTO.AcceptedAlternative;
+import edu.persianlearningapp.DTO.UC1ChapterDTO;
+import edu.persianlearningapp.DTO.UC7UC8AcceptedAlternative;
 import edu.persianlearningapp.DTO.UC8TranslationQuestionDTO;
 import edu.persianlearningapp.business.IBusinessFacade;
 
@@ -23,7 +23,7 @@ public class UC8TranslationUI extends JPanel implements Observer {
     private static final long serialVersionUID = 1L;
     private final IBusinessFacade facade;
     private final JComboBox<String> chapters = new JComboBox<>();
-    private List<ChapterDTO> chapterList = Collections.emptyList();
+    private List<UC1ChapterDTO> chapterList = Collections.emptyList();
     private final JLabel status = new JLabel();
     private final DefaultTableModel rows = new DefaultTableModel(
             new String[]{"ترتیب", "اصل عبارت", "نمونہ ترجمہ"}, 0) {
@@ -84,7 +84,7 @@ public class UC8TranslationUI extends JPanel implements Observer {
             chapterList = facade.listChapters();
             DefaultComboBoxModel<String> titles = new DefaultComboBoxModel<>();
             int selected = 0;
-            for (ChapterDTO chapter : chapterList) {
+            for (UC1ChapterDTO chapter : chapterList) {
                 if (chapter.getId() == previousId) {
                     selected = titles.getSize();
                 }
@@ -170,7 +170,7 @@ public class UC8TranslationUI extends JPanel implements Observer {
         if (question.getAlternatives().isEmpty()) {
             details.append("\nکوئی نہیں");
         }
-        for (AcceptedAlternative answer : question.getAlternatives()) {
+        for (UC7UC8AcceptedAlternative answer : question.getAlternatives()) {
             details.append("\n• ").append(answer.getAnswerText());
         }
         JTextArea preview = new JTextArea(details.toString(), 8, 32);
@@ -220,7 +220,7 @@ public class UC8TranslationUI extends JPanel implements Observer {
     }
 
     private void showEditor(UC8TranslationQuestionDTO original) {
-        ChapterDTO chapter = chapterList.get(chapters.getSelectedIndex());
+        UC1ChapterDTO chapter = chapterList.get(chapters.getSelectedIndex());
         JLabel message = new JLabel(" ");
         JTextArea source = textField(original == null ? "" : original.getSourceText(), message);
         JTextArea model = textField(original == null ? "" : original.getModelTranslation(), message);
@@ -232,7 +232,7 @@ public class UC8TranslationUI extends JPanel implements Observer {
         form.add(new JScrollPane(model));
         List<String> savedAnswers = new ArrayList<>();
         if (original != null) {
-            for (AcceptedAlternative answer : original.getAlternatives()) {
+            for (UC7UC8AcceptedAlternative answer : original.getAlternatives()) {
                 savedAnswers.add(answer.getAnswerText());
             }
         }
@@ -266,7 +266,7 @@ public class UC8TranslationUI extends JPanel implements Observer {
                     }
                 }
                 for (String answer : answers) {
-                    draft.addAlternative(new AcceptedAlternative(0, draft.getQuestionId(),
+                    draft.addAlternative(new UC7UC8AcceptedAlternative(0, draft.getQuestionId(),
                             answer, draft.getAlternatives().size() + 1));
                 }
                 if (original == null) {

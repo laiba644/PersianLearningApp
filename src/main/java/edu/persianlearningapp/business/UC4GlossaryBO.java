@@ -1,6 +1,6 @@
 package edu.persianlearningapp.business;
-import edu.persianlearningapp.DTO.ChapterDTO;
-import edu.persianlearningapp.DTO.GlossaryEntryDTO;
+import edu.persianlearningapp.DTO.UC1ChapterDTO;
+import edu.persianlearningapp.DTO.UC4GlossaryEntryDTO;
 import edu.persianlearningapp.DTO.LearningMode;
 import edu.persianlearningapp.dao.IDALFacade;
 
@@ -41,7 +41,7 @@ public class UC4GlossaryBO implements IUC4GlossaryBO {
 	}
 
 	private void requireNotDuplicate(int chapterId, String word, int ignoreEntryId) {
-	    for (GlossaryEntryDTO e : dal.findGlossaryByChapterId(chapterId)) {
+	    for (UC4GlossaryEntryDTO e : dal.findGlossaryByChapterId(chapterId)) {
 	        if (e.getId() != ignoreEntryId && e.getPersianWord().trim().equals(word)) {
 	            throw new BusinessException(MSG_DUPLICATE_WORD);
 	        }
@@ -98,7 +98,7 @@ public class UC4GlossaryBO implements IUC4GlossaryBO {
         requireChapterExists(chapterId);
         requireNotDuplicate(chapterId, word, 0);
      
-        GlossaryEntryDTO entry = new GlossaryEntryDTO(0, chapterId, word, meaning);
+        UC4GlossaryEntryDTO entry = new UC4GlossaryEntryDTO(0, chapterId, word, meaning);
 
         int id = dal.insert(entry);
         eventSource.publish(new LearningEventDTO(EVENT_ENTRY_ADDED, chapterId));
@@ -116,7 +116,7 @@ public class UC4GlossaryBO implements IUC4GlossaryBO {
 
         requireEntryInChapter(chapterId, entryId);
         requireNotDuplicate(chapterId, word, entryId);
-        GlossaryEntryDTO updated = new GlossaryEntryDTO(entryId, chapterId, word, meaning);
+        UC4GlossaryEntryDTO updated = new UC4GlossaryEntryDTO(entryId, chapterId, word, meaning);
         boolean saved = dal.update(updated);
 
         if (!saved) {
@@ -142,22 +142,22 @@ public class UC4GlossaryBO implements IUC4GlossaryBO {
     }
    
     @Override
-    public List<ChapterDTO> listChapters() {
+    public List<UC1ChapterDTO> listChapters() {
         return dal.findAll();
     }
 
     @Override
-    public List<GlossaryEntryDTO> listForAdmin(int chapterId) {
+    public List<UC4GlossaryEntryDTO> listForAdmin(int chapterId) {
         return dal.findGlossaryByChapterId(chapterId);
     }
 
     @Override
-    public List<GlossaryEntryDTO> listForLearner(int chapterId, LearningMode mode) {
+    public List<UC4GlossaryEntryDTO> listForLearner(int chapterId, LearningMode mode) {
         if (mode == LearningMode.STUDY) {
             return dal.findGlossaryByChapterId(chapterId);
         }
      
-        return new ArrayList<GlossaryEntryDTO>();
+        return new ArrayList<UC4GlossaryEntryDTO>();
     }
 
     private static String trim(String value) {
@@ -187,14 +187,14 @@ public class UC4GlossaryBO implements IUC4GlossaryBO {
         }
     }
     private void requireChapterExists(int chapterId) {
-        ChapterDTO chapter = dal.findById(chapterId);
+        UC1ChapterDTO chapter = dal.findById(chapterId);
         if (chapter == null) {
             throw new BusinessException(MSG_CHAPTER_NOT_FOUND);
         }
     }
     private void requireEntryInChapter(int chapterId, int entryId) {
-        List<GlossaryEntryDTO> entries = dal.findGlossaryByChapterId(chapterId);
-        for (GlossaryEntryDTO e : entries) {
+        List<UC4GlossaryEntryDTO> entries = dal.findGlossaryByChapterId(chapterId);
+        for (UC4GlossaryEntryDTO e : entries) {
             if (e.getId() == entryId) {
                 return; 
             }

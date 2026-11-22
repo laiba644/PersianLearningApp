@@ -6,10 +6,10 @@ import edu.persianlearningapp.dao.*;
 import java.util.List;
 
 public class DALFacade implements IDALFacade {
-    private final ChapterDAO chapters;
-    private final ComponentDAO components;
-    private final ComponentContentDAO content;
-    private final GlossaryDAO glossary;
+    private final IUC1ChapterDAO chapters;
+    private final IUC2ComponentDAO components;
+    private final IUC3ComponentContentDAO content;
+    private final IUC4GlossaryDAO glossary;
     private final IExerciseConfigurationDAO configuration;
     private final IQuestionOrderDAO questionOrder;
     private final IUC5MultipleChoiceDAO mcq;
@@ -17,8 +17,8 @@ public class DALFacade implements IDALFacade {
     private final IUC8TranslationDAO translation;
     private final IUC6VocabularyMatchingDAO vocabularyMatching;
 
-    public DALFacade(ChapterDAO chapters, ComponentDAO components,
-            ComponentContentDAO content, GlossaryDAO glossary,
+    public DALFacade(IUC1ChapterDAO chapters, IUC2ComponentDAO components,
+            IUC3ComponentContentDAO content, IUC4GlossaryDAO glossary,
             IExerciseConfigurationDAO configuration, IQuestionOrderDAO questionOrder,
             IUC5MultipleChoiceDAO mcq, IUC7SentenceCompletionDAO sentenceCompletion,
             IUC8TranslationDAO translation, IUC6VocabularyMatchingDAO vocabularyMatching) {
@@ -35,13 +35,13 @@ public class DALFacade implements IDALFacade {
         this.sentenceCompletion = sentenceCompletion;
         this.translation = translation;
     }
-    public int insert(ChapterDTO value) { 
+    public int insert(UC1ChapterDTO value) { 
     	return chapters.insert(value);
     	}
-    public List<ChapterDTO> findAll() { 
+    public List<UC1ChapterDTO> findAll() { 
     	return chapters.findAll();
     	}
-    public ChapterDTO findById(int id) {
+    public UC1ChapterDTO findById(int id) {
     	return chapters.findById(id); 
     	}
     public boolean updateTitle(int id, String title) {
@@ -50,13 +50,13 @@ public class DALFacade implements IDALFacade {
     public boolean deleteById(int id) { 
     	return chapters.deleteById(id);
     	}
-    public List<ChapterComponentDTO> findComponentsByChapterId(int id) { 
+    public List<UC2ChapterComponentDTO> findComponentsByChapterId(int id) { 
     	return components.findComponentsByChapterId(id); 
     	}
-    public void replaceStructure(int id, List<ChapterComponentDTO> values) { 
+    public void replaceStructure(int id, List<UC2ChapterComponentDTO> values) { 
     	components.replaceStructure(id, values); 
     	}
-    public ComponentContentDTO findContent(int chapterId, int componentId) { 
+    public UC3ComponentContentDTO findContent(int chapterId, int componentId) { 
     	return content.findContent(chapterId, componentId);
     	}
     public boolean saveContent(int chapterId, int componentId, String persian, String urdu) { 
@@ -65,13 +65,13 @@ public class DALFacade implements IDALFacade {
     public boolean deleteContent(int chapterId, int componentId) {
     	return content.deleteContent(chapterId, componentId); 
     	}
-    public List<GlossaryEntryDTO> findGlossaryByChapterId(int id) { 
+    public List<UC4GlossaryEntryDTO> findGlossaryByChapterId(int id) { 
     	return glossary.findGlossaryByChapterId(id);
     	}
-    public int insert(GlossaryEntryDTO value) { 
+    public int insert(UC4GlossaryEntryDTO value) { 
     	return glossary.insert(value); 
     	}
-    public boolean update(GlossaryEntryDTO value) {
+    public boolean update(UC4GlossaryEntryDTO value) {
     	return glossary.update(value);
     	}
     public boolean delete(int chapterId, int entryId) {

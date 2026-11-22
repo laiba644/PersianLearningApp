@@ -12,8 +12,8 @@ import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import edu.persianlearningapp.DTO.ChapterDTO;
-import edu.persianlearningapp.DTO.ChapterComponentDTO;
+import edu.persianlearningapp.DTO.UC1ChapterDTO;
+import edu.persianlearningapp.DTO.UC2ChapterComponentDTO;
 
 public class UC2StructureBOTest {
 
@@ -33,10 +33,10 @@ public class UC2StructureBOTest {
     @Test
     void saveStructureSuccessfully() {
 
-        List<ChapterComponentDTO> components = Arrays.asList(
-                new ChapterComponentDTO(
+        List<UC2ChapterComponentDTO> components = Arrays.asList(
+                new UC2ChapterComponentDTO(
                         0, 1, "LEARNING_OBJECTIVES", 1),
-                new ChapterComponentDTO(
+                new UC2ChapterComponentDTO(
                         0, 1, "EXAMPLES", 2)
         );
 
@@ -52,8 +52,8 @@ public class UC2StructureBOTest {
     @Test
     void saveStructureRejectsUnsupportedComponentType() {
 
-        List<ChapterComponentDTO> components = Arrays.asList(
-                new ChapterComponentDTO(
+        List<UC2ChapterComponentDTO> components = Arrays.asList(
+                new UC2ChapterComponentDTO(
                         0, 1, "INVALID_COMPONENT", 1)
         );
 
@@ -68,8 +68,8 @@ public class UC2StructureBOTest {
     @Test
     void saveStructureRejectsBlankComponentType() {
 
-        List<ChapterComponentDTO> components = Arrays.asList(
-                new ChapterComponentDTO(
+        List<UC2ChapterComponentDTO> components = Arrays.asList(
+                new UC2ChapterComponentDTO(
                         0, 1, "   ", 1)
         );
 
@@ -84,8 +84,8 @@ public class UC2StructureBOTest {
     @Test
     void saveStructureRejectsNullComponent() {
 
-        List<ChapterComponentDTO> components =
-                new ArrayList<ChapterComponentDTO>();
+        List<UC2ChapterComponentDTO> components =
+                new ArrayList<UC2ChapterComponentDTO>();
 
         components.add(null);
 
@@ -100,10 +100,10 @@ public class UC2StructureBOTest {
     @Test
     void saveStructureRejectsDuplicateComponentTypes() {
 
-        List<ChapterComponentDTO> components = Arrays.asList(
-                new ChapterComponentDTO(
+        List<UC2ChapterComponentDTO> components = Arrays.asList(
+                new UC2ChapterComponentDTO(
                         0, 1, "EXAMPLES", 1),
-                new ChapterComponentDTO(
+                new UC2ChapterComponentDTO(
                         0, 1, "examples", 2)
         );
 
@@ -120,8 +120,8 @@ public class UC2StructureBOTest {
     @Test
     void saveStructureRejectsZeroDisplayOrder() {
 
-        List<ChapterComponentDTO> components = Arrays.asList(
-                new ChapterComponentDTO(
+        List<UC2ChapterComponentDTO> components = Arrays.asList(
+                new UC2ChapterComponentDTO(
                         0, 1, "EXAMPLES", 0)
         );
 
@@ -136,8 +136,8 @@ public class UC2StructureBOTest {
     @Test
     void saveStructureRejectsNegativeDisplayOrder() {
 
-        List<ChapterComponentDTO> components = Arrays.asList(
-                new ChapterComponentDTO(
+        List<UC2ChapterComponentDTO> components = Arrays.asList(
+                new UC2ChapterComponentDTO(
                         0, 1, "EXAMPLES", -1)
         );
 
@@ -152,10 +152,10 @@ public class UC2StructureBOTest {
     @Test
     void saveStructureRejectsDuplicateDisplayOrders() {
 
-        List<ChapterComponentDTO> components = Arrays.asList(
-                new ChapterComponentDTO(
+        List<UC2ChapterComponentDTO> components = Arrays.asList(
+                new UC2ChapterComponentDTO(
                         0, 1, "EXAMPLES", 1),
-                new ChapterComponentDTO(
+                new UC2ChapterComponentDTO(
                         0, 1, "LESSON_TEXT", 1)
         );
 
@@ -170,12 +170,12 @@ public class UC2StructureBOTest {
     @Test
     void saveStructureSortsComponentsByDisplayOrder() {
 
-        List<ChapterComponentDTO> components = Arrays.asList(
-                new ChapterComponentDTO(
+        List<UC2ChapterComponentDTO> components = Arrays.asList(
+                new UC2ChapterComponentDTO(
                         0, 1, "EXAMPLES", 3),
-                new ChapterComponentDTO(
+                new UC2ChapterComponentDTO(
                         0, 1, "LESSON_TEXT", 1),
-                new ChapterComponentDTO(
+                new UC2ChapterComponentDTO(
                         0, 1, "LEARNING_OBJECTIVES", 2)
         );
 
@@ -201,8 +201,8 @@ public class UC2StructureBOTest {
     @Test
     void saveStructureRejectsMissingChapter() {
 
-        List<ChapterComponentDTO> components = Arrays.asList(
-                new ChapterComponentDTO(
+        List<UC2ChapterComponentDTO> components = Arrays.asList(
+                new UC2ChapterComponentDTO(
                         0, 99, "EXAMPLES", 1)
         );
 
@@ -219,7 +219,7 @@ public class UC2StructureBOTest {
 
         assertThrows(
                 BusinessException.class,
-                () -> bo.saveStructure(0, new ArrayList<ChapterComponentDTO>())
+                () -> bo.saveStructure(0, new ArrayList<UC2ChapterComponentDTO>())
         );
 
         assertEquals(0, dal.replaceCalls);
@@ -243,14 +243,14 @@ public class UC2StructureBOTest {
     @Test
     void getStructureReturnsExistingComponents() {
 
-        List<ChapterComponentDTO> components = Arrays.asList(
-                new ChapterComponentDTO(
+        List<UC2ChapterComponentDTO> components = Arrays.asList(
+                new UC2ChapterComponentDTO(
                         1, 1, "EXAMPLES", 1)
         );
 
         dal.setStructure(1, components);
 
-        List<ChapterComponentDTO> result =
+        List<UC2ChapterComponentDTO> result =
                 bo.getStructure(1);
 
         assertEquals(1, result.size());
@@ -273,56 +273,56 @@ public class UC2StructureBOTest {
     private static class StructureFakeDALFacade
             extends StubDALFacade {
 
-        private final Map<Integer, ChapterDTO> chapters =
-                new HashMap<Integer, ChapterDTO>();
+        private final Map<Integer, UC1ChapterDTO> chapters =
+                new HashMap<Integer, UC1ChapterDTO>();
 
-        private final Map<Integer, List<ChapterComponentDTO>> structures =
-                new HashMap<Integer, List<ChapterComponentDTO>>();
+        private final Map<Integer, List<UC2ChapterComponentDTO>> structures =
+                new HashMap<Integer, List<UC2ChapterComponentDTO>>();
 
         int replaceCalls = 0;
         int savedChapterId = -1;
 
-        List<ChapterComponentDTO> savedComponents =
-                new ArrayList<ChapterComponentDTO>();
+        List<UC2ChapterComponentDTO> savedComponents =
+                new ArrayList<UC2ChapterComponentDTO>();
 
         void addChapter(int id, String title) {
-            chapters.put(id, new ChapterDTO(id, title));
+            chapters.put(id, new UC1ChapterDTO(id, title));
         }
 
         void setStructure(
                 int chapterId,
-                List<ChapterComponentDTO> components) {
+                List<UC2ChapterComponentDTO> components) {
 
             structures.put(chapterId, components);
         }
 
         @Override
-        public ChapterDTO findById(int chapterId) {
+        public UC1ChapterDTO findById(int chapterId) {
             return chapters.get(chapterId);
         }
 
         @Override
-        public List<ChapterComponentDTO> findComponentsByChapterId(
+        public List<UC2ChapterComponentDTO> findComponentsByChapterId(
                 int chapterId) {
 
-            List<ChapterComponentDTO> result =
+            List<UC2ChapterComponentDTO> result =
                     structures.get(chapterId);
 
             return result == null
-                    ? new ArrayList<ChapterComponentDTO>()
+                    ? new ArrayList<UC2ChapterComponentDTO>()
                     : result;
         }
 
         @Override
         public void replaceStructure(
                 int chapterId,
-                List<ChapterComponentDTO> components) {
+                List<UC2ChapterComponentDTO> components) {
 
             replaceCalls++;
             savedChapterId = chapterId;
 
             savedComponents =
-                    new ArrayList<ChapterComponentDTO>(components);
+                    new ArrayList<UC2ChapterComponentDTO>(components);
 
             structures.put(chapterId, savedComponents);
         }

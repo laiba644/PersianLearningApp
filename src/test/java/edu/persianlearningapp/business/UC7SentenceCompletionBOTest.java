@@ -8,7 +8,7 @@ import java.util.Arrays;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import edu.persianlearningapp.DTO.AcceptedAlternative;
+import edu.persianlearningapp.DTO.UC7UC8AcceptedAlternative;
 import edu.persianlearningapp.DTO.UC7SentenceCompletionQuestionDTO;
 
 class UC7SentenceCompletionBOTest {
@@ -190,7 +190,7 @@ class UC7SentenceCompletionBOTest {
                 );
 
         question.addAlternative(
-                new AcceptedAlternative(0, 0, "   ", 1)
+                new UC7UC8AcceptedAlternative(0, 0, "   ", 1)
         );
 
         assertThrows(
@@ -213,11 +213,11 @@ class UC7SentenceCompletionBOTest {
                 );
 
         question.addAlternative(
-                new AcceptedAlternative(0, 0, "پیدل", 1)
+                new UC7UC8AcceptedAlternative(0, 0, "پیدل", 1)
         );
 
         question.addAlternative(
-                new AcceptedAlternative(0, 0, "پیدل", 2)
+                new UC7UC8AcceptedAlternative(0, 0, "پیدل", 2)
         );
 
         assertThrows(
@@ -240,7 +240,7 @@ class UC7SentenceCompletionBOTest {
                 );
 
         question.setAlternatives(
-                Arrays.asList((AcceptedAlternative) null)
+                Arrays.asList((UC7UC8AcceptedAlternative) null)
         );
 
         assertThrows(
@@ -303,7 +303,7 @@ class UC7SentenceCompletionBOTest {
                 );
 
         question.addAlternative(
-                new AcceptedAlternative(0, 0, "چل کر", 1)
+                new UC7UC8AcceptedAlternative(0, 0, "چل کر", 1)
         );
 
         int id = bo.addQuestion(question);
@@ -324,7 +324,7 @@ class UC7SentenceCompletionBOTest {
                 );
 
         question.addAlternative(
-                new AcceptedAlternative(0, 0, "  چل کر  ", 1)
+                new UC7UC8AcceptedAlternative(0, 0, "  چل کر  ", 1)
         );
 
         bo.addQuestion(question);
@@ -604,11 +604,11 @@ class UC7SentenceCompletionBOTest {
                 );
 
         updated.addAlternative(
-                new AcceptedAlternative(0, 0, "ہمیشہ", 1)
+                new UC7UC8AcceptedAlternative(0, 0, "ہمیشہ", 1)
         );
 
         updated.addAlternative(
-                new AcceptedAlternative(0, 0, "اکثر", 2)
+                new UC7UC8AcceptedAlternative(0, 0, "اکثر", 2)
         );
 
         bo.updateQuestion(updated);

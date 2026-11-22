@@ -1,6 +1,6 @@
 package edu.persianlearningapp.presentation;
 
-import edu.persianlearningapp.DTO.ChapterDTO;
+import edu.persianlearningapp.DTO.UC1ChapterDTO;
 import edu.persianlearningapp.DTO.ExerciseConfigurationDTO;
 import edu.persianlearningapp.DTO.ExerciseTypeEnum;
 import edu.persianlearningapp.business.BusinessException;
@@ -37,7 +37,7 @@ public class ExerciseConfigurationUI extends JPanel implements Observer {
     private final IBusinessFacade businessFacade;
     private final LearningEventSource events;
 
-    private final JComboBox<ChapterDTO> chapterBox = new JComboBox<ChapterDTO>();
+    private final JComboBox<UC1ChapterDTO> chapterBox = new JComboBox<UC1ChapterDTO>();
     private final Map<ExerciseTypeEnum, JCheckBox> choices = new EnumMap<ExerciseTypeEnum, JCheckBox>(ExerciseTypeEnum.class);
     private final JButton saveButton = new JButton("محفوظ کریں");
 
@@ -76,8 +76,8 @@ public class ExerciseConfigurationUI extends JPanel implements Observer {
             public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean selected, boolean focused) {
                 JLabel label = (JLabel) super.getListCellRendererComponent(list, value, index, selected, focused);
 
-                if (value instanceof ChapterDTO) {
-                    ChapterDTO chapter = (ChapterDTO) value;
+                if (value instanceof UC1ChapterDTO) {
+                    UC1ChapterDTO chapter = (UC1ChapterDTO) value;
                     label.setText(chapter.getId() + " | " + chapter.getTitle());
                 }
 
@@ -142,22 +142,22 @@ public class ExerciseConfigurationUI extends JPanel implements Observer {
     }
 
     private void loadChapters(boolean preserveSelection) {
-        ChapterDTO previous = (ChapterDTO) chapterBox.getSelectedItem();
+        UC1ChapterDTO previous = (UC1ChapterDTO) chapterBox.getSelectedItem();
         boolean configurationLoaded = saveButton.isEnabled();
 
         try {
-            List<ChapterDTO> chapters = businessFacade.listChapters();
+            List<UC1ChapterDTO> chapters = businessFacade.listChapters();
             loadingChapters = true;
 
             try {
                 chapterBox.removeAllItems();
 
-                for (ChapterDTO chapter : chapters) {
+                for (UC1ChapterDTO chapter : chapters) {
                     chapterBox.addItem(chapter);
                 }
 
                 if (previous != null) {
-                    for (ChapterDTO chapter : chapters) {
+                    for (UC1ChapterDTO chapter : chapters) {
                         if (chapter.getId() == previous.getId()) {
                             chapterBox.setSelectedItem(chapter);
                             break;
@@ -168,7 +168,7 @@ public class ExerciseConfigurationUI extends JPanel implements Observer {
                 loadingChapters = false;
             }
 
-            ChapterDTO selected = (ChapterDTO) chapterBox.getSelectedItem();
+            UC1ChapterDTO selected = (UC1ChapterDTO) chapterBox.getSelectedItem();
             boolean sameChapter = previous != null && selected != null && previous.getId() == selected.getId();
 
             if (!preserveSelection || !sameChapter || !configurationLoaded) {
@@ -187,7 +187,7 @@ public class ExerciseConfigurationUI extends JPanel implements Observer {
         setChoicesEnabled(false);
         clearChoices();
 
-        ChapterDTO chapter = (ChapterDTO) chapterBox.getSelectedItem();
+        UC1ChapterDTO chapter = (UC1ChapterDTO) chapterBox.getSelectedItem();
 
         if (chapter == null) {
             return;
@@ -214,7 +214,7 @@ public class ExerciseConfigurationUI extends JPanel implements Observer {
     }
 
     private void saveConfiguration() {
-        ChapterDTO chapter = (ChapterDTO) chapterBox.getSelectedItem();
+        UC1ChapterDTO chapter = (UC1ChapterDTO) chapterBox.getSelectedItem();
 
         if (chapter == null) {
             showError("پہلے ایک باب منتخب کریں۔");

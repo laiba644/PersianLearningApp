@@ -6,10 +6,10 @@ We now use one shared database connection. DAO methods must leave it open. They 
 
 | Member | File |
 | --- | --- |
-| Laiba | MySQLChapterDAO.java |
-| Zohaib | MySQLComponentDAO.java |
-| Faseeh | MySQLComponentContentDAO.java |
-| Rabia | MySQLGlossaryDAO.java |
+| Laiba | UC1MySQLChapterDAO.java |
+| Zohaib | UC2MySQLComponentDAO.java |
+| Faseeh | UC3MySQLComponentContentDAO.java |
+| Rabia | UC4MySQLGlossaryDAO.java |
 
 These files are in `edu.persianlearningapp.dao.mysql`.
 

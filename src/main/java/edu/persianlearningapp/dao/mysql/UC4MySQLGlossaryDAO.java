@@ -1,8 +1,8 @@
 package edu.persianlearningapp.dao.mysql;
 
-import edu.persianlearningapp.DTO.GlossaryEntryDTO;
+import edu.persianlearningapp.DTO.UC4GlossaryEntryDTO;
 import edu.persianlearningapp.dao.DataAccessException;
-import edu.persianlearningapp.dao.GlossaryDAO;
+import edu.persianlearningapp.dao.IUC4GlossaryDAO;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -12,7 +12,7 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-public class MySQLGlossaryDAO implements GlossaryDAO {
+public class UC4MySQLGlossaryDAO implements IUC4GlossaryDAO {
 
     private static final String SQL_FIND_BY_CHAPTER =
             "SELECT entry_id, chapter_id, persian_word, urdu_meaning "
@@ -33,15 +33,15 @@ public class MySQLGlossaryDAO implements GlossaryDAO {
             "DELETE FROM glossary_entries "
             + "WHERE entry_id = ? AND chapter_id = ?";
     @Override
-    public List<GlossaryEntryDTO> findGlossaryByChapterId(int chapterId) {
-        List<GlossaryEntryDTO> results = new ArrayList<GlossaryEntryDTO>();
+    public List<UC4GlossaryEntryDTO> findGlossaryByChapterId(int chapterId) {
+        List<UC4GlossaryEntryDTO> results = new ArrayList<UC4GlossaryEntryDTO>();
         try {
             Connection conn = DatabaseConnection.open();
             try (PreparedStatement ps = conn.prepareStatement(SQL_FIND_BY_CHAPTER)) {
                 ps.setInt(1, chapterId);
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
-                        results.add(new GlossaryEntryDTO(rs.getInt("entry_id"),
+                        results.add(new UC4GlossaryEntryDTO(rs.getInt("entry_id"),
                                 rs.getInt("chapter_id"),
                                 rs.getString("persian_word"),
                                 rs.getString("urdu_meaning")));
@@ -56,7 +56,7 @@ public class MySQLGlossaryDAO implements GlossaryDAO {
     }
 
     @Override
-    public int insert(GlossaryEntryDTO entry) {
+    public int insert(UC4GlossaryEntryDTO entry) {
         try {
             Connection conn = DatabaseConnection.open();
             try (PreparedStatement ps = conn.prepareStatement(
@@ -79,7 +79,7 @@ public class MySQLGlossaryDAO implements GlossaryDAO {
     }
 
     @Override
-    public boolean update(GlossaryEntryDTO entry) {
+    public boolean update(UC4GlossaryEntryDTO entry) {
         try {
             Connection conn = DatabaseConnection.open();
             try (PreparedStatement ps = conn.prepareStatement(SQL_UPDATE)) {

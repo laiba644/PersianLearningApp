@@ -1,7 +1,7 @@
 
 package edu.persianlearningapp.dao.mysql;
 
-import edu.persianlearningapp.DTO.AcceptedAlternative;
+import edu.persianlearningapp.DTO.UC7UC8AcceptedAlternative;
 import edu.persianlearningapp.DTO.UC7SentenceCompletionQuestionDTO;
 import edu.persianlearningapp.dao.DataAccessException;
 import edu.persianlearningapp.dao.IUC7SentenceCompletionDAO;
@@ -310,11 +310,11 @@ public class UC7MySQLSentenceCompletionDAO
                 results.getInt("display_order"));
     }
 
-    private List<AcceptedAlternative> findAlternatives(
+    private List<UC7UC8AcceptedAlternative> findAlternatives(
             Connection connection, int questionId) throws SQLException {
 
-        List<AcceptedAlternative> alternatives =
-                new ArrayList<AcceptedAlternative>();
+        List<UC7UC8AcceptedAlternative> alternatives =
+                new ArrayList<UC7UC8AcceptedAlternative>();
 
         try (PreparedStatement statement =
                 connection.prepareStatement(SQL_FIND_ALTERNATIVES)) {
@@ -323,7 +323,7 @@ public class UC7MySQLSentenceCompletionDAO
 
             try (ResultSet results = statement.executeQuery()) {
                 while (results.next()) {
-                    alternatives.add(new AcceptedAlternative(
+                    alternatives.add(new UC7UC8AcceptedAlternative(
                             results.getInt("alternative_id"),
                             results.getInt("question_id"),
                             results.getString("answer_text"),
@@ -398,7 +398,7 @@ public class UC7MySQLSentenceCompletionDAO
     private void insertAlternatives(
             Connection connection,
             int questionId,
-            List<AcceptedAlternative> alternatives) throws SQLException {
+            List<UC7UC8AcceptedAlternative> alternatives) throws SQLException {
 
         if (alternatives == null || alternatives.isEmpty()) {
             return;
@@ -408,7 +408,7 @@ public class UC7MySQLSentenceCompletionDAO
                 connection.prepareStatement(SQL_INSERT_ALTERNATIVE)) {
 
             for (int index = 0; index < alternatives.size(); index++) {
-                AcceptedAlternative alternative = alternatives.get(index);
+                UC7UC8AcceptedAlternative alternative = alternatives.get(index);
 
                 statement.setInt(1, questionId);
                 statement.setString(2, alternative.getAnswerText());

@@ -6,7 +6,7 @@ import java.util.List;
 public class UC8TranslationQuestionDTO extends ExerciseQuestionDTO {
 
     private String modelTranslation;
-    private List<AcceptedAlternative> alternatives;
+    private List<UC7UC8AcceptedAlternative> alternatives;
 
     public UC8TranslationQuestionDTO(int questionId, int chapterId,
             String sourceText, String modelTranslation,
@@ -17,7 +17,7 @@ public class UC8TranslationQuestionDTO extends ExerciseQuestionDTO {
                 sourceText, displayOrder);
 
         this.modelTranslation = modelTranslation;
-        this.alternatives = new ArrayList<AcceptedAlternative>();
+        this.alternatives = new ArrayList<UC7UC8AcceptedAlternative>();
     }
 
     public String getSourceText() {
@@ -36,26 +36,26 @@ public class UC8TranslationQuestionDTO extends ExerciseQuestionDTO {
         this.modelTranslation = modelTranslation;
     }
 
-    public List<AcceptedAlternative> getAlternatives() {
+    public List<UC7UC8AcceptedAlternative> getAlternatives() {
         return alternatives;
     }
 
-    public void setAlternatives(List<AcceptedAlternative> alternatives) {
+    public void setAlternatives(List<UC7UC8AcceptedAlternative> alternatives) {
         if (alternatives == null) {
-            this.alternatives = new ArrayList<AcceptedAlternative>();
+            this.alternatives = new ArrayList<UC7UC8AcceptedAlternative>();
         } else {
             this.alternatives =
-                    new ArrayList<AcceptedAlternative>(alternatives);
+                    new ArrayList<UC7UC8AcceptedAlternative>(alternatives);
         }
     }
 
-    public void addAlternative(AcceptedAlternative alternative) {
+    public void addAlternative(UC7UC8AcceptedAlternative alternative) {
         if (alternative != null) {
             alternatives.add(alternative);
         }
     }
 
-    public void removeAlternative(AcceptedAlternative alternative) {
+    public void removeAlternative(UC7UC8AcceptedAlternative alternative) {
         alternatives.remove(alternative);
     }
 }

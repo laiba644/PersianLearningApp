@@ -8,7 +8,7 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import edu.persianlearningapp.DTO.ChapterDTO;
+import edu.persianlearningapp.DTO.UC1ChapterDTO;
 import edu.persianlearningapp.observer.LearningEventSource;
 import edu.persianlearningapp.observer.Observable;
 import edu.persianlearningapp.observer.Observer;
@@ -97,7 +97,7 @@ public class UC1ChapterBOTest {
         dal.addChapter(1, "Chapter One");
         dal.addChapter(2, "Chapter Two");
 
-        List<ChapterDTO> chapters = chapterBO.listChapters();
+        List<UC1ChapterDTO> chapters = chapterBO.listChapters();
 
         assertEquals(2, chapters.size());
         assertEquals("Chapter One", chapters.get(0).getTitle());
@@ -108,7 +108,7 @@ public class UC1ChapterBOTest {
     public void getChapterReturnsChapterWhenItExists() {
         dal.addChapter(5, "Existing Chapter");
 
-        ChapterDTO result = chapterBO.getChapter(5);
+        UC1ChapterDTO result = chapterBO.getChapter(5);
 
         assertEquals(5, result.getId());
         assertEquals("Existing Chapter", result.getTitle());
@@ -121,7 +121,7 @@ public class UC1ChapterBOTest {
 
     @Test
     public void renameChapterRejectsBlankTitleAndKeepsOldTitle() {
-        ChapterDTO existing = dal.addChapter(3, "Original Title");
+        UC1ChapterDTO existing = dal.addChapter(3, "Original Title");
 
         assertThrows(BusinessException.class,
                 () -> chapterBO.renameChapter(3, "   "));
@@ -184,25 +184,25 @@ public class UC1ChapterBOTest {
      * It records chapter operations and does not use MySQL.
      */
     private static class RecordingDAL extends StubDALFacade {
-        private final List<ChapterDTO> chapters = new ArrayList<ChapterDTO>();
-        private ChapterDTO insertedChapter;
+        private final List<UC1ChapterDTO> chapters = new ArrayList<UC1ChapterDTO>();
+        private UC1ChapterDTO insertedChapter;
         private int insertCalls;
         private int updateCalls;
         private int deleteCalls;
 
         @Override
-        public int insert(ChapterDTO chapter) {
+        public int insert(UC1ChapterDTO chapter) {
             insertCalls++;
             insertedChapter = chapter;
             return 1;
         }
         @Override
-        public List<ChapterDTO> findAll() {
-            return new ArrayList<ChapterDTO>(chapters);
+        public List<UC1ChapterDTO> findAll() {
+            return new ArrayList<UC1ChapterDTO>(chapters);
         }
         @Override
-        public ChapterDTO findById(int chapterId) {
-            for (ChapterDTO chapter : chapters) {
+        public UC1ChapterDTO findById(int chapterId) {
+            for (UC1ChapterDTO chapter : chapters) {
                 if (chapter.getId() == chapterId) {
                     return chapter;
                 }
@@ -215,7 +215,7 @@ public class UC1ChapterBOTest {
             if (failUpdate) {
                 return false;
             }
-            ChapterDTO chapter = findById(chapterId);
+            UC1ChapterDTO chapter = findById(chapterId);
             if (chapter == null) {
                 return false;
             }
@@ -225,18 +225,18 @@ public class UC1ChapterBOTest {
         @Override
         public boolean deleteById(int chapterId) {
             deleteCalls++;
-            ChapterDTO chapter = findById(chapterId);
+            UC1ChapterDTO chapter = findById(chapterId);
             return chapter != null && chapters.remove(chapter);
         }
-        private ChapterDTO addChapter(int id, String title) {
-            ChapterDTO chapter = new ChapterDTO(id, title);
+        private UC1ChapterDTO addChapter(int id, String title) {
+            UC1ChapterDTO chapter = new UC1ChapterDTO(id, title);
             chapters.add(chapter);
             return chapter;
         }
         private boolean failUpdate;
         @Override
         public boolean existsByTitleExceptId(String title, int excludedChapterId) {
-            for (ChapterDTO chapter : chapters) {
+            for (UC1ChapterDTO chapter : chapters) {
                 if (chapter.getId() != excludedChapterId && title.equals(chapter.getTitle())) {
                     return true;
                 }
@@ -285,7 +285,7 @@ public class UC1ChapterBOTest {
 
     @Test
     public void renameChapterRejectsTitleUsedByAnotherChapter() {
-        ChapterDTO existing = dal.addChapter(3, "پرانا عنوان");
+        UC1ChapterDTO existing = dal.addChapter(3, "پرانا عنوان");
         dal.addChapter(4, "دوسرا باب");
         assertThrows(BusinessException.class,() -> chapterBO.renameChapter(3, "دوسرا باب"));
         assertEquals("پرانا عنوان", existing.getTitle());
@@ -295,7 +295,7 @@ public class UC1ChapterBOTest {
 
     @Test
     public void renameChapterReportsFailedDaoUpdateWithoutPublishingEvent() {
-        ChapterDTO existing = dal.addChapter(3, "پرانا عنوان");
+        UC1ChapterDTO existing = dal.addChapter(3, "پرانا عنوان");
         dal.failUpdate = true;
         assertThrows(BusinessException.class,() -> chapterBO.renameChapter(3, "نیا عنوان"));
         assertEquals("پرانا عنوان", existing.getTitle());

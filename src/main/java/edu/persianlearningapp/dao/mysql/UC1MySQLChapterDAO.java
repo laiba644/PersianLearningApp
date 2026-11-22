@@ -1,7 +1,7 @@
 package edu.persianlearningapp.dao.mysql;
 
-import edu.persianlearningapp.DTO.ChapterDTO;
-import edu.persianlearningapp.dao.ChapterDAO;
+import edu.persianlearningapp.DTO.UC1ChapterDTO;
+import edu.persianlearningapp.dao.IUC1ChapterDAO;
 import edu.persianlearningapp.dao.DataAccessException;
 
 import java.sql.Connection;
@@ -12,7 +12,7 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-public class MySQLChapterDAO implements ChapterDAO {
+public class UC1MySQLChapterDAO implements IUC1ChapterDAO {
     private static final String INSERT_CHAPTER =
             "INSERT INTO chapters (title) VALUES (?)";
     private static final String FIND_ALL_CHAPTERS =
@@ -26,7 +26,7 @@ public class MySQLChapterDAO implements ChapterDAO {
     private static final String DELETE_CHAPTER =
             "DELETE FROM chapters WHERE chapter_id = ?";
     @Override
-    public int insert(ChapterDTO chapter) {
+    public int insert(UC1ChapterDTO chapter) {
         try {
             Connection connection = DatabaseConnection.open();
             try (PreparedStatement statement = connection.prepareStatement(
@@ -46,8 +46,8 @@ public class MySQLChapterDAO implements ChapterDAO {
     }
 
     @Override
-    public List<ChapterDTO> findAll() {
-        List<ChapterDTO> chapters = new ArrayList<ChapterDTO>();
+    public List<UC1ChapterDTO> findAll() {
+        List<UC1ChapterDTO> chapters = new ArrayList<UC1ChapterDTO>();
         try {
             Connection connection = DatabaseConnection.open();
             try (PreparedStatement statement = connection.prepareStatement(FIND_ALL_CHAPTERS);
@@ -62,7 +62,7 @@ public class MySQLChapterDAO implements ChapterDAO {
         }
     }
     @Override
-    public ChapterDTO findById(int chapterId) {
+    public UC1ChapterDTO findById(int chapterId) {
         try {
             Connection connection = DatabaseConnection.open();
             try (PreparedStatement statement = connection.prepareStatement(FIND_CHAPTER_BY_ID)) {
@@ -136,8 +136,8 @@ public class MySQLChapterDAO implements ChapterDAO {
         	throw new DataAccessException("Could not check the chapter title.", e);
         }
     }
-    private ChapterDTO readChapter(ResultSet results) throws SQLException {
-        ChapterDTO chapter = new ChapterDTO(results.getInt("chapter_id"),results.getString("title"));
+    private UC1ChapterDTO readChapter(ResultSet results) throws SQLException {
+        UC1ChapterDTO chapter = new UC1ChapterDTO(results.getInt("chapter_id"),results.getString("title"));
         chapter.setCreatedAt(results.getTimestamp("created_at"));
         chapter.setUpdatedAt(results.getTimestamp("updated_at"));
         return chapter;
