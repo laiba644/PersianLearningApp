@@ -1,14 +1,13 @@
 package edu.persianlearningapp.business;
 
-import edu.persianlearningapp.DTO.UC6MatchingPair;
-import edu.persianlearningapp.DTO.UC6VocabularyMatchingQuestion;
+import edu.persianlearningapp.DTO.UC6MatchingPairDTO;
+import edu.persianlearningapp.DTO.UC6VocabularyMatchingQuestionDTO;
 import edu.persianlearningapp.dao.IDALFacade;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class UC6VocabularyMatchingBO {
-
+public class UC6VocabularyMatchingBO implements IUC6VocabularyMatchingBO {
     private final IDALFacade dal;
 
     static final int MIN_PAIRS = 2;
@@ -37,38 +36,38 @@ public class UC6VocabularyMatchingBO {
         this.dal = dal;
     }
 
-    public List<UC6VocabularyMatchingQuestion> listQuestions(int chapterId) {
+    public List<UC6VocabularyMatchingQuestionDTO> listQuestions(int chapterId) {
         requireExistingChapter(chapterId);
         return dal.findVocabularyMatchingByChapterId(chapterId);
     }
 
-    public UC6VocabularyMatchingQuestion getQuestion(int chapterId, int questionId) {
+    public UC6VocabularyMatchingQuestionDTO getQuestion(int chapterId, int questionId) {
         requireExistingChapter(chapterId);
         return requireExistingQuestion(chapterId, questionId);
     }
 
     public int addQuestion(int chapterId, String prompt,
-            List<UC6MatchingPair> pairs) {
+            List<UC6MatchingPairDTO> pairs) {
         requireExistingChapter(chapterId);
         String cleanPrompt = validatePrompt(prompt);
-        List<UC6MatchingPair> cleanPairs = validateAndCleanPairs(pairs);
+        List<UC6MatchingPairDTO> cleanPairs = validateAndCleanPairs(pairs);
 
-        UC6VocabularyMatchingQuestion question =
-                new UC6VocabularyMatchingQuestion(0, chapterId, cleanPrompt, 0);
+        UC6VocabularyMatchingQuestionDTO question =
+                new UC6VocabularyMatchingQuestionDTO(0, chapterId, cleanPrompt, 0);
         question.setPairs(cleanPairs);
         return dal.insertVocabularyMatching(question);
     }
 
     public void editQuestion(int chapterId, int questionId, String prompt,
-            List<UC6MatchingPair> pairs) {
+            List<UC6MatchingPairDTO> pairs) {
         requireExistingChapter(chapterId);
         String cleanPrompt = validatePrompt(prompt);
-        List<UC6MatchingPair> cleanPairs = validateAndCleanPairs(pairs);
-        UC6VocabularyMatchingQuestion existing =
+        List<UC6MatchingPairDTO> cleanPairs = validateAndCleanPairs(pairs);
+        UC6VocabularyMatchingQuestionDTO existing =
                 requireExistingQuestion(chapterId, questionId);
 
-        UC6VocabularyMatchingQuestion updated =
-                new UC6VocabularyMatchingQuestion(questionId, chapterId,
+        UC6VocabularyMatchingQuestionDTO updated =
+                new UC6VocabularyMatchingQuestionDTO(questionId, chapterId,
                         cleanPrompt, existing.getDisplayOrder());
         updated.setPairs(cleanPairs);
         if (!dal.updateVocabularyMatching(updated)) {
@@ -96,9 +95,9 @@ public class UC6VocabularyMatchingBO {
         }
     }
 
-    private UC6VocabularyMatchingQuestion requireExistingQuestion(
+    private UC6VocabularyMatchingQuestionDTO requireExistingQuestion(
             int chapterId, int questionId) {
-        UC6VocabularyMatchingQuestion question =
+        UC6VocabularyMatchingQuestionDTO question =
                 dal.findVocabularyMatchingById(chapterId, questionId);
         if (question == null) {
             throw new BusinessException(MSG_QUESTION_NOT_FOUND);
@@ -114,15 +113,15 @@ public class UC6VocabularyMatchingBO {
         return clean;
     }
 
-    private static List<UC6MatchingPair> validateAndCleanPairs(
-            List<UC6MatchingPair> pairs) {
+    private static List<UC6MatchingPairDTO> validateAndCleanPairs(
+            List<UC6MatchingPairDTO> pairs) {
         if (pairs == null || pairs.size() < MIN_PAIRS) {
             throw new BusinessException(MSG_TOO_FEW_PAIRS);
         }
 
-        List<UC6MatchingPair> cleaned = new ArrayList<UC6MatchingPair>();
+        List<UC6MatchingPairDTO> cleaned = new ArrayList<UC6MatchingPairDTO>();
         for (int i = 0; i < pairs.size(); i++) {
-            UC6MatchingPair pair = pairs.get(i);
+            UC6MatchingPairDTO pair = pairs.get(i);
             String left = (pair == null || pair.getLeftText() == null)
                     ? "" : pair.getLeftText().trim();
             String right = (pair == null || pair.getRightText() == null)
@@ -130,13 +129,13 @@ public class UC6VocabularyMatchingBO {
             if (left.isEmpty() || right.isEmpty()) {
                 throw new BusinessException(incompletePairMessage(i + 1));
             }
-            cleaned.add(new UC6MatchingPair(0, left, right, i + 1));
+            cleaned.add(new UC6MatchingPairDTO(0, left, right, i + 1));
         }
 
         for (int i = 0; i < cleaned.size(); i++) {
             for (int j = 0; j < i; j++) {
-                UC6MatchingPair earlier = cleaned.get(j);
-                UC6MatchingPair later = cleaned.get(i);
+                UC6MatchingPairDTO earlier = cleaned.get(j);
+                UC6MatchingPairDTO later = cleaned.get(i);
                 boolean sameLeft = earlier.getLeftText().equals(later.getLeftText());
                 boolean sameRight = earlier.getRightText().equals(later.getRightText());
                 if (sameLeft && sameRight) {

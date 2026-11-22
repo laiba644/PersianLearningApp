@@ -1,8 +1,9 @@
 package edu.persianlearningapp.presentation;
 
 import edu.persianlearningapp.DTO.ChapterDTO;
-import edu.persianlearningapp.DTO.UC6MatchingPair;
-import edu.persianlearningapp.DTO.UC6VocabularyMatchingQuestion;
+import edu.persianlearningapp.DTO.GlossaryEntryDTO;
+import edu.persianlearningapp.DTO.UC6MatchingPairDTO;
+import edu.persianlearningapp.DTO.UC6VocabularyMatchingQuestionDTO;
 import edu.persianlearningapp.business.BusinessException;
 import edu.persianlearningapp.business.IBusinessFacade;
 import edu.persianlearningapp.dao.DataAccessException;
@@ -40,6 +41,8 @@ public class UC6VocabularyMatchingUI extends JPanel {
     private static final String MSG_DB_ERROR =
             "ڈیٹا بیس میں خرابی ہے۔ براہ کرم دوبارہ کوشش کریں۔";
     private static final String LBL_ADD         = "اضافہ کریں";
+    private static final String LBL_EDIT        = "ترمیم کریں";
+    private static final String LBL_DELETE      = "حذف کریں";
     private static final String LBL_SAVE        = "محفوظ کریں";
     private static final String LBL_CANCEL      = "منسوخ کریں";
     private static final String LBL_PROMPT      = "ہدایت:";
@@ -47,11 +50,19 @@ public class UC6VocabularyMatchingUI extends JPanel {
     private static final String LBL_REMOVE_PAIR = "جوڑا ہٹائیں";
     private static final String LBL_UP          = "اوپر";
     private static final String LBL_DOWN        = "نیچے";
+    private static final String LBL_FROM_GLOSSARY = "لغت سے منتخب کریں";
     private static final String TITLE_ADD_FORM  = "نیا سوال شامل کریں";
+    private static final String TITLE_EDIT_FORM = "سوال میں ترمیم کریں";
+    private static final String TITLE_GLOSSARY  = "لغت سے لفظ منتخب کریں";
+    private static final String TITLE_CONFIRM_DELETE = "حذف کی تصدیق";
     private static final String MSG_NO_CHAPTER  =
             "براہ کرم پہلے ایک باب منتخب کریں۔";
     private static final String MSG_NO_PAIR_SELECTED =
-            "براہ کرم پہلے ایک جوڑا منتخب کریں۔";	
+            "براہ کرم پہلے ایک جوڑا منتخب کریں۔";
+    private static final String MSG_NO_SELECTION =
+            "براہ کرم پہلے ایک سوال منتخب کریں۔";
+    private static final String MSG_NO_GLOSSARY =
+            "اس باب کی لغت میں کوئی اندراج موجود نہیں۔";
 
     private final IBusinessFacade businessFacade;
     private final JComboBox<ChapterDTO> chapterBox;
@@ -63,8 +74,12 @@ public class UC6VocabularyMatchingUI extends JPanel {
     private final JTable pairTable;
     private final Font rtlFont;
 
-    private List<UC6VocabularyMatchingQuestion> currentQuestions =
-            new ArrayList<UC6VocabularyMatchingQuestion>();
+    private JButton addBtn;
+    private JButton editBtn;
+    private JButton deleteBtn;
+
+    private List<UC6VocabularyMatchingQuestionDTO> currentQuestions =
+            new ArrayList<UC6VocabularyMatchingQuestionDTO>();
 
     public UC6VocabularyMatchingUI(IBusinessFacade businessFacade) {
         this.businessFacade = businessFacade;
@@ -98,8 +113,13 @@ public class UC6VocabularyMatchingUI extends JPanel {
         add(buildCenterPanel(), BorderLayout.CENTER);
         add(buildSouthPanel(), BorderLayout.SOUTH);
 
+        updateButtons();
         loadChapters();
     }
+
+    // ------------------------------------------------------------------
+    // Layout
+    // ------------------------------------------------------------------
 
     private JPanel buildNorthPanel() {
         JPanel north = new JPanel(new FlowLayout(FlowLayout.RIGHT));
@@ -144,6 +164,46 @@ public class UC6VocabularyMatchingUI extends JPanel {
         return split;
     }
 
+    private JPanel buildSouthPanel() {
+        JPanel south = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 4));
+        south.setComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
+
+        addBtn = newButton(LBL_ADD);
+        editBtn = newButton(LBL_EDIT);
+        deleteBtn = newButton(LBL_DELETE);
+        
+        addBtn.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                handleAdd();
+            }
+        });
+        editBtn.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                handleEdit();
+            }
+        });
+        deleteBtn.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                handleDelete();
+            }
+        });
+        
+
+        south.add(addBtn);
+        south.add(editBtn);
+        south.add(deleteBtn);
+        return south;
+    }
+
+    private JButton newButton(String text) {
+        JButton b = new JButton(text);
+        b.setFont(rtlFont);
+        return b;
+    }
+
     private JTable buildQuestionTable() {
         JTable table = new JTable(questionModel);
         table.setFont(rtlFont);
@@ -160,6 +220,7 @@ public class UC6VocabularyMatchingUI extends JPanel {
         table.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
                 showPairsOfSelection();
+                updateButtons();
             }
         });
 
@@ -217,6 +278,10 @@ public class UC6VocabularyMatchingUI extends JPanel {
         return box;
     }
 
+    // ------------------------------------------------------------------
+    // Loading data
+    // ------------------------------------------------------------------
+
     private void loadChapters() {
         int keepId = currentChapterId();
         loadingChapters = true;
@@ -246,14 +311,15 @@ public class UC6VocabularyMatchingUI extends JPanel {
 
         questionModel.setRowCount(0);
         pairModel.setRowCount(0);
-        currentQuestions = new ArrayList<UC6VocabularyMatchingQuestion>();
+        currentQuestions = new ArrayList<UC6VocabularyMatchingQuestionDTO>();
         if (chapterId <= 0) {
+            updateButtons();
             return;
         }
 
         try {
             currentQuestions = businessFacade.listVocabularyMatchingQuestions(chapterId);
-            for (UC6VocabularyMatchingQuestion q : currentQuestions) {
+            for (UC6VocabularyMatchingQuestionDTO q : currentQuestions) {
                 questionModel.addRow(new Object[]{
                     q.getQuestionId(),
                     q.getDisplayOrder(),
@@ -266,6 +332,7 @@ public class UC6VocabularyMatchingUI extends JPanel {
         } catch (DataAccessException ex) {
             showError(MSG_DB_ERROR);
         }
+        updateButtons();
     }
 
     private void showPairsOfSelection() {
@@ -274,28 +341,36 @@ public class UC6VocabularyMatchingUI extends JPanel {
         if (row < 0 || row >= currentQuestions.size()) {
             return;
         }
-        for (UC6MatchingPair pair : currentQuestions.get(row).getPairs()) {
+        for (UC6MatchingPairDTO pair : currentQuestions.get(row).getPairs()) {
             pairModel.addRow(new Object[]{
                 pair.getLeftText(),
                 pair.getRightText()
             });
         }
     }
-    private JPanel buildSouthPanel() {
-        JPanel south = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 4));
-        south.setComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
 
-        JButton addBtn = new JButton(LBL_ADD);
-        addBtn.setFont(rtlFont);
-        addBtn.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                handleAdd();
-            }
-        });
-        south.add(addBtn);
-        return south;
+    private void updateButtons() {
+        if (addBtn == null) {
+            return;
+        }
+        int row = questionTable.getSelectedRow();
+        boolean hasRow = row >= 0 && row < currentQuestions.size();
+        addBtn.setEnabled(currentChapterId() > 0);
+        editBtn.setEnabled(hasRow);
+        deleteBtn.setEnabled(hasRow);
     }
+
+    private UC6VocabularyMatchingQuestionDTO selectedQuestion() {
+        int row = questionTable.getSelectedRow();
+        if (row < 0 || row >= currentQuestions.size()) {
+            return null;
+        }
+        return currentQuestions.get(row);
+    }
+
+    // ------------------------------------------------------------------
+    // Add / edit / delete / reorder questions
+    // ------------------------------------------------------------------
 
     private void handleAdd() {
         int chapterId = currentChapterId();
@@ -303,12 +378,106 @@ public class UC6VocabularyMatchingUI extends JPanel {
             showError(MSG_NO_CHAPTER);
             return;
         }
-        showQuestionForm(chapterId);
+        showQuestionForm(chapterId, null);
     }
 
-    private void showQuestionForm(final int chapterId) {
+    private void handleEdit() {
+        int chapterId = currentChapterId();
+        UC6VocabularyMatchingQuestionDTO selected = selectedQuestion();
+        if (selected == null) {
+            showError(MSG_NO_SELECTION);
+            return;
+        }
+        showQuestionForm(chapterId, selected);
+    }
+
+    private void handleDelete() {
+        int chapterId = currentChapterId();
+        UC6VocabularyMatchingQuestionDTO selected = selectedQuestion();
+        if (selected == null) {
+            showError(MSG_NO_SELECTION);
+            return;
+        }
+
+        int pairCount = selected.getPairs().size();
+        JLabel message = new JLabel("<html><div style='text-align:right'>"
+                + "کیا آپ واقعی اس سوال کو حذف کرنا چاہتے ہیں؟<br>"
+                + "اس کے ساتھ اس کے " + pairCount
+                + " جوڑے بھی حذف ہو جائیں گے۔</div></html>");
+        message.setFont(rtlFont);
+        message.setComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
+
+        Object[] options = {LBL_DELETE, LBL_CANCEL};
+        int choice = JOptionPane.showOptionDialog(this, message,
+                TITLE_CONFIRM_DELETE, JOptionPane.DEFAULT_OPTION,
+                JOptionPane.WARNING_MESSAGE, null, options, options[1]);
+        boolean confirmed = (choice == 0);
+        if (!confirmed) {
+            return;
+        }
+
+        try {
+            businessFacade.deleteVocabularyMatchingQuestion(
+                    chapterId, selected.getQuestionId(), true);
+        } catch (BusinessException ex) {
+            showError(ex.getMessage());
+        } catch (DataAccessException ex) {
+            showError(MSG_DB_ERROR);
+        }
+        refreshTable();
+    }
+
+    /**
+     * Move the selected question up (-1) or down (+1) among this type's
+     * questions. The chapter-wide order (shared with other question types)
+     * is read first and only the two neighbours swap places.
+     */
+    private void handleMove(int direction) {
+        int chapterId = currentChapterId();
+        int row = questionTable.getSelectedRow();
+        int targetRow = row + direction;
+        if (row < 0 || row >= currentQuestions.size()
+                || targetRow < 0 || targetRow >= currentQuestions.size()) {
+            return;
+        }
+        int movingId = currentQuestions.get(row).getQuestionId();
+        int neighbourId = currentQuestions.get(targetRow).getQuestionId();
+
+        try {
+            List<Integer> order =
+                    new ArrayList<Integer>(businessFacade.getQuestionOrder(chapterId));
+            int movingIndex = order.indexOf(movingId);
+            int neighbourIndex = order.indexOf(neighbourId);
+            if (movingIndex < 0 || neighbourIndex < 0) {
+                refreshTable();
+                return;
+            }
+            order.set(movingIndex, neighbourId);
+            order.set(neighbourIndex, movingId);
+            businessFacade.saveQuestionOrder(chapterId, order);
+        } catch (BusinessException ex) {
+            showError(ex.getMessage());
+            return;
+        } catch (DataAccessException ex) {
+            showError(MSG_DB_ERROR);
+            return;
+        }
+        refreshTable();
+        if (targetRow < questionTable.getRowCount()) {
+            questionTable.setRowSelectionInterval(targetRow, targetRow);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Add / edit form
+    // ------------------------------------------------------------------
+
+    /** existing == null means a new question; otherwise edit that question. */
+    private void showQuestionForm(final int chapterId,
+            final UC6VocabularyMatchingQuestionDTO existing) {
         Window owner = SwingUtilities.getWindowAncestor(this);
-        final JDialog dialog = new JDialog(owner, TITLE_ADD_FORM,
+        final JDialog dialog = new JDialog(owner,
+                existing == null ? TITLE_ADD_FORM : TITLE_EDIT_FORM,
                 Dialog.ModalityType.APPLICATION_MODAL);
         dialog.setLayout(new BorderLayout(6, 6));
         ((JComponent) dialog.getContentPane())
@@ -326,27 +495,60 @@ public class UC6VocabularyMatchingUI extends JPanel {
         promptRow.add(promptField, BorderLayout.CENTER);
         dialog.add(promptRow, BorderLayout.NORTH);
 
-        // --- editable pairs table (starts with two empty rows) ---
+        // --- editable pairs table ---
         final DefaultTableModel formModel = new DefaultTableModel(
-                new Object[]{HDR_LEFT, HDR_RIGHT}, 0);
-        formModel.addRow(new Object[]{"", ""});
-        formModel.addRow(new Object[]{"", ""});
+                new Object[]{HDR_LEFT, HDR_RIGHT}, 0) {
 
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public boolean isCellEditable(int row, int col) {
+                return true;
+            }
+        };
+        if (existing == null) {
+            formModel.addRow(new Object[]{"", ""});
+            formModel.addRow(new Object[]{"", ""});
+        } else {
+            promptField.setText(existing.getPrompt());
+            for (UC6MatchingPairDTO pair : existing.getPairs()) {
+                formModel.addRow(new Object[]{pair.getLeftText(), pair.getRightText()});
+            }
+        }
         final JTable formTable = new JTable(formModel);
+
         formTable.setFont(rtlFont);
         formTable.setRowHeight(45);
+
+        formTable.setEnabled(true);
+        formTable.setCellSelectionEnabled(true);
+        formTable.setRowSelectionAllowed(true);
+        formTable.setColumnSelectionAllowed(false);
+
+        formTable.setFillsViewportHeight(false);
+        formTable.setSelectionMode(
+            ListSelectionModel.SINGLE_SELECTION
+        );
+
         formTable.getTableHeader().setFont(rtlFont);
-        formTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+
+        formTable.setComponentOrientation(
+            ComponentOrientation.RIGHT_TO_LEFT
+        );
+
+        formTable.getTableHeader().setComponentOrientation(
+            ComponentOrientation.RIGHT_TO_LEFT
+        );
         dialog.add(new JScrollPane(formTable), BorderLayout.CENTER);
 
         // --- buttons ---
         JButton addPairBtn = new JButton(LBL_ADD_PAIR);
         JButton removePairBtn = new JButton(LBL_REMOVE_PAIR);
-        JButton upBtn = new JButton(LBL_UP);
-        JButton downBtn = new JButton(LBL_DOWN);
+        JButton glossaryBtn = new JButton(LBL_FROM_GLOSSARY);
         JButton saveBtn = new JButton(LBL_SAVE);
         JButton cancelBtn = new JButton(LBL_CANCEL);
-        JButton[] all = {addPairBtn, removePairBtn, upBtn, downBtn, saveBtn, cancelBtn};
+        JButton[] all = {addPairBtn, removePairBtn,
+                glossaryBtn, saveBtn, cancelBtn};
         for (JButton b : all) {
             b.setFont(rtlFont);
         }
@@ -368,39 +570,35 @@ public class UC6VocabularyMatchingUI extends JPanel {
             formModel.removeRow(row);
         });
 
-        upBtn.addActionListener(e -> {
-            stopEditing(formTable);
-            int row = formTable.getSelectedRow();
-            if (row > 0) {
-                formModel.moveRow(row, row, row - 1);
-                formTable.setRowSelectionInterval(row - 1, row - 1);
-            }
-        });
+       
 
-        downBtn.addActionListener(e -> {
+        glossaryBtn.addActionListener(e -> {
             stopEditing(formTable);
-            int row = formTable.getSelectedRow();
-            if (row >= 0 && row < formModel.getRowCount() - 1) {
-                formModel.moveRow(row, row, row + 1);
-                formTable.setRowSelectionInterval(row + 1, row + 1);
-            }
+            pickFromGlossary(dialog, chapterId, formModel);
         });
 
         saveBtn.addActionListener(e -> {
             stopEditing(formTable);
-            List<UC6MatchingPair> pairs = new ArrayList<UC6MatchingPair>();
+            List<UC6MatchingPairDTO> pairs = new ArrayList<UC6MatchingPairDTO>();
             for (int i = 0; i < formModel.getRowCount(); i++) {
-                pairs.add(new UC6MatchingPair(0,
+                pairs.add(new UC6MatchingPairDTO(0,
                         cellText(formModel, i, 0),
                         cellText(formModel, i, 1),
                         i + 1));
             }
             try {
-                businessFacade.addVocabularyMatchingQuestion(
-                        chapterId, promptField.getText(), pairs);
+                if (existing == null) {
+                    businessFacade.addVocabularyMatchingQuestion(
+                            chapterId, promptField.getText(), pairs);
+                } else {
+                    businessFacade.editVocabularyMatchingQuestion(
+                            chapterId, existing.getQuestionId(),
+                            promptField.getText(), pairs);
+                }
                 dialog.dispose();
                 refreshTable();
             } catch (BusinessException ex) {
+                // dialog stays open so the admin's text is not lost
                 showError(dialog, ex.getMessage());
             } catch (DataAccessException ex) {
                 showError(dialog, MSG_DB_ERROR);
@@ -412,8 +610,7 @@ public class UC6VocabularyMatchingUI extends JPanel {
         JPanel pairButtons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 4));
         pairButtons.add(addPairBtn);
         pairButtons.add(removePairBtn);
-        pairButtons.add(upBtn);
-        pairButtons.add(downBtn);
+        pairButtons.add(glossaryBtn);
 
         JPanel saveButtons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 4));
         saveButtons.add(saveBtn);
@@ -425,9 +622,73 @@ public class UC6VocabularyMatchingUI extends JPanel {
         dialog.add(south, BorderLayout.SOUTH);
 
         dialog.applyComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
-        dialog.setSize(1000, 650);
+        dialog.setSize(1100, 650);
         dialog.setLocationRelativeTo(this);
         dialog.setVisible(true);
+    }
+
+    /**
+     * Optional (FR-VM-06): copy words from this chapter's glossary into the
+     * pairs table. The glossary is only read, never changed.
+     */
+    private void pickFromGlossary(Component parent, int chapterId,
+            DefaultTableModel formModel) {
+        List<GlossaryEntryDTO> entries;
+        try {
+            entries = businessFacade.listForAdmin(chapterId);
+        } catch (BusinessException ex) {
+            showError(parent, ex.getMessage());
+            return;
+        } catch (DataAccessException ex) {
+            showError(parent, MSG_DB_ERROR);
+            return;
+        }
+        if (entries == null || entries.isEmpty()) {
+            showError(parent, MSG_NO_GLOSSARY);
+            return;
+        }
+
+        DefaultListModel<String> listModel = new DefaultListModel<String>();
+        for (GlossaryEntryDTO entry : entries) {
+            listModel.addElement(entry.getPersianWord() + "   —   "
+                    + entry.getUrduMeaning());
+        }
+        JList<String> list = new JList<String>(listModel);
+        list.setFont(rtlFont);
+        list.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
+        list.setComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
+        JScrollPane scroll = new JScrollPane(list);
+        scroll.setPreferredSize(new Dimension(700, 300));
+        scroll.setComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
+
+        Object[] options = {LBL_ADD_PAIR, LBL_CANCEL};
+        int choice = JOptionPane.showOptionDialog(parent, scroll, TITLE_GLOSSARY,
+                JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE,
+                null, options, options[0]);
+        if (choice != 0) {
+            return;
+        }
+        for (int index : list.getSelectedIndices()) {
+            GlossaryEntryDTO entry = entries.get(index);
+            int blankRow = firstBlankRow(formModel);
+            if (blankRow >= 0) {
+                formModel.setValueAt(entry.getPersianWord(), blankRow, 0);
+                formModel.setValueAt(entry.getUrduMeaning(), blankRow, 1);
+            } else {
+                formModel.addRow(new Object[]{
+                    entry.getPersianWord(), entry.getUrduMeaning()});
+            }
+        }
+    }
+
+    private static int firstBlankRow(DefaultTableModel model) {
+        for (int i = 0; i < model.getRowCount(); i++) {
+            if (cellText(model, i, 0).trim().isEmpty()
+                    && cellText(model, i, 1).trim().isEmpty()) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     private static void stopEditing(JTable table) {

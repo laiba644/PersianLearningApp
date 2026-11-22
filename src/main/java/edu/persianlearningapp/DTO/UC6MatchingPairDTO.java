@@ -1,12 +1,12 @@
 package edu.persianlearningapp.DTO;
 
-public class UC6MatchingPair {
+public class UC6MatchingPairDTO {
     private int pairId;
     private String leftText;
     private String rightText;
     private int displayOrder;
 
-    public UC6MatchingPair(int pairId, String leftText,
+    public UC6MatchingPairDTO(int pairId, String leftText,
             String rightText, int displayOrder) {
         this.pairId = pairId;
         this.leftText = leftText;

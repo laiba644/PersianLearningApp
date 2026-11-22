@@ -5,15 +5,17 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-public class QuestionOrderBO {
+public class QuestionOrderBO implements IQuestionOrderBO {
     private final IDALFacade dal;
     public QuestionOrderBO(IDALFacade dal) {
         this.dal = dal;
     }
+    @Override
     public List<Integer> getQuestionOrder(int chapterId) {
         requireExistingChapter(chapterId);
         return dal.findQuestionIdsInOrder(chapterId);
     }
+    @Override
     public void saveQuestionOrder(int chapterId, List<Integer> questionIds) {
         requireExistingChapter(chapterId);
         if (questionIds == null) {

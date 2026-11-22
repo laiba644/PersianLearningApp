@@ -12,20 +12,20 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import edu.persianlearningapp.DTO.ChapterDTO;
-import edu.persianlearningapp.DTO.UC6MatchingPair;
-import edu.persianlearningapp.DTO.UC6VocabularyMatchingQuestion;
+import edu.persianlearningapp.DTO.UC6MatchingPairDTO;
+import edu.persianlearningapp.DTO.UC6VocabularyMatchingQuestionDTO;
 
 public class UC6VocabularyMatchingBOTest {
 
     /** In-memory stand-in for the database: chapter 1 exists, chapter 2 does not. */
     private static class FakeDal extends StubDALFacade {
-        final List<UC6VocabularyMatchingQuestion> stored =
-                new ArrayList<UC6VocabularyMatchingQuestion>();
+        final List<UC6VocabularyMatchingQuestionDTO> stored =
+                new ArrayList<UC6VocabularyMatchingQuestionDTO>();
         int insertCalls;
         int updateCalls;
         int deleteCalls;
-        UC6VocabularyMatchingQuestion lastInserted;
-        UC6VocabularyMatchingQuestion lastUpdated;
+        UC6VocabularyMatchingQuestionDTO lastInserted;
+        UC6VocabularyMatchingQuestionDTO lastUpdated;
         boolean updateResult = true;
         int nextId = 100;
 
@@ -35,11 +35,11 @@ public class UC6VocabularyMatchingBOTest {
         }
 
         @Override
-        public List<UC6VocabularyMatchingQuestion> findVocabularyMatchingByChapterId(
+        public List<UC6VocabularyMatchingQuestionDTO> findVocabularyMatchingByChapterId(
                 int chapterId) {
-            List<UC6VocabularyMatchingQuestion> result =
-                    new ArrayList<UC6VocabularyMatchingQuestion>();
-            for (UC6VocabularyMatchingQuestion q : stored) {
+            List<UC6VocabularyMatchingQuestionDTO> result =
+                    new ArrayList<UC6VocabularyMatchingQuestionDTO>();
+            for (UC6VocabularyMatchingQuestionDTO q : stored) {
                 if (q.getChapterId() == chapterId) {
                     result.add(q);
                 }
@@ -48,9 +48,9 @@ public class UC6VocabularyMatchingBOTest {
         }
 
         @Override
-        public UC6VocabularyMatchingQuestion findVocabularyMatchingById(
+        public UC6VocabularyMatchingQuestionDTO findVocabularyMatchingById(
                 int chapterId, int questionId) {
-            for (UC6VocabularyMatchingQuestion q : stored) {
+            for (UC6VocabularyMatchingQuestionDTO q : stored) {
                 if (q.getChapterId() == chapterId && q.getQuestionId() == questionId) {
                     return q;
                 }
@@ -59,7 +59,7 @@ public class UC6VocabularyMatchingBOTest {
         }
 
         @Override
-        public int insertVocabularyMatching(UC6VocabularyMatchingQuestion question) {
+        public int insertVocabularyMatching(UC6VocabularyMatchingQuestionDTO question) {
             insertCalls++;
             lastInserted = question;
             int id = nextId++;
@@ -69,7 +69,7 @@ public class UC6VocabularyMatchingBOTest {
         }
 
         @Override
-        public boolean updateVocabularyMatching(UC6VocabularyMatchingQuestion question) {
+        public boolean updateVocabularyMatching(UC6VocabularyMatchingQuestionDTO question) {
             updateCalls++;
             lastUpdated = question;
             return updateResult;
@@ -78,7 +78,7 @@ public class UC6VocabularyMatchingBOTest {
         @Override
         public boolean deleteVocabularyMatching(int chapterId, int questionId) {
             deleteCalls++;
-            UC6VocabularyMatchingQuestion found =
+            UC6VocabularyMatchingQuestionDTO found =
                     findVocabularyMatchingById(chapterId, questionId);
             if (found == null) {
                 return false;
@@ -90,21 +90,21 @@ public class UC6VocabularyMatchingBOTest {
 
     // ---------- helpers ----------
 
-    private static UC6MatchingPair pair(String left, String right) {
-        return new UC6MatchingPair(0, left, right, 0);
+    private static UC6MatchingPairDTO pair(String left, String right) {
+        return new UC6MatchingPairDTO(0, left, right, 0);
     }
 
-    private static List<UC6MatchingPair> twoGoodPairs() {
+    private static List<UC6MatchingPairDTO> twoGoodPairs() {
         return Arrays.asList(pair("کتاب", "کتاب"), pair("قلم", "قلم"));
     }
 
-    private static UC6VocabularyMatchingQuestion seedQuestion(
+    private static UC6VocabularyMatchingQuestionDTO seedQuestion(
             FakeDal dal, int questionId, int displayOrder) {
-        UC6VocabularyMatchingQuestion q = new UC6VocabularyMatchingQuestion(
+        UC6VocabularyMatchingQuestionDTO q = new UC6VocabularyMatchingQuestionDTO(
                 questionId, 1, "ملائیں", displayOrder);
         q.setPairs(Arrays.asList(
-                new UC6MatchingPair(1, "الف", "الف", 1),
-                new UC6MatchingPair(2, "ب", "ب", 2)));
+                new UC6MatchingPairDTO(1, "الف", "الف", 1),
+                new UC6MatchingPairDTO(2, "ب", "ب", 2)));
         dal.stored.add(q);
         return q;
     }
@@ -145,7 +145,7 @@ public class UC6VocabularyMatchingBOTest {
         bo.addQuestion(1, "ملائیں", Arrays.asList(
                 pair("الف", "الف"), pair("ب", "ب"), pair("پ", "پ")));
 
-        List<UC6MatchingPair> saved = dal.lastInserted.getPairs();
+        List<UC6MatchingPairDTO> saved = dal.lastInserted.getPairs();
         assertEquals(3, saved.size());
         assertEquals(1, saved.get(0).getDisplayOrder());
         assertEquals(2, saved.get(1).getDisplayOrder());
@@ -172,7 +172,7 @@ public class UC6VocabularyMatchingBOTest {
     public void addQuestion_doesNotChangeTheCallersPairObjects() {
         FakeDal dal = new FakeDal();
         UC6VocabularyMatchingBO bo = new UC6VocabularyMatchingBO(dal);
-        UC6MatchingPair original = pair("  کتاب  ", "  کتاب  ");
+        UC6MatchingPairDTO original = pair("  کتاب  ", "  کتاب  ");
 
         bo.addQuestion(1, "ملائیں", Arrays.asList(original, pair("قلم", "قلم")));
 
@@ -227,7 +227,7 @@ public class UC6VocabularyMatchingBOTest {
         UC6VocabularyMatchingBO bo = new UC6VocabularyMatchingBO(dal);
 
         BusinessException ex = assertThrows(BusinessException.class,
-                () -> bo.addQuestion(1, "ملائیں", new ArrayList<UC6MatchingPair>()));
+                () -> bo.addQuestion(1, "ملائیں", new ArrayList<UC6MatchingPairDTO>()));
 
         assertEquals(UC6VocabularyMatchingBO.MSG_TOO_FEW_PAIRS, ex.getMessage());
         assertEquals(0, dal.insertCalls);
@@ -360,7 +360,7 @@ public class UC6VocabularyMatchingBOTest {
         seedQuestion(dal, 11, 2);
         UC6VocabularyMatchingBO bo = new UC6VocabularyMatchingBO(dal);
 
-        List<UC6VocabularyMatchingQuestion> list = bo.listQuestions(1);
+        List<UC6VocabularyMatchingQuestionDTO> list = bo.listQuestions(1);
 
         assertEquals(2, list.size());
     }
@@ -378,7 +378,7 @@ public class UC6VocabularyMatchingBOTest {
         seedQuestion(dal, 10, 1);
         UC6VocabularyMatchingBO bo = new UC6VocabularyMatchingBO(dal);
 
-        UC6VocabularyMatchingQuestion q = bo.getQuestion(1, 10);
+        UC6VocabularyMatchingQuestionDTO q = bo.getQuestion(1, 10);
 
         assertNotNull(q);
         assertEquals(10, q.getQuestionId());

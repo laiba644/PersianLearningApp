@@ -1,9 +1,9 @@
 package edu.persianlearningapp.dao.mysql;
 
-import edu.persianlearningapp.DTO.UC6MatchingPair;
-import edu.persianlearningapp.DTO.UC6VocabularyMatchingQuestion;
+import edu.persianlearningapp.DTO.UC6MatchingPairDTO;
+import edu.persianlearningapp.DTO.UC6VocabularyMatchingQuestionDTO;
 import edu.persianlearningapp.dao.DataAccessException;
-import edu.persianlearningapp.dao.UC6VocabularyMatchingDAO;
+import edu.persianlearningapp.dao.IUC6VocabularyMatchingDAO;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -13,7 +13,7 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-public class UC6MySQLVocabularyMatchingDAO implements UC6VocabularyMatchingDAO {
+public class UC6MySQLVocabularyMatchingDAO implements IUC6VocabularyMatchingDAO {
 
     private static final String SQL_FIND_BY_CHAPTER =
             "SELECT question_id, chapter_id, prompt, display_order "
@@ -61,10 +61,10 @@ public class UC6MySQLVocabularyMatchingDAO implements UC6VocabularyMatchingDAO {
             + "AND exercise_type = 'VOCABULARY_MATCHING'";
 
     @Override
-    public List<UC6VocabularyMatchingQuestion> findVocabularyMatchingByChapterId(
+    public List<UC6VocabularyMatchingQuestionDTO> findVocabularyMatchingByChapterId(
             int chapterId) {
-        List<UC6VocabularyMatchingQuestion> results =
-                new ArrayList<UC6VocabularyMatchingQuestion>();
+        List<UC6VocabularyMatchingQuestionDTO> results =
+                new ArrayList<UC6VocabularyMatchingQuestionDTO>();
         try {
             Connection connection = DatabaseConnection.open();
             try (PreparedStatement statement =
@@ -76,7 +76,7 @@ public class UC6MySQLVocabularyMatchingDAO implements UC6VocabularyMatchingDAO {
                     }
                 }
             }
-            for (UC6VocabularyMatchingQuestion question : results) {
+            for (UC6VocabularyMatchingQuestionDTO question : results) {
                 question.setPairs(loadPairs(connection, question.getQuestionId()));
             }
         } catch (SQLException e) {
@@ -88,11 +88,11 @@ public class UC6MySQLVocabularyMatchingDAO implements UC6VocabularyMatchingDAO {
     }
 
     @Override
-    public UC6VocabularyMatchingQuestion findVocabularyMatchingById(
+    public UC6VocabularyMatchingQuestionDTO findVocabularyMatchingById(
             int chapterId, int questionId) {
         try {
             Connection connection = DatabaseConnection.open();
-            UC6VocabularyMatchingQuestion question = null;
+            UC6VocabularyMatchingQuestionDTO question = null;
             try (PreparedStatement statement =
                     connection.prepareStatement(SQL_FIND_BY_ID)) {
                 statement.setInt(1, chapterId);
@@ -115,7 +115,7 @@ public class UC6MySQLVocabularyMatchingDAO implements UC6VocabularyMatchingDAO {
     }
 
     @Override
-    public int insertVocabularyMatching(UC6VocabularyMatchingQuestion question) {
+    public int insertVocabularyMatching(UC6VocabularyMatchingQuestionDTO question) {
         try {
             Connection connection = DatabaseConnection.open();
             boolean previousAutoCommit = connection.getAutoCommit();
@@ -141,7 +141,7 @@ public class UC6MySQLVocabularyMatchingDAO implements UC6VocabularyMatchingDAO {
     }
 
     @Override
-    public boolean updateVocabularyMatching(UC6VocabularyMatchingQuestion question) {
+    public boolean updateVocabularyMatching(UC6VocabularyMatchingQuestionDTO question) {
         try {
             Connection connection = DatabaseConnection.open();
             boolean previousAutoCommit = connection.getAutoCommit();
@@ -198,24 +198,24 @@ public class UC6MySQLVocabularyMatchingDAO implements UC6VocabularyMatchingDAO {
         }
     }
 
-    private UC6VocabularyMatchingQuestion readQuestion(ResultSet rows)
+    private UC6VocabularyMatchingQuestionDTO readQuestion(ResultSet rows)
             throws SQLException {
-        return new UC6VocabularyMatchingQuestion(
+        return new UC6VocabularyMatchingQuestionDTO(
                 rows.getInt("question_id"),
                 rows.getInt("chapter_id"),
                 rows.getString("prompt"),
                 rows.getInt("display_order"));
     }
 
-    private List<UC6MatchingPair> loadPairs(Connection connection, int questionId)
+    private List<UC6MatchingPairDTO> loadPairs(Connection connection, int questionId)
             throws SQLException {
-        List<UC6MatchingPair> pairs = new ArrayList<UC6MatchingPair>();
+        List<UC6MatchingPairDTO> pairs = new ArrayList<UC6MatchingPairDTO>();
         try (PreparedStatement statement =
                 connection.prepareStatement(SQL_FIND_PAIRS)) {
             statement.setInt(1, questionId);
             try (ResultSet rows = statement.executeQuery()) {
                 while (rows.next()) {
-                    pairs.add(new UC6MatchingPair(
+                    pairs.add(new UC6MatchingPairDTO(
                             rows.getInt("pair_id"),
                             rows.getString("left_text"),
                             rows.getString("right_text"),
@@ -239,7 +239,7 @@ public class UC6MySQLVocabularyMatchingDAO implements UC6VocabularyMatchingDAO {
     }
 
     private int insertQuestionRow(Connection connection,
-            UC6VocabularyMatchingQuestion question, int order)
+            UC6VocabularyMatchingQuestionDTO question, int order)
             throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 SQL_INSERT_QUESTION, Statement.RETURN_GENERATED_KEYS)) {
@@ -258,11 +258,11 @@ public class UC6MySQLVocabularyMatchingDAO implements UC6VocabularyMatchingDAO {
     }
 
     private void insertPairs(Connection connection, int questionId,
-            List<UC6MatchingPair> pairs) throws SQLException {
+            List<UC6MatchingPairDTO> pairs) throws SQLException {
         try (PreparedStatement statement =
                 connection.prepareStatement(SQL_INSERT_PAIR)) {
             int position = 1;
-            for (UC6MatchingPair pair : pairs) {
+            for (UC6MatchingPairDTO pair : pairs) {
                 statement.setInt(1, questionId);
                 statement.setString(2, pair.getLeftText());
                 statement.setString(3, pair.getRightText());

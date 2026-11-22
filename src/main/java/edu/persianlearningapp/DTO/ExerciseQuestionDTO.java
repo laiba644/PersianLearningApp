@@ -1,12 +1,12 @@
 package edu.persianlearningapp.DTO;
 
-public abstract class ExerciseQuestion {
+public abstract class ExerciseQuestionDTO {
     private int questionId;
     private final int chapterId;
     private final ExerciseTypeEnum exerciseType;
     private String prompt;
     private int displayOrder;
-    protected ExerciseQuestion(int questionId, int chapterId,
+    protected ExerciseQuestionDTO(int questionId, int chapterId,
             ExerciseTypeEnum exerciseType, String prompt, int displayOrder) {
         this.questionId = questionId;
         this.chapterId = chapterId;

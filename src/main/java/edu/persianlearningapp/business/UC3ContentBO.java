@@ -6,9 +6,10 @@ import edu.persianlearningapp.dao.IDALFacade;
 import java.util.List;
 
   
-public class ContentBO {
+public class UC3ContentBO implements IUC3ContentBO {
     private final IDALFacade dal;
-    public ContentBO(IDALFacade dal) { this.dal = dal; }
+    public UC3ContentBO(IDALFacade dal) { this.dal = dal; }
+    @Override
     public List<ChapterComponentDTO> listConfiguredComponents(int chapterId) { 
     	if(chapterId<=0) {
     		throw new BusinessException("Invalid chp ID.");
@@ -18,6 +19,7 @@ public class ContentBO {
     	}
     	return dal.findComponentsByChapterId(chapterId);
     }
+    @Override
     public void saveContent(int chapterId, int componentId, String persian, String urdu) { 
     	if(componentId<=0) {
     		throw new BusinessException("invalid componentID");
@@ -103,6 +105,7 @@ public class ContentBO {
 	    return hasLetter;
 	}
 
+    @Override
     public void removeContent(int chapterId, int componentId) { 
     	
     	if (componentId <= 0) {
@@ -127,6 +130,7 @@ public class ContentBO {
         }	
     }
 // jab admin kye component gui say select kray ga tou getContent sara data fetch krva kay day ga
+	@Override
 	public ComponentContentDTO getContent(int chapterId, int componentId) {
 	
 	    if (componentId <= 0) {

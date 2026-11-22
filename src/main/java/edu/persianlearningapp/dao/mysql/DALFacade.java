@@ -12,15 +12,28 @@ public class DALFacade implements IDALFacade {
     private final GlossaryDAO glossary;
     private final IExerciseConfigurationDAO configuration;
     private final IQuestionOrderDAO questionOrder;
-    private final UC6VocabularyMatchingDAO vocabularyMatching;
-    public DALFacade(ChapterDAO chapters, ComponentDAO components, ComponentContentDAO content, GlossaryDAO glossary, IExerciseConfigurationDAO configuration, IQuestionOrderDAO questionOrder , UC6VocabularyMatchingDAO vocabularyMatching) {
+    private final IUC5MultipleChoiceDAO mcq;
+    private final IUC7SentenceCompletionDAO sentenceCompletion;
+    private final IUC8TranslationDAO translation;
+    private final IUC6VocabularyMatchingDAO vocabularyMatching;
+
+    public DALFacade(ChapterDAO chapters, ComponentDAO components,
+            ComponentContentDAO content, GlossaryDAO glossary,
+            IExerciseConfigurationDAO configuration, IQuestionOrderDAO questionOrder,
+            IUC5MultipleChoiceDAO mcq, IUC7SentenceCompletionDAO sentenceCompletion,
+            IUC8TranslationDAO translation, IUC6VocabularyMatchingDAO vocabularyMatching) {
         this.chapters = chapters;
         this.components = components;
         this.content = content;
         this.glossary = glossary;
         this.configuration = configuration;
         this.questionOrder = questionOrder;
+
         this.vocabularyMatching = vocabularyMatching;
+
+        this.mcq = mcq;
+        this.sentenceCompletion = sentenceCompletion;
+        this.translation = translation;
     }
     public int insert(ChapterDTO value) { 
     	return chapters.insert(value);
@@ -71,11 +84,11 @@ public class DALFacade implements IDALFacade {
         return chapters.existsByTitleExceptId(title, excludedChapterId);
     }
     @Override
-    public ExerciseConfiguration findExerciseConfiguration(int chapterId) {
+    public ExerciseConfigurationDTO findExerciseConfiguration(int chapterId) {
         return configuration.findExerciseConfiguration(chapterId);
     }
     @Override
-    public void saveExerciseConfiguration(ExerciseConfiguration value) {
+    public void saveExerciseConfiguration(ExerciseConfigurationDTO value) {
         configuration.saveExerciseConfiguration(value);
     }
     @Override
@@ -88,22 +101,22 @@ public class DALFacade implements IDALFacade {
         questionOrder.saveQuestionOrder(chapterId, questionIds);
     }
     @Override
-    public List<UC6VocabularyMatchingQuestion> findVocabularyMatchingByChapterId(int chapterId) {
+    public List<UC6VocabularyMatchingQuestionDTO> findVocabularyMatchingByChapterId(int chapterId) {
         return vocabularyMatching.findVocabularyMatchingByChapterId(chapterId);
     }
 
     @Override
-    public UC6VocabularyMatchingQuestion findVocabularyMatchingById(int chapterId, int questionId) {
+    public UC6VocabularyMatchingQuestionDTO findVocabularyMatchingById(int chapterId, int questionId) {
         return vocabularyMatching.findVocabularyMatchingById(chapterId, questionId);
     }
 
     @Override
-    public int insertVocabularyMatching(UC6VocabularyMatchingQuestion question) {
+    public int insertVocabularyMatching(UC6VocabularyMatchingQuestionDTO question) {
         return vocabularyMatching.insertVocabularyMatching(question);
     }
 
     @Override
-    public boolean updateVocabularyMatching(UC6VocabularyMatchingQuestion question) {
+    public boolean updateVocabularyMatching(UC6VocabularyMatchingQuestionDTO question) {
         return vocabularyMatching.updateVocabularyMatching(question);
     }
 
@@ -111,4 +124,82 @@ public class DALFacade implements IDALFacade {
     public boolean deleteVocabularyMatching(int chapterId, int questionId) {
         return vocabularyMatching.deleteVocabularyMatching(chapterId, questionId);
     }
-}
+
+    @Override
+    public int insertQuestion(UC5MultipleChoiceQuestionDTO question) {
+        return mcq.insertQuestion(question);
+    }
+
+    @Override
+    public List<UC5MultipleChoiceQuestionDTO> findQuestionsByChapterId(int chapterId) {
+        return mcq.findQuestionsByChapterId(chapterId);
+    }
+
+    @Override
+    public UC5MultipleChoiceQuestionDTO findQuestionById(int chapterId, int questionId) {
+        return mcq.findQuestionById(chapterId, questionId);
+    }
+
+    @Override
+    public boolean updateQuestion(UC5MultipleChoiceQuestionDTO question) {
+        return mcq.updateQuestion(question);
+    }
+
+    @Override
+    public boolean deleteQuestion(int chapterId, int questionId) {
+        return mcq.deleteQuestion(chapterId, questionId);
+    }
+
+    @Override
+    public List<UC7SentenceCompletionQuestionDTO> findByChapterId(int chapterId) {
+        return sentenceCompletion.findByChapterId(chapterId);
+    }
+
+    @Override
+    public UC7SentenceCompletionQuestionDTO findSentenceCompletionById(int questionId) {
+        return sentenceCompletion.findSentenceCompletionById(questionId);
+    }
+
+    @Override
+    public int insert(UC7SentenceCompletionQuestionDTO question) {
+        return sentenceCompletion.insert(question);
+    }
+
+    @Override
+    public boolean update(UC7SentenceCompletionQuestionDTO question) {
+        return sentenceCompletion.update(question);
+    }
+
+    @Override
+    public boolean deleteSentenceCompletion(int chapterId, int questionId) {
+        return sentenceCompletion.deleteSentenceCompletion(chapterId, questionId);
+    }
+
+    @Override
+    public List<UC8TranslationQuestionDTO> findTranslationsByChapterId(int chapterId) {
+        return translation.findByChapterId(chapterId);
+    }
+
+    @Override
+    public UC8TranslationQuestionDTO findTranslationById(int questionId) {
+        return translation.findTranslationById(questionId);
+    }
+
+    @Override
+    public int insertTranslation(UC8TranslationQuestionDTO question) {
+        return translation.insert(question);
+    }
+
+    @Override
+    public boolean updateTranslation(UC8TranslationQuestionDTO question) {
+        return translation.update(question);
+    }
+
+    @Override
+    public boolean deleteTranslation(int chapterId, int questionId) {
+        return translation.deleteTranslation(chapterId, questionId);
+    }
+
+    }
+
+

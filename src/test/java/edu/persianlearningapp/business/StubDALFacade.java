@@ -3,11 +3,14 @@ import edu.persianlearningapp.DTO.ChapterDTO;
 import edu.persianlearningapp.DTO.ChapterComponentDTO;
 import edu.persianlearningapp.DTO.ComponentContentDTO;
 import edu.persianlearningapp.DTO.GlossaryEntryDTO;
-import edu.persianlearningapp.DTO.ExerciseConfiguration;
+import edu.persianlearningapp.DTO.ExerciseConfigurationDTO;
 import edu.persianlearningapp.dao.IDALFacade;
 import java.util.Collections;
 import java.util.List;
-import edu.persianlearningapp.DTO.UC6VocabularyMatchingQuestion;
+import edu.persianlearningapp.DTO.UC6VocabularyMatchingQuestionDTO;
+import edu.persianlearningapp.DTO.UC5MultipleChoiceQuestionDTO;
+import edu.persianlearningapp.DTO.UC7SentenceCompletionQuestionDTO;
+import edu.persianlearningapp.DTO.UC8TranslationQuestionDTO;
 public class StubDALFacade implements IDALFacade {
     // UC-01
     public int insert(ChapterDTO chapter) { return 1; }
@@ -49,11 +52,11 @@ public class StubDALFacade implements IDALFacade {
 
     // Shared exercise configuration and question ordering
     @Override
-    public ExerciseConfiguration findExerciseConfiguration(int chapterId) {
-        return new ExerciseConfiguration(chapterId);
+    public ExerciseConfigurationDTO findExerciseConfiguration(int chapterId) {
+        return new ExerciseConfigurationDTO(chapterId);
     }
     @Override
-    public void saveExerciseConfiguration(ExerciseConfiguration configuration) {
+    public void saveExerciseConfiguration(ExerciseConfigurationDTO configuration) {
     }
     @Override
     public List<Integer> findQuestionIdsInOrder(int chapterId) {
@@ -62,25 +65,101 @@ public class StubDALFacade implements IDALFacade {
     @Override
     public void saveQuestionOrder(int chapterId, List<Integer> questionIds) {
     }
+
     // UC-06 vocabulary matching
     @Override
-    public List<UC6VocabularyMatchingQuestion> findVocabularyMatchingByChapterId(int chapterId) {
-        return Collections.<UC6VocabularyMatchingQuestion>emptyList();
+    public List<UC6VocabularyMatchingQuestionDTO> findVocabularyMatchingByChapterId(int chapterId) {
+        return Collections.<UC6VocabularyMatchingQuestionDTO>emptyList();
     }
     @Override
-    public UC6VocabularyMatchingQuestion findVocabularyMatchingById(int chapterId, int questionId) {
+    public UC6VocabularyMatchingQuestionDTO findVocabularyMatchingById(int chapterId, int questionId) {
         return null;
     }
     @Override
-    public int insertVocabularyMatching(UC6VocabularyMatchingQuestion question) {
+    public int insertVocabularyMatching(UC6VocabularyMatchingQuestionDTO question) {
         return 1;
     }
     @Override
-    public boolean updateVocabularyMatching(UC6VocabularyMatchingQuestion question) {
+    public boolean updateVocabularyMatching(UC6VocabularyMatchingQuestionDTO question) {
         return false;
     }
     @Override
     public boolean deleteVocabularyMatching(int chapterId, int questionId) {
+        return false;
+    }
+
+    @Override
+    public int insertQuestion(UC5MultipleChoiceQuestionDTO question) {
+        throw new UnsupportedOperationException("MCQ insert must be defined by the test.");
+    }
+
+    @Override
+    public List<UC5MultipleChoiceQuestionDTO> findQuestionsByChapterId(int chapterId) {
+        return Collections.emptyList();
+    }
+
+    @Override
+    public UC5MultipleChoiceQuestionDTO findQuestionById(int chapterId, int questionId) {
+        return null;
+    }
+
+    @Override
+    public boolean updateQuestion(UC5MultipleChoiceQuestionDTO question) {
+        throw new UnsupportedOperationException("MCQ update must be defined by the test.");
+    }
+
+    @Override
+    public boolean deleteQuestion(int chapterId, int questionId) {
+        throw new UnsupportedOperationException("MCQ delete must be defined by the test.");
+    }
+
+    @Override
+    public List<UC7SentenceCompletionQuestionDTO> findByChapterId(int chapterId) {
+        return Collections.emptyList();
+    }
+
+    @Override
+    public UC7SentenceCompletionQuestionDTO findSentenceCompletionById(int questionId) {
+        return null;
+    }
+
+    @Override
+    public int insert(UC7SentenceCompletionQuestionDTO question) {
+        return 1;
+    }
+
+    @Override
+    public boolean update(UC7SentenceCompletionQuestionDTO question) {
+        return false;
+    }
+
+    @Override
+    public boolean deleteSentenceCompletion(int chapterId, int questionId) {
+        return false;
+    }
+
+    @Override
+    public List<UC8TranslationQuestionDTO> findTranslationsByChapterId(int chapterId) {
+        return Collections.emptyList();
+    }
+
+    @Override
+    public UC8TranslationQuestionDTO findTranslationById(int questionId) {
+        return null;
+    }
+
+    @Override
+    public int insertTranslation(UC8TranslationQuestionDTO question) {
+        return 0;
+    }
+
+    @Override
+    public boolean updateTranslation(UC8TranslationQuestionDTO question) {
+        return false;
+    }
+
+    @Override
+    public boolean deleteTranslation(int chapterId, int questionId) {
         return false;
     }
 }

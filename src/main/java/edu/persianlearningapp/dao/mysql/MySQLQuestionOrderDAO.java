@@ -78,10 +78,15 @@ public class MySQLQuestionOrderDAO implements IQuestionOrderDAO {
                 }
             }
         } catch (SQLException e) {
-            throw new DataAccessException("Could not save question order.", e);
+            e.printStackTrace();
+
+            throw new DataAccessException(
+                    "Could not save question order: " + e.getMessage(),
+                    e
+            );
         }
     }
-    private void lockChapter(Connection connection, int chapterId) throws SQLException {
+    static void lockChapter(Connection connection, int chapterId) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(LOCK_CHAPTER)) {
             statement.setInt(1, chapterId);
             try (ResultSet results = statement.executeQuery()) {
@@ -92,7 +97,7 @@ public class MySQLQuestionOrderDAO implements IQuestionOrderDAO {
         }
     }
 
-    private List<Integer> lockQuestionIds(Connection connection, int chapterId) throws SQLException {
+    static List<Integer> lockQuestionIds(Connection connection, int chapterId) throws SQLException {
         List<Integer> questionIds = new ArrayList<Integer>();
         try (PreparedStatement statement = connection.prepareStatement(LOCK_QUESTIONS)) {
             statement.setInt(1, chapterId);
@@ -115,7 +120,7 @@ public class MySQLQuestionOrderDAO implements IQuestionOrderDAO {
         }
     }
 
-    private void writeOrder(Connection connection, int chapterId, List<Integer> questionIds) throws SQLException {
+    static void writeOrder(Connection connection, int chapterId, List<Integer> questionIds) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(UPDATE_ORDER)) {
             for (int index = 0; index < questionIds.size(); index++) {
                 updatePosition(statement, chapterId, questionIds.get(index), -(index + 1));
@@ -126,7 +131,7 @@ public class MySQLQuestionOrderDAO implements IQuestionOrderDAO {
         }
     }
 
-    private void updatePosition(PreparedStatement statement, int chapterId, int questionId, int position) throws SQLException {
+    private static void updatePosition(PreparedStatement statement, int chapterId, int questionId, int position) throws SQLException {
         statement.setInt(1, position);
         statement.setInt(2, questionId);
         statement.setInt(3, chapterId);
