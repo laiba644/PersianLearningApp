@@ -10,25 +10,28 @@ import edu.persianlearningapp.dao.IExerciseConfigurationDAO;
 import edu.persianlearningapp.dao.IQuestionOrderDAO;
 import edu.persianlearningapp.dao.IUC5MultipleChoiceDAO;
 import edu.persianlearningapp.dao.IUC7SentenceCompletionDAO;
+import edu.persianlearningapp.dao.IUC8TranslationDAO;
+import edu.persianlearningapp.dao.IUC6VocabularyMatchingDAO;
 
 public class MySQLDAOFactory extends AbstractDAOFactory {
-    public ChapterDAO createChapterDAO() { 
-    	return new MySQLChapterDAO();
-    	}
-    public ComponentDAO createComponentDAO() { 
-    	return new MySQLComponentDAO(); 
-    	}
+    public ChapterDAO createChapterDAO() {
+        return new MySQLChapterDAO();
+    }
+    public ComponentDAO createComponentDAO() {
+        return new MySQLComponentDAO();
+    }
     public ComponentContentDAO createComponentContentDAO() {
-    	return new MySQLComponentContentDAO();
-    	}
-    public GlossaryDAO createGlossaryDAO() { 
-    	return new MySQLGlossaryDAO();
-    	}
+        return new MySQLComponentContentDAO();
+    }
+    public GlossaryDAO createGlossaryDAO() {
+        return new MySQLGlossaryDAO();
+    }
     public IDALFacade createDALFacade() {
-        return new DALFacade(createChapterDAO(), createComponentDAO(),
-                createComponentContentDAO(), createGlossaryDAO(),
-                createExerciseConfigurationDAO(), createQuestionOrderDAO(),
-                createUC5MultipleChoiceDAO(), createUC7SentenceCompletionDAO());
+        return new DALFacade(
+                createChapterDAO(), createComponentDAO(), createComponentContentDAO(),
+                createGlossaryDAO(), createExerciseConfigurationDAO(), createQuestionOrderDAO(),
+                createUC5MultipleChoiceDAO(), createUC7SentenceCompletionDAO(),
+                createUC8TranslationDAO(), createUC6VocabularyMatchingDAO());
     }
     public IExerciseConfigurationDAO createExerciseConfigurationDAO() {
         return new MySQLExerciseConfigurationDAO();
@@ -45,5 +48,14 @@ public class MySQLDAOFactory extends AbstractDAOFactory {
     public IUC7SentenceCompletionDAO createUC7SentenceCompletionDAO() {
         return new UC7MySQLSentenceCompletionDAO();
     }
-}
 
+    @Override
+    public IUC8TranslationDAO createUC8TranslationDAO() {
+        return new UC8MySQLTranslationDAO();
+    }
+
+    @Override
+    public IUC6VocabularyMatchingDAO createUC6VocabularyMatchingDAO() {
+        return new UC6MySQLVocabularyMatchingDAO();
+    }
+}

@@ -35,7 +35,6 @@ import edu.persianlearningapp.DTO.ChapterDTO;
 import edu.persianlearningapp.DTO.UC7SentenceCompletionQuestionDTO;
 import edu.persianlearningapp.business.BusinessException;
 import edu.persianlearningapp.business.IBusinessFacade;
-import edu.persianlearningapp.business.UC7SentenceCompletionBO;
 import edu.persianlearningapp.dao.DataAccessException;
 
 public class UC7SentenceCompletionUI extends JPanel implements Observer{
@@ -46,7 +45,6 @@ public class UC7SentenceCompletionUI extends JPanel implements Observer{
     private static final int COL_ALTERNATIVES = 3;
     
     private final IBusinessFacade businessFacade;
-    private final UC7SentenceCompletionBO sentenceCompletionBO;
     private ChapterDTO lastSelectedChapter;
     private final JComboBox<ChapterDTO> chapterBox;
 
@@ -75,11 +73,9 @@ public class UC7SentenceCompletionUI extends JPanel implements Observer{
 
     public UC7SentenceCompletionUI(
             IBusinessFacade businessFacade,
-            UC7SentenceCompletionBO sentenceCompletionBO,
             LearningEventSource eventSource) {
 
         this.businessFacade = businessFacade;
-        this.sentenceCompletionBO = sentenceCompletionBO;
         this.eventSource = eventSource;
         this.rtlFont = new Font("Arial", Font.PLAIN, 18);
 
@@ -595,12 +591,12 @@ public class UC7SentenceCompletionUI extends JPanel implements Observer{
         try {
 
             sentenceCompletionEnabled =
-                    sentenceCompletionBO.isSentenceCompletionEnabled(
+                    businessFacade.isSentenceCompletionEnabled(
                             chapter.getId()
                     );
 
             List<UC7SentenceCompletionQuestionDTO> questions =
-                    sentenceCompletionBO.listQuestions(chapter.getId());
+                    businessFacade.listSentenceCompletionQuestions(chapter.getId());
 
             for (UC7SentenceCompletionQuestionDTO question : questions) {
 
@@ -640,7 +636,7 @@ public class UC7SentenceCompletionUI extends JPanel implements Observer{
                     createQuestion(0, chapter.getId());
 
             int questionId =
-                    sentenceCompletionBO.addQuestion(question);
+                    businessFacade.addSentenceCompletionQuestion(question);
 
             refreshTable();
             clearFields();
@@ -680,7 +676,7 @@ public class UC7SentenceCompletionUI extends JPanel implements Observer{
             UC7SentenceCompletionQuestionDTO question =
                     createQuestion(questionId, chapter.getId());
 
-            sentenceCompletionBO.updateQuestion(question);
+            businessFacade.updateSentenceCompletionQuestion(question);
 
             refreshTable();
             clearFields();
@@ -728,7 +724,7 @@ public class UC7SentenceCompletionUI extends JPanel implements Observer{
 
         try {
 
-            sentenceCompletionBO.deleteQuestion(
+            businessFacade.deleteSentenceCompletionQuestion(
                     chapter.getId(),
                     questionId,
                     true
@@ -806,7 +802,7 @@ public class UC7SentenceCompletionUI extends JPanel implements Observer{
         try {
 
             UC7SentenceCompletionQuestionDTO question =
-                    sentenceCompletionBO.getQuestion(questionId);
+                    businessFacade.getSentenceCompletionQuestion(questionId);
 
             sentenceField.setText(
                     question.getIncompleteSentence()
@@ -860,7 +856,7 @@ public class UC7SentenceCompletionUI extends JPanel implements Observer{
         int questionId = getSelectedQuestionId();
 
         UC7SentenceCompletionQuestionDTO question =
-                sentenceCompletionBO.getQuestion(questionId);
+                businessFacade.getSentenceCompletionQuestion(questionId);
 
         return question.getDisplayOrder();
     }

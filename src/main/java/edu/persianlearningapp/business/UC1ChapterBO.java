@@ -4,14 +4,15 @@ import edu.persianlearningapp.DTO.LearningEventDTO;
 import edu.persianlearningapp.dao.IDALFacade;
 import edu.persianlearningapp.observer.LearningEventSource;
 import java.util.List;
-public class ChapterBO {
+public class UC1ChapterBO implements IUC1ChapterBO {
     private static final int MAX_TITLE_LENGTH = 255;
     private final IDALFacade dal;
     private final LearningEventSource events;
-    public ChapterBO(IDALFacade dal, LearningEventSource events) {
+    public UC1ChapterBO(IDALFacade dal, LearningEventSource events) {
         this.dal = dal;
         this.events = events;
     }
+    @Override
     public int createChapter(String title) {
         String cleanTitle = validateAndCleanTitle(title);
         requireUniqueTitle(cleanTitle, 0);
@@ -20,9 +21,11 @@ public class ChapterBO {
         events.publish(new LearningEventDTO("CHAPTER_CREATED", chapterId));
         return chapterId;
     }
+    @Override
     public List<ChapterDTO> listChapters() {
         return dal.findAll();
     }
+    @Override
     public ChapterDTO getChapter(int chapterId) {
         requirePositiveId(chapterId);
         ChapterDTO chapter = dal.findById(chapterId);
@@ -31,6 +34,7 @@ public class ChapterBO {
         }
         return chapter;
     }
+    @Override
     public void renameChapter(int chapterId, String title) {
         requirePositiveId(chapterId);
         String cleanTitle = validateAndCleanTitle(title);
@@ -42,6 +46,7 @@ public class ChapterBO {
         }
         events.publish(new LearningEventDTO("CHAPTER_UPDATED", chapterId));
     }
+    @Override
     public void deleteChapter(int chapterId, boolean confirmed) {
         requirePositiveId(chapterId);
         if (!confirmed) {

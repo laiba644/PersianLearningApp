@@ -11,7 +11,7 @@ import edu.persianlearningapp.DTO.AcceptedAlternative;
 import edu.persianlearningapp.DTO.UC7SentenceCompletionQuestionDTO;
 import edu.persianlearningapp.dao.IDALFacade;
 
-public class UC7SentenceCompletionBO {
+public class UC7SentenceCompletionBO implements IUC7SentenceCompletionBO {
 
     private final IDALFacade dal;
     
@@ -23,6 +23,7 @@ public class UC7SentenceCompletionBO {
         this.dal = dal;
     }
 
+    @Override
     public int addQuestion(UC7SentenceCompletionQuestionDTO question) {
         validateQuestion(question);
         requireExistingChapter(question.getChapterId());
@@ -30,6 +31,7 @@ public class UC7SentenceCompletionBO {
         return dal.insert(question);
     }
 
+    @Override
     public void updateQuestion(UC7SentenceCompletionQuestionDTO question) {
         validateQuestion(question);
         requireExistingChapter(question.getChapterId());
@@ -46,6 +48,7 @@ public class UC7SentenceCompletionBO {
         }
     }
 
+    @Override
     public void deleteQuestion(
             int chapterId,
             int questionId,
@@ -68,6 +71,7 @@ public class UC7SentenceCompletionBO {
         }
     }
 
+    @Override
     public List<UC7SentenceCompletionQuestionDTO> listQuestions(int chapterId) {
 
         requireExistingChapter(chapterId);
@@ -75,6 +79,7 @@ public class UC7SentenceCompletionBO {
 
         return dal.findByChapterId(chapterId);
     }
+    @Override
     public UC7SentenceCompletionQuestionDTO getQuestion(int questionId) {
         if (questionId <= 0) {
             throw new BusinessException("سوال کی شناخت درست نہیں ہے۔");
@@ -91,8 +96,8 @@ public class UC7SentenceCompletionBO {
     }
 
 
-private void validateQuestion(
-        UC7SentenceCompletionQuestionDTO question) {
+
+private void validateQuestion(UC7SentenceCompletionQuestionDTO question) {
 
     if (question == null) {
         throw new BusinessException("سوال کی معلومات فراہم کریں۔");
@@ -102,8 +107,7 @@ private void validateQuestion(
     String modelCompletion = trim(question.getModelCompletion());
 
     if (sentence.isEmpty()) {
-        throw new BusinessException(
-                "نامکمل جملہ خالی نہیں ہو سکتا۔");
+        throw new BusinessException("نامکمل جملہ خالی نہیں ہو سکتا۔");
     }
 
     if (!containsMissingPosition(sentence)) {
@@ -112,16 +116,56 @@ private void validateQuestion(
     }
 
     if (modelCompletion.isEmpty()) {
-        throw new BusinessException(
-                "درست جواب فراہم کرنا ضروری ہے۔");
+        throw new BusinessException("درست جواب فراہم کرنا ضروری ہے۔");
     }
 
-    // Store normalized values in the DTO.
+    // Validate Persian text
+    String sentenceWithoutMarker = sentence
+            .replace("____", "")
+            .replaceAll("(?i)\\[blank\\]|\\{blank\\}", "");
+
+    validatePersianText(sentenceWithoutMarker, "نامکمل جملہ");
+    validatePersianText(modelCompletion, "درست جواب");
+
     question.setIncompleteSentence(sentence);
     question.setModelCompletion(modelCompletion);
 
     validateAlternatives(question.getAlternatives());
 }
+
+
+private void validatePersianText(String text, String fieldName) {
+
+    boolean hasArabicLetter = false;
+
+    for (int i = 0; i < text.length();) {
+
+        int codePoint = text.codePointAt(i);
+
+        if (Character.isLetter(codePoint)) {
+
+            Character.UnicodeScript script =
+                    Character.UnicodeScript.of(codePoint);
+
+            if (script != Character.UnicodeScript.ARABIC) {
+                throw new BusinessException(
+                        fieldName + " صرف فارسی رسم الخط میں ہونا چاہیے۔"
+                );
+            }
+
+            hasArabicLetter = true;
+        }
+
+        i += Character.charCount(codePoint);
+    }
+
+    if (!hasArabicLetter) {
+        throw new BusinessException(
+                fieldName + " میں فارسی حروف ہونا ضروری ہیں۔"
+        );
+    }
+}
+
 
 
     private void validateAlternatives(
@@ -141,12 +185,12 @@ private void validateQuestion(
             }
 
             String answer = trim(alternative.getAnswerText());
-
             if (answer.isEmpty()) {
                 throw new BusinessException(
                         "متبادل جواب خالی نہیں ہو سکتا۔");
             }
 
+            validatePersianText(answer, "متبادل جواب");
             String normalizedAnswer =
                     answer.toLowerCase(Locale.ROOT);
 
@@ -198,6 +242,7 @@ private void validateQuestion(
         }
     }
     
+    @Override
     public boolean isSentenceCompletionEnabled(int chapterId) {
         requireExistingChapter(chapterId);
 
@@ -211,5 +256,5 @@ private void validateQuestion(
 
     private String trim(String value) {
         return value == null ? "" : value.trim();
-    }
+    } 
 }

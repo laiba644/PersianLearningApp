@@ -14,19 +14,26 @@ public class DALFacade implements IDALFacade {
     private final IQuestionOrderDAO questionOrder;
     private final IUC5MultipleChoiceDAO mcq;
     private final IUC7SentenceCompletionDAO sentenceCompletion;
+    private final IUC8TranslationDAO translation;
+    private final IUC6VocabularyMatchingDAO vocabularyMatching;
 
     public DALFacade(ChapterDAO chapters, ComponentDAO components,
             ComponentContentDAO content, GlossaryDAO glossary,
             IExerciseConfigurationDAO configuration, IQuestionOrderDAO questionOrder,
-            IUC5MultipleChoiceDAO mcq, IUC7SentenceCompletionDAO sentenceCompletion) {
+            IUC5MultipleChoiceDAO mcq, IUC7SentenceCompletionDAO sentenceCompletion,
+            IUC8TranslationDAO translation, IUC6VocabularyMatchingDAO vocabularyMatching) {
         this.chapters = chapters;
         this.components = components;
         this.content = content;
         this.glossary = glossary;
         this.configuration = configuration;
         this.questionOrder = questionOrder;
+
+        this.vocabularyMatching = vocabularyMatching;
+
         this.mcq = mcq;
         this.sentenceCompletion = sentenceCompletion;
+        this.translation = translation;
     }
     public int insert(ChapterDTO value) { 
     	return chapters.insert(value);
@@ -94,6 +101,31 @@ public class DALFacade implements IDALFacade {
         questionOrder.saveQuestionOrder(chapterId, questionIds);
     }
     @Override
+    public List<UC6VocabularyMatchingQuestionDTO> findVocabularyMatchingByChapterId(int chapterId) {
+        return vocabularyMatching.findVocabularyMatchingByChapterId(chapterId);
+    }
+
+    @Override
+    public UC6VocabularyMatchingQuestionDTO findVocabularyMatchingById(int chapterId, int questionId) {
+        return vocabularyMatching.findVocabularyMatchingById(chapterId, questionId);
+    }
+
+    @Override
+    public int insertVocabularyMatching(UC6VocabularyMatchingQuestionDTO question) {
+        return vocabularyMatching.insertVocabularyMatching(question);
+    }
+
+    @Override
+    public boolean updateVocabularyMatching(UC6VocabularyMatchingQuestionDTO question) {
+        return vocabularyMatching.updateVocabularyMatching(question);
+    }
+
+    @Override
+    public boolean deleteVocabularyMatching(int chapterId, int questionId) {
+        return vocabularyMatching.deleteVocabularyMatching(chapterId, questionId);
+    }
+
+    @Override
     public int insertQuestion(UC5MultipleChoiceQuestionDTO question) {
         return mcq.insertQuestion(question);
     }
@@ -142,5 +174,32 @@ public class DALFacade implements IDALFacade {
     public boolean deleteSentenceCompletion(int chapterId, int questionId) {
         return sentenceCompletion.deleteSentenceCompletion(chapterId, questionId);
     }
-}
+
+    @Override
+    public List<UC8TranslationQuestionDTO> findTranslationsByChapterId(int chapterId) {
+        return translation.findByChapterId(chapterId);
+    }
+
+    @Override
+    public UC8TranslationQuestionDTO findTranslationById(int questionId) {
+        return translation.findTranslationById(questionId);
+    }
+
+    @Override
+    public int insertTranslation(UC8TranslationQuestionDTO question) {
+        return translation.insert(question);
+    }
+
+    @Override
+    public boolean updateTranslation(UC8TranslationQuestionDTO question) {
+        return translation.update(question);
+    }
+
+    @Override
+    public boolean deleteTranslation(int chapterId, int questionId) {
+        return translation.deleteTranslation(chapterId, questionId);
+    }
+
+    }
+
 

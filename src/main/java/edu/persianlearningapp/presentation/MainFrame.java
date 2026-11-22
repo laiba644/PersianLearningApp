@@ -13,14 +13,12 @@ import javax.swing.Scrollable;
 import javax.swing.SwingConstants;
 
 import edu.persianlearningapp.business.IBusinessFacade;
-import edu.persianlearningapp.business.UC7SentenceCompletionBO;
 import edu.persianlearningapp.observer.LearningEventSource;
 
 public class MainFrame extends JFrame {
     private static final long serialVersionUID = 1L;
 
-    public MainFrame(IBusinessFacade businessFacade, LearningEventSource events,
-            UC7SentenceCompletionBO sentenceCompletionBO) {
+    public MainFrame(IBusinessFacade businessFacade, LearningEventSource events) {
         super("فارسی سیکھنے کی ایپ");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
@@ -42,6 +40,10 @@ public class MainFrame extends JFrame {
                 new ExerciseConfigurationUI(businessFacade, events);
         tabs.addTab("مشقوں کا انتخاب", exercisePanel);
 
+        UC6VocabularyMatchingUI vocabularyMatchingPanel =
+                new UC6VocabularyMatchingUI(businessFacade);
+        tabs.addTab("الفاظ کا ملاپ", vocabularyMatchingPanel);
+
         UC5MultipleChoiceUI mcqPanel = new UC5MultipleChoiceUI(businessFacade, events);
         JScrollPane mcqScrollPane = new JScrollPane(
                 new MCQScrollContent(mcqPanel),
@@ -50,8 +52,17 @@ public class MainFrame extends JFrame {
         tabs.addTab("کثیر الانتخابی سوالات", mcqScrollPane);
 
         UC7SentenceCompletionUI sentenceCompletionPanel =
-                new UC7SentenceCompletionUI(businessFacade, sentenceCompletionBO, events);
+                new UC7SentenceCompletionUI(businessFacade, events);
         tabs.addTab("جملے مکمل کریں", sentenceCompletionPanel);
+
+        UC8TranslationUI translationPanel = new UC8TranslationUI(businessFacade);
+        events.addObserver(translationPanel);
+        tabs.addTab("ترجمے کے سوالات", translationPanel);
+        tabs.addChangeListener(event -> {
+            if (tabs.getSelectedComponent() == translationPanel) {
+                translationPanel.refreshChapters();
+            }
+        });
 
         setContentPane(tabs);
         AppStyle.apply(tabs);
