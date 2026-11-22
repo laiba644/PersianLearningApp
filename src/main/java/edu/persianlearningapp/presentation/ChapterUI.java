@@ -1,12 +1,14 @@
 package edu.persianlearningapp.presentation;
 import javax.swing.ListSelectionModel;
 
+
 import edu.persianlearningapp.DTO.ChapterDTO;
 import edu.persianlearningapp.business.BusinessException;
 import edu.persianlearningapp.business.IBusinessFacade;
 import edu.persianlearningapp.observer.LearningEventSource;
 import edu.persianlearningapp.observer.Observable;
 import edu.persianlearningapp.observer.Observer;
+import edu.persianlearningapp.dao.DataAccessException;
 import java.awt.Color;
 import java.awt.Insets;
 import javax.swing.BorderFactory;
@@ -167,15 +169,18 @@ public class ChapterUI extends JPanel implements Observer {
             return;
         }
 
+        ChapterDTO chapter;
         try {
-            ChapterDTO chapter = businessFacade.getChapter(selected.getId());
-            showMessage("باب نمبر: " + chapter.getId()
-                    + "\nعنوان: " + chapter.getTitle()
-                    + "\nتخلیق کی تاریخ: " + chapter.getCreatedAt()
-                    + "\nآخری ترمیم: " + chapter.getUpdatedAt());
-        } catch (RuntimeException e) {
+            chapter = businessFacade.getChapter(selected.getId());
+        } catch (BusinessException e) {
+            showError(e.getMessage());
+            return;
+        } catch (DataAccessException e) {
             showError("باب کی تفصیل نہیں کھل سکی۔");
+            return;
         }
+
+        showMessage("باب نمبر: " + chapter.getId()+ "\nعنوان: " + chapter.getTitle()+ "\nتخلیق کی تاریخ: " + chapter.getCreatedAt()+ "\nآخری ترمیم: " + chapter.getUpdatedAt());
     }
 
     private void renameChapter() {
@@ -206,30 +211,22 @@ public class ChapterUI extends JPanel implements Observer {
         if (selected == null) {
             return;
         }
-
         Object[] options = {"حذف کریں", "منسوخ کریں"};
-        int choice = JOptionPane.showOptionDialog(
-                this,
-                "کیا آپ یہ باب حذف کرنا چاہتے ہیں؟ اس کے اجزاء اور لغت بھی حذف ہوں گے۔",
-                "باب حذف کریں",
-                JOptionPane.YES_NO_OPTION,
-                JOptionPane.WARNING_MESSAGE,
-                null,
-                options,
-                options[1]);
-
-        if (choice != 0) {
+        int choice = JOptionPane.showOptionDialog(this, "کیا آپ یہ باب حذف کرنا چاہتے ہیں؟ اس کے اجزاء اور لغت بھی حذف ہوں گے۔","باب حذف کریں",JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE,null,options,options[1]);
+        if (choice != JOptionPane.YES_OPTION) {
             return;
         }
-
         try {
             businessFacade.deleteChapter(selected.getId(), true);
-            showMessage("باب حذف ہوگیا۔");
-        } catch (RuntimeException e) {
+        } catch (BusinessException e) {
+            showError(e.getMessage());
+            return;
+        } catch (DataAccessException e) {
             showError("باب حذف نہیں ہو سکا۔");
+            return;
         }
+        showMessage("باب حذف ہوگیا۔");
     }
-
     private ChapterDTO selectedChapter() {
         ChapterDTO selected = chapterList.getSelectedValue();
         if (selected == null) {
@@ -242,15 +239,11 @@ public class ChapterUI extends JPanel implements Observer {
         try {
             List<ChapterDTO> chapters = businessFacade.listChapters();
             chapterModel.clear();
-
             for (ChapterDTO chapter : chapters) {
                 chapterModel.addElement(chapter);
             }
         } catch (RuntimeException e) {
-            showError(
-                    "ابواب لوڈ نہیں ہو سکے۔\n"
-                    + "XAMPP میں MySQL اور ڈیٹا بیس کی ترتیبات چیک کریں۔\n"
-                    + "پھر ایپ دوبارہ چلائیں۔"
+            showError("ابواب لوڈ نہیں ہو سکے۔\n"+ "XAMPP میں MySQL اور ڈیٹا بیس کی ترتیبات چیک کریں۔\n"+ "پھر ایپ دوبارہ چلائیں۔"
             );
             System.exit(0);
         }
