@@ -1,6 +1,7 @@
 package edu.persianlearningapp.presentation;
 
 import java.awt.BorderLayout;
+import javax.swing.JOptionPane;
 import java.awt.ComponentOrientation;
 import java.awt.Dimension;
 import java.awt.Rectangle;
@@ -64,7 +65,25 @@ public class MainFrame extends JFrame {
             }
         });
 
-        UC10ChapterReadingUI learnerView = new UC10ChapterReadingUI(businessFacade, events);
+
+UC11ExerciseNavigationUI exerciseNavigation =
+        new UC11ExerciseNavigationUI(
+                this,
+                businessFacade,
+                businessFacade::startExercise,
+                result -> JOptionPane.showMessageDialog(
+                        this,
+                        "مشق کی جانچ مکمل ہو گئی۔\nمجموعی اسکور: "
+                        + String.format(java.util.Locale.ROOT,
+                                "%.2f%%", result.getOverallScore()),
+                        "مشق",
+                        JOptionPane.INFORMATION_MESSAGE));
+
+UC10ChapterReadingUI learnerView =
+        new UC10ChapterReadingUI(
+                businessFacade,
+                events,
+                exerciseNavigation::openExercise);
         setContentPane(new LearningAreaNavigationUI(tabs, learnerView));
         applyComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
         setSize(900, 600);
