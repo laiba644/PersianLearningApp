@@ -68,6 +68,21 @@ class UC10ChapterReadingBOTest {
         assertEquals(persian, section.getContent().getPersianContent());
         assertEquals(urdu, section.getContent().getUrduContent());
     }
+    @Test
+    void returnsGlossaryForTheSelectedChapter() {
+        StubDALFacade dal = new UnorderedSectionsStub() {
+            @Override
+            public List<UC4GlossaryEntryDTO> findGlossaryByChapterId(int chapterId) {
+                assertEquals(7, chapterId);
+                return Collections.singletonList(new UC4GlossaryEntryDTO(3, 7, "آب", "پانی"));
+            }
+        };
+        IUC10ChapterReadingBO chapterReadingBO = new UC10ChapterReadingBO(dal);
+        List<UC4GlossaryEntryDTO> glossary = chapterReadingBO.readChapter(7).getGlossaryEntries();
+        assertEquals(1, glossary.size());
+        assertEquals("آب", glossary.get(0).getPersianWord());
+        assertEquals("پانی", glossary.get(0).getUrduMeaning());
+    }
     private static class EmptyChapterStub extends StubDALFacade {
         @Override
         public List<UC1ChapterDTO> findAll() {
