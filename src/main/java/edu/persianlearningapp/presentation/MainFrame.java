@@ -62,7 +62,7 @@ public class MainFrame extends JFrame {
             }
         });
 
-        tabs.addTab("ابواب پڑھیں", new UC10ChapterReadingUI(businessFacade));
+        tabs.addTab("ابواب پڑھیں", new UC10ChapterReadingUI(businessFacade, events));
         setContentPane(tabs);
         AppStyle.apply(tabs);
         applyComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
