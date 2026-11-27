@@ -3,14 +3,18 @@ package edu.persianlearningapp.presentation;
 import java.awt.BorderLayout;
 import java.awt.ComponentOrientation;
 import java.awt.Dimension;
+import java.util.List;
 
 import javax.swing.BorderFactory;
+import javax.swing.JButton;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 
 import edu.persianlearningapp.DTO.UC3ComponentContentDTO;
+import edu.persianlearningapp.DTO.UC4GlossaryEntryDTO;
 import edu.persianlearningapp.DTO.UC10ChapterReadingDTO;
 
 public class UC10ChapterContentUI extends JPanel {
@@ -23,18 +27,44 @@ public class UC10ChapterContentUI extends JPanel {
         AppStyle.heading(title);
         add(title, BorderLayout.NORTH);
 
-        JTextArea contentArea = new JTextArea(buildChapterText(reading));
-        contentArea.setEditable(false);
-        contentArea.setLineWrap(true);
-        contentArea.setWrapStyleWord(true);
-        contentArea.setFont(contentArea.getFont().deriveFont(18f));
-        contentArea.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        contentArea.setCaretPosition(0);
+        JScrollPane contentPane = createTextPane(buildChapterText(reading), 520, 320);
+        add(contentPane, BorderLayout.CENTER);
 
-        JScrollPane scrollPane = new JScrollPane(contentArea);
-        scrollPane.setPreferredSize(new Dimension(520, 320));
-        add(scrollPane, BorderLayout.CENTER);
+        JButton glossaryButton = new JButton("لغت دیکھیں");
+        glossaryButton.addActionListener(event -> showGlossary(reading.getGlossaryEntries()));
+        JPanel buttons = new JPanel();
+        buttons.add(glossaryButton);
+        add(buttons, BorderLayout.SOUTH);
         applyComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
+    }
+
+    private void showGlossary(List<UC4GlossaryEntryDTO> entries) {
+        if (entries.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "اس باب کی لغت ابھی خالی ہے۔");
+            return;
+        }
+        StringBuilder text = new StringBuilder();
+        for (UC4GlossaryEntryDTO entry : entries) {
+            text.append(entry.getPersianWord()).append(" — ")
+                    .append(entry.getUrduMeaning()).append('\n');
+        }
+        JScrollPane glossaryPane = createTextPane(text.toString(), 420, 240);
+        glossaryPane.applyComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
+        JOptionPane.showMessageDialog(this, glossaryPane, "باب کی لغت", JOptionPane.PLAIN_MESSAGE);
+    }
+
+    private JScrollPane createTextPane(String text, int width, int height) {
+        JTextArea area = new JTextArea(text);
+        area.setEditable(false);
+        area.setLineWrap(true);
+        area.setWrapStyleWord(true);
+        area.setFont(area.getFont().deriveFont(18f));
+        area.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        area.setCaretPosition(0);
+
+        JScrollPane pane = new JScrollPane(area);
+        pane.setPreferredSize(new Dimension(width, height));
+        return pane;
     }
 
     private String buildChapterText(UC10ChapterReadingDTO reading) {
