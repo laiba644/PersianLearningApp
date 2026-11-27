@@ -27,35 +27,56 @@ public class BusinessFacade implements IBusinessFacade {
     private final IUC8TranslationBO translationBO;
     private final IUC6VocabularyMatchingBO vocabularyMatchingBO;
     private final IUC10ChapterReadingBO chapterReadingBO;
+    private final IUC11ExerciseLoadingBO exerciseLoadingBO;
 
-    public BusinessFacade(IDALFacade dal, LearningEventSource events) {
-        this(new UC1ChapterBO(dal, events), new UC2StructureBO(dal),
-                new UC3ContentBO(dal), new UC4GlossaryBO(dal),
-                new ExerciseConfigurationBO(dal), new QuestionOrderBO(dal),
-                new UC5MultipleChoiceBO(dal, dal), new UC7SentenceCompletionBO(dal),
-                new UC8TranslationBO(dal), new UC6VocabularyMatchingBO(dal),
-                new UC10ChapterReadingBO(dal));
-    }
+public BusinessFacade(IDALFacade dal, LearningEventSource events) {
+    this(new UC1ChapterBO(dal, events), new UC2StructureBO(dal),
+            new UC3ContentBO(dal), new UC4GlossaryBO(dal),
+            new ExerciseConfigurationBO(dal), new QuestionOrderBO(dal),
+            new UC5MultipleChoiceBO(dal, dal), new UC7SentenceCompletionBO(dal),
+            new UC8TranslationBO(dal), new UC6VocabularyMatchingBO(dal),
+            new UC10ChapterReadingBO(dal), new UC11ExerciseLoadingBO(dal));
+}
 
-    public BusinessFacade(IUC1ChapterBO chapterBO, IUC2StructureBO structureBO,
-            IUC3ContentBO contentBO, IUC4GlossaryBO glossaryBO,
-            IExerciseConfigurationBO exerciseConfigurationBO,
-            IQuestionOrderBO questionOrderBO, IUC5MultipleChoiceBO mcqBO,
-            IUC7SentenceCompletionBO sentenceCompletionBO, IUC8TranslationBO translationBO,
-            IUC6VocabularyMatchingBO vocabularyMatchingBO,
-            IUC10ChapterReadingBO chapterReadingBO) {
-        this.chapterBO = chapterBO;
-        this.structureBO = structureBO;
-        this.contentBO = contentBO;
-        this.glossaryBO = glossaryBO;
-        this.exerciseConfigurationBO = exerciseConfigurationBO;
-        this.questionOrderBO = questionOrderBO;
-        this.sentenceCompletionBO = sentenceCompletionBO;
-        this.translationBO = translationBO;
-        this.mcqBO = mcqBO;
-        this.vocabularyMatchingBO = vocabularyMatchingBO;
-        this.chapterReadingBO = chapterReadingBO;
-    }
+public BusinessFacade(IUC1ChapterBO chapterBO, IUC2StructureBO structureBO,
+        IUC3ContentBO contentBO, IUC4GlossaryBO glossaryBO,
+        IExerciseConfigurationBO exerciseConfigurationBO,
+        IQuestionOrderBO questionOrderBO, IUC5MultipleChoiceBO mcqBO,
+        IUC7SentenceCompletionBO sentenceCompletionBO,
+        IUC8TranslationBO translationBO,
+        IUC6VocabularyMatchingBO vocabularyMatchingBO,
+        IUC10ChapterReadingBO chapterReadingBO) {
+
+    this(chapterBO, structureBO, contentBO, glossaryBO,
+            exerciseConfigurationBO, questionOrderBO, mcqBO,
+            sentenceCompletionBO, translationBO, vocabularyMatchingBO,
+            chapterReadingBO, null);
+}
+
+public BusinessFacade(IUC1ChapterBO chapterBO, IUC2StructureBO structureBO,
+        IUC3ContentBO contentBO, IUC4GlossaryBO glossaryBO,
+        IExerciseConfigurationBO exerciseConfigurationBO,
+        IQuestionOrderBO questionOrderBO, IUC5MultipleChoiceBO mcqBO,
+        IUC7SentenceCompletionBO sentenceCompletionBO,
+        IUC8TranslationBO translationBO,
+        IUC6VocabularyMatchingBO vocabularyMatchingBO,
+        IUC10ChapterReadingBO chapterReadingBO,
+        IUC11ExerciseLoadingBO exerciseLoadingBO) {
+
+    this.chapterBO = chapterBO;
+    this.structureBO = structureBO;
+    this.contentBO = contentBO;
+    this.glossaryBO = glossaryBO;
+    this.exerciseConfigurationBO = exerciseConfigurationBO;
+    this.questionOrderBO = questionOrderBO;
+    this.sentenceCompletionBO = sentenceCompletionBO;
+    this.translationBO = translationBO;
+    this.mcqBO = mcqBO;
+    this.vocabularyMatchingBO = vocabularyMatchingBO;
+    this.chapterReadingBO = chapterReadingBO;
+    this.exerciseLoadingBO = exerciseLoadingBO;
+}
+
     @Override
     public int createChapter(String title) {
         return chapterBO.createChapter(title);
@@ -276,5 +297,16 @@ public class BusinessFacade implements IBusinessFacade {
     @Override
     public void deleteMCQ(int chapterId, int questionId, boolean confirmed) {
         mcqBO.deleteQuestion(chapterId, questionId, confirmed);
+    }
+    
+    @Override
+    public IUC11ExerciseAttemptBO startExercise(int chapterId) {
+
+        if (exerciseLoadingBO == null) {
+            throw new BusinessException(
+                    "مشق کی سہولت دستیاب نہیں ہے۔");
+        }
+
+        return exerciseLoadingBO.startExercise(chapterId);
     }
 }

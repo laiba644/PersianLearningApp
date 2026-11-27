@@ -64,4 +64,6 @@ public interface IBusinessFacade {
     UC5MultipleChoiceQuestionDTO getMCQ(int chapterId, int questionId);
     void updateMCQ(UC5MultipleChoiceQuestionDTO question);
     void deleteMCQ(int chapterId, int questionId, boolean confirmed);
+    
+    IUC11ExerciseAttemptBO startExercise(int chapterId);
 }
