@@ -1,6 +1,7 @@
 package edu.persianlearningapp.business;
 import edu.persianlearningapp.DTO.UC5MultipleChoiceQuestionDTO;
 import edu.persianlearningapp.DTO.UC1ChapterDTO;
+import edu.persianlearningapp.DTO.UC10ChapterReadingDTO;
 import edu.persianlearningapp.DTO.UC6MatchingPairDTO;
 import edu.persianlearningapp.DTO.UC6VocabularyMatchingQuestionDTO;
 import edu.persianlearningapp.DTO.UC2ChapterComponentDTO;
@@ -25,13 +26,15 @@ public class BusinessFacade implements IBusinessFacade {
     private final IUC7SentenceCompletionBO sentenceCompletionBO;
     private final IUC8TranslationBO translationBO;
     private final IUC6VocabularyMatchingBO vocabularyMatchingBO;
+    private final IUC10ChapterReadingBO chapterReadingBO;
 
     public BusinessFacade(IDALFacade dal, LearningEventSource events) {
         this(new UC1ChapterBO(dal, events), new UC2StructureBO(dal),
                 new UC3ContentBO(dal), new UC4GlossaryBO(dal),
                 new ExerciseConfigurationBO(dal), new QuestionOrderBO(dal),
                 new UC5MultipleChoiceBO(dal, dal), new UC7SentenceCompletionBO(dal),
-                new UC8TranslationBO(dal), new UC6VocabularyMatchingBO(dal));
+                new UC8TranslationBO(dal), new UC6VocabularyMatchingBO(dal),
+                new UC10ChapterReadingBO(dal));
     }
 
     public BusinessFacade(IUC1ChapterBO chapterBO, IUC2StructureBO structureBO,
@@ -39,7 +42,8 @@ public class BusinessFacade implements IBusinessFacade {
             IExerciseConfigurationBO exerciseConfigurationBO,
             IQuestionOrderBO questionOrderBO, IUC5MultipleChoiceBO mcqBO,
             IUC7SentenceCompletionBO sentenceCompletionBO, IUC8TranslationBO translationBO,
-            IUC6VocabularyMatchingBO vocabularyMatchingBO) {
+            IUC6VocabularyMatchingBO vocabularyMatchingBO,
+            IUC10ChapterReadingBO chapterReadingBO) {
         this.chapterBO = chapterBO;
         this.structureBO = structureBO;
         this.contentBO = contentBO;
@@ -50,6 +54,7 @@ public class BusinessFacade implements IBusinessFacade {
         this.translationBO = translationBO;
         this.mcqBO = mcqBO;
         this.vocabularyMatchingBO = vocabularyMatchingBO;
+        this.chapterReadingBO = chapterReadingBO;
     }
     @Override
     public int createChapter(String title) {
@@ -64,6 +69,11 @@ public class BusinessFacade implements IBusinessFacade {
     @Override
     public UC1ChapterDTO getChapter(int chapterId) {
         return chapterBO.getChapter(chapterId);
+    }
+
+    @Override
+    public UC10ChapterReadingDTO readChapter(int chapterId) {
+        return chapterReadingBO.readChapter(chapterId);
     }
 
     @Override
@@ -268,4 +278,3 @@ public class BusinessFacade implements IBusinessFacade {
         mcqBO.deleteQuestion(chapterId, questionId, confirmed);
     }
 }
-

@@ -1,0 +1,177 @@
+package edu.persianlearningapp.presentation;
+import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.ComponentOrientation;
+import java.util.List;
+import java.util.function.IntConsumer;
+import javax.swing.BorderFactory;
+import javax.swing.DefaultListCellRenderer;
+import javax.swing.DefaultListModel;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JList;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.ListSelectionModel;
+import javax.swing.SwingUtilities;
+import edu.persianlearningapp.DTO.UC1ChapterDTO;
+import edu.persianlearningapp.DTO.UC10ChapterReadingDTO;
+import edu.persianlearningapp.business.BusinessException;
+import edu.persianlearningapp.business.IBusinessFacade;
+import edu.persianlearningapp.dao.DataAccessException;
+import edu.persianlearningapp.observer.LearningEventSource;
+import edu.persianlearningapp.observer.Observable;
+import edu.persianlearningapp.observer.Observer;
+public class UC10ChapterReadingUI extends JPanel implements Observer {
+    private static final long serialVersionUID = 1L;
+    private final IBusinessFacade businessFacade;
+    private final LearningEventSource events;
+    private final IntConsumer exerciseStarter;
+    private final DefaultListModel<UC1ChapterDTO> chapterModel = new DefaultListModel<>();
+    private final JList<UC1ChapterDTO> chapterList = new JList<>(chapterModel);
+    private final JLabel statusLabel = new JLabel(" ", JLabel.RIGHT);
+    private final JButton openButton = new JButton("باب کھولیں");
+    private ChapterSelectionState selectionState = new NoChapterSelectedState();
+    public UC10ChapterReadingUI(IBusinessFacade businessFacade, LearningEventSource events) {
+        this(businessFacade, events, null);
+    }
+    public UC10ChapterReadingUI(IBusinessFacade businessFacade, LearningEventSource events,
+            IntConsumer exerciseStarter) {
+        this.businessFacade = businessFacade;
+        this.events = events;
+        this.exerciseStarter = exerciseStarter;
+        setLayout(new BorderLayout(10, 10));
+        setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+        JLabel heading = new JLabel("ابواب پڑھیں", JLabel.CENTER);
+        AppStyle.heading(heading);
+        add(heading, BorderLayout.NORTH);
+        chapterList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        chapterList.setCellRenderer(new DefaultListCellRenderer() {
+            private static final long serialVersionUID = 1L;
+            @Override
+            public Component getListCellRendererComponent(JList<?> list, Object value,
+                    int index, boolean selected, boolean focused) {
+                JLabel label = (JLabel) super.getListCellRendererComponent(
+                        list, value, index, selected, focused);
+                if (value instanceof UC1ChapterDTO) {
+                    label.setText(((UC1ChapterDTO) value).getTitle());
+                }
+                label.setHorizontalAlignment(JLabel.RIGHT);
+                return label;
+            }
+        });
+        chapterList.addListSelectionListener(event -> {
+            if (!event.getValueIsAdjusting()) {
+                updateSelectionState();
+            }
+        });
+        add(new JScrollPane(chapterList), BorderLayout.CENTER);
+        JButton refreshButton = new JButton("فہرست تازہ کریں");
+        refreshButton.addActionListener(event -> loadChapters());
+        openButton.addActionListener(event -> selectionState.openChapter(this));
+        JPanel buttons = new JPanel();
+        buttons.add(openButton);
+        buttons.add(refreshButton);
+        JPanel footer = new JPanel(new BorderLayout(10, 0));
+        footer.add(statusLabel, BorderLayout.CENTER);
+        footer.add(buttons, BorderLayout.LINE_END);
+        add(footer, BorderLayout.SOUTH);
+        applyComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
+        updateSelectionState();
+    }
+    @Override
+    public void addNotify() {
+        super.addNotify();
+        events.addObserver(this);
+        loadChapters();
+    }
+    @Override
+    public void removeNotify() {
+        events.removeObserver(this);
+        super.removeNotify();
+    }
+    @Override
+    public void update(Observable subject) {
+        SwingUtilities.invokeLater(() -> {
+            if (isDisplayable()) {
+                loadChapters();
+            }
+        });
+    }
+    private void loadChapters() {
+        UC1ChapterDTO selected = chapterList.getSelectedValue();
+        try {
+            List<UC1ChapterDTO> chapters = businessFacade.listChapters();
+            chapterModel.clear();
+            for (UC1ChapterDTO chapter : chapters) {
+                chapterModel.addElement(chapter);
+                if (selected != null && selected.getId() == chapter.getId()) {
+                    chapterList.setSelectedIndex(chapterModel.getSize() - 1);
+                }
+            }
+            statusLabel.setText(chapters.isEmpty() ? "ابھی کوئی باب موجود نہیں ہے۔" : " ");
+            updateSelectionState();
+        } catch (DataAccessException e) {
+            statusLabel.setText("ابواب کی فہرست لوڈ نہیں ہو سکی۔");
+        }
+    }
+    private void updateSelectionState() {
+        UC1ChapterDTO selected = chapterList.getSelectedValue();
+        selectionState = selected == null
+                ? new NoChapterSelectedState()
+                : new ChapterSelectedState(selected.getId());
+        openButton.setEnabled(selectionState.canOpenChapter());
+    }
+    private void showChapter(int chapterId) {
+        try {
+            UC10ChapterReadingDTO reading = businessFacade.readChapter(chapterId);
+            UC10ChapterContentUI content = new UC10ChapterContentUI(reading);
+            if (exerciseStarter == null) {
+                JOptionPane.showMessageDialog(this, content, "باب پڑھیں", JOptionPane.PLAIN_MESSAGE);
+                return;
+            }
+            Object[] buttons = {"مشق شروع کریں", "بند کریں"};
+            int choice = JOptionPane.showOptionDialog(this, content, "باب پڑھیں",
+                    JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE, null, buttons, buttons[1]);
+            handleReadingDialogChoice(choice, reading, exerciseStarter);
+        } catch (BusinessException e) {
+            statusLabel.setText(e.getMessage());
+        } catch (DataAccessException e) {
+            statusLabel.setText("منتخب باب لوڈ نہیں ہو سکا۔");
+        }
+    }
+    static void handleReadingDialogChoice(int choice, UC10ChapterReadingDTO reading,
+            IntConsumer exerciseStarter) {
+        if (choice == 0) {
+            exerciseStarter.accept(reading.getChapter().getId());
+        }
+    }
+    private interface ChapterSelectionState {
+        boolean canOpenChapter();
+        void openChapter(UC10ChapterReadingUI screen);
+    }
+    private static class NoChapterSelectedState implements ChapterSelectionState {
+        @Override
+        public boolean canOpenChapter() {
+            return false;
+        }
+        @Override
+        public void openChapter(UC10ChapterReadingUI screen) {
+        }
+    }
+    private static class ChapterSelectedState implements ChapterSelectionState {
+        private final int chapterId;
+        ChapterSelectedState(int chapterId) {
+            this.chapterId = chapterId;
+        }
+        @Override
+        public boolean canOpenChapter() {
+            return true;
+        }
+        @Override
+        public void openChapter(UC10ChapterReadingUI screen) {
+            screen.showChapter(chapterId);
+        }
+    }
+}

@@ -1,4 +1,8 @@
 package edu.persianlearningapp.presentation;
+import java.awt.Insets;
+
+import javax.swing.JButton;
+import javax.swing.JTextArea;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.ComponentOrientation;
@@ -22,6 +26,9 @@ import javax.swing.table.JTableHeader;
 import javax.swing.text.JTextComponent;
 import javax.swing.JComponent;
 import javax.swing.ListCellRenderer;
+import java.awt.Insets;
+import javax.swing.JButton;
+import javax.swing.JTextArea;
 public final class AppStyle {
     private static final Color BACKGROUND = new Color(250, 246, 239);
     private static final Color SURFACE = new Color(255, 253, 248);
@@ -183,5 +190,13 @@ public final class AppStyle {
     private static void styleScrollPane(JScrollPane scrollPane) {
         scrollPane.setBorder(BorderFactory.createLineBorder(BORDER_COLOR));
         scrollPane.getViewport().setBackground(SURFACE);
+    }
+    public static void styleReadingText(JTextArea area) {
+        area.setFont(area.getFont().deriveFont(22f));
+    }
+
+    public static void styleDialogButton(JButton button) {
+        button.setFont(button.getFont().deriveFont(22f));
+        button.setMargin(new Insets(8, 18, 8, 18));
     }
 }
