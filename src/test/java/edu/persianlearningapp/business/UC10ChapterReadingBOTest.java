@@ -48,6 +48,26 @@ class UC10ChapterReadingBOTest {
         assertEquals(21, sections.get(0).getComponent().getId());
         assertEquals(22, sections.get(1).getComponent().getId());
     }
+    @Test
+    void preservesPersianAndUrduTextInTheMatchingSection() {
+        String persian = "این کتابِ من است.\nآب سرد است.";
+        String urdu = "یہ میری کتاب ہے۔\nپانی ٹھنڈا ہے۔";
+        StubDALFacade dal = new UnorderedSectionsStub() {
+            @Override
+            public UC3ComponentContentDTO findContent(int chapterId, int componentId) {
+                assertEquals(7, chapterId);
+                if (componentId == 21) {
+                    return new UC3ComponentContentDTO(componentId, persian, urdu);
+                }
+                return null;
+            }
+        };
+        IUC10ChapterReadingBO chapterReadingBO = new UC10ChapterReadingBO(dal);
+        UC10ChapterReadingDTO.Section section = chapterReadingBO.readChapter(7).getSections().get(0);
+        assertEquals(21, section.getComponent().getId());
+        assertEquals(persian, section.getContent().getPersianContent());
+        assertEquals(urdu, section.getContent().getUrduContent());
+    }
     private static class EmptyChapterStub extends StubDALFacade {
         @Override
         public List<UC1ChapterDTO> findAll() {
