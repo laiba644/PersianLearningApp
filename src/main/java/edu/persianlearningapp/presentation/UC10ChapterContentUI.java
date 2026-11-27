@@ -27,10 +27,11 @@ public class UC10ChapterContentUI extends JPanel {
         AppStyle.heading(title);
         add(title, BorderLayout.NORTH);
 
-        JScrollPane contentPane = createTextPane(buildChapterText(reading), 520, 320);
+        JScrollPane contentPane = createTextPane(buildChapterText(reading), 640, 360);
         add(contentPane, BorderLayout.CENTER);
 
         JButton glossaryButton = new JButton("لغت دیکھیں");
+        AppStyle.styleDialogButton(glossaryButton);
         glossaryButton.addActionListener(event -> showGlossary(reading.getGlossaryEntries()));
         JPanel buttons = new JPanel();
         buttons.add(glossaryButton);
@@ -48,8 +49,7 @@ public class UC10ChapterContentUI extends JPanel {
             text.append(entry.getPersianWord()).append(" — ")
                     .append(entry.getUrduMeaning()).append('\n');
         }
-        JScrollPane glossaryPane = createTextPane(text.toString(), 420, 240);
-        glossaryPane.applyComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
+        JScrollPane glossaryPane = createTextPane(text.toString(), 600, 320);
         JOptionPane.showMessageDialog(this, glossaryPane, "باب کی لغت", JOptionPane.PLAIN_MESSAGE);
     }
 
@@ -58,12 +58,13 @@ public class UC10ChapterContentUI extends JPanel {
         area.setEditable(false);
         area.setLineWrap(true);
         area.setWrapStyleWord(true);
-        area.setFont(area.getFont().deriveFont(18f));
+        AppStyle.styleReadingText(area);
         area.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
         area.setCaretPosition(0);
 
         JScrollPane pane = new JScrollPane(area);
         pane.setPreferredSize(new Dimension(width, height));
+        pane.applyComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
         return pane;
     }
 
