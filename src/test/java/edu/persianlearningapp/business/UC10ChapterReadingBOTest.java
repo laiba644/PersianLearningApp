@@ -1,4 +1,5 @@
 package edu.persianlearningapp.business;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.Collections;
@@ -14,8 +15,23 @@ class UC10ChapterReadingBOTest {
     }
     @Test
     void rejectsInvalidChapterIdWithoutLookingItUp() {
-        IUC10ChapterReadingBO chapterReadingBO = new UC10ChapterReadingBO(new EmptyChapterStub());
+        IUC10ChapterReadingBO chapterReadingBO =
+                new UC10ChapterReadingBO(new EmptyChapterStub());
         assertThrows(BusinessException.class, () -> chapterReadingBO.readChapter(0));
+    }
+    @Test
+    void rejectsMissingChapterAfterLookup() {
+        StubDALFacade dal = new StubDALFacade() {
+            @Override
+            public UC1ChapterDTO findById(int chapterId) {
+                assertEquals(99, chapterId);
+                return null;
+            }
+        };
+        IUC10ChapterReadingBO chapterReadingBO = new UC10ChapterReadingBO(dal);
+        BusinessException error = assertThrows(
+                BusinessException.class, () -> chapterReadingBO.readChapter(99));
+        assertEquals("منتخب باب موجود نہیں ہے۔", error.getMessage());
     }
     private static class EmptyChapterStub extends StubDALFacade {
         @Override
