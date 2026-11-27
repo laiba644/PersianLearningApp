@@ -508,16 +508,13 @@ private static void restrictUrduPersianInput(JTextComponent field) {
 
     document.setDocumentFilter(new DocumentFilter() {
         @Override
-        public void insertString(FilterBypass fb, int offset, String text,
-                AttributeSet attributes) throws BadLocationException {
+        public void insertString(FilterBypass fb, int offset, String text,AttributeSet attributes) throws BadLocationException {
             replace(fb, offset, 0, text, attributes);
         }
 
         @Override
-        public void replace(FilterBypass fb, int offset, int length,
-                String text, AttributeSet attributes) throws BadLocationException {
-            if (text == null
-                    || text.codePoints().allMatch(UC5MultipleChoiceUI::isAllowedInput)) {
+        public void replace(FilterBypass fb, int offset, int length,String text, AttributeSet attributes) throws BadLocationException {
+            if (text == null|| text.codePoints().allMatch(UC5MultipleChoiceUI::isAllowedInput)) {
                 fb.replace(offset, length, text, attributes);
             }
         }
@@ -525,14 +522,11 @@ private static void restrictUrduPersianInput(JTextComponent field) {
 }
 
 private static boolean isAllowedInput(int ch) {
-    if (ch == ' ' || ch == '\n' || ch == '\r'
-            || ch == '\u200C' || ch == '\u200D') {
+    if (ch == ' ' || ch == '\n' || ch == '\r'|| ch == '\u200C' || ch == '\u200D') {
         return true;
     }
 
-    if ((ch >= '0' && ch <= '9')
-            || (ch >= '\u0660' && ch <= '\u0669')
-            || (ch >= '\u06F0' && ch <= '\u06F9')) {
+    if ((ch >= '0' && ch <= '9')|| (ch >= '\u0660' && ch <= '\u0669')|| (ch >= '\u06F0' && ch <= '\u06F9')) {
         return true;
     }
 
@@ -540,8 +534,6 @@ private static boolean isAllowedInput(int ch) {
         return true;
     }
 
-    return (Character.isLetter(ch)
-            && Character.UnicodeScript.of(ch) == Character.UnicodeScript.ARABIC)
-            || (ch >= '\u064B' && ch <= '\u065F');
+    return (Character.isLetter(ch)&& Character.UnicodeScript.of(ch) == Character.UnicodeScript.ARABIC)|| (ch >= '\u064B' && ch <= '\u065F');
 }
 }

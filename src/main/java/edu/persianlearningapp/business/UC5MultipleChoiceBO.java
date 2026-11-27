@@ -8,7 +8,8 @@ import java.util.Set;
 import edu.persianlearningapp.dao.IDALFacade;
 import edu.persianlearningapp.dao.IUC5MultipleChoiceDAO;
 
-public class UC5MultipleChoiceBO implements IUC5MultipleChoiceBO {private final IDALFacade dal;
+public class UC5MultipleChoiceBO implements IUC5MultipleChoiceBO {
+	private final IDALFacade dal;
 private final IUC5MultipleChoiceDAO mcq;
 public UC5MultipleChoiceBO(IDALFacade dal, IUC5MultipleChoiceDAO mcq) {
     this.dal = dal;
