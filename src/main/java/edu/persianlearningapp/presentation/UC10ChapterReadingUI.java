@@ -135,9 +135,8 @@ public class UC10ChapterReadingUI extends JPanel implements Observer {
     private void showChapter(int chapterId) {
         try {
             UC10ChapterReadingDTO reading = businessFacade.readChapter(chapterId);
-            JOptionPane.showMessageDialog(this,
-                    "باب: " + reading.getChapter().getTitle()
-                    + "\nحصوں کی تعداد: " + reading.getSections().size());
+            JOptionPane.showMessageDialog(this,"باب: " + reading.getChapter().getTitle()+ "\nحصوں کی تعداد: " + reading.getSections().size());
+            JOptionPane.showMessageDialog(this, new UC10ChapterContentUI(reading),"باب پڑھیں", JOptionPane.PLAIN_MESSAGE);
         } catch (BusinessException e) {
             statusLabel.setText(e.getMessage());
         } catch (DataAccessException e) {
