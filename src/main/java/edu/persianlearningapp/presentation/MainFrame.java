@@ -32,6 +32,7 @@ public class MainFrame extends JFrame {
 
         UC3ContentUI contentPanel = new UC3ContentUI(businessFacade, events);
         tabs.addTab("تعلیمی مواد کا انتظام", contentPanel);
+
         UC4GlossaryUI glossaryPanel = new UC4GlossaryUI(businessFacade, events);
         tabs.addTab("لغت", glossaryPanel);
 
@@ -39,7 +40,8 @@ public class MainFrame extends JFrame {
                 new ExerciseConfigurationUI(businessFacade, events);
         tabs.addTab("مشقوں کا انتخاب", exercisePanel);
 
-        UC6VocabularyMatchingUI vocabularyMatchingPanel = new UC6VocabularyMatchingUI(businessFacade, events);
+        UC6VocabularyMatchingUI vocabularyMatchingPanel =
+                new UC6VocabularyMatchingUI(businessFacade, events);
         tabs.addTab("الفاظ کا ملاپ", vocabularyMatchingPanel);
 
         UC5MultipleChoiceUI mcqPanel = new UC5MultipleChoiceUI(businessFacade, events);
@@ -62,9 +64,8 @@ public class MainFrame extends JFrame {
             }
         });
 
-        tabs.addTab("ابواب پڑھیں", new UC10ChapterReadingUI(businessFacade, events));
-        setContentPane(tabs);
-        AppStyle.apply(tabs);
+        UC10ChapterReadingUI learnerView = new UC10ChapterReadingUI(businessFacade, events);
+        setContentPane(new LearningAreaNavigationUI(tabs, learnerView));
         applyComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
         setSize(900, 600);
         setLocationRelativeTo(null);
