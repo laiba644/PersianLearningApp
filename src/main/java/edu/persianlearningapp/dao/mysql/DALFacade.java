@@ -5,7 +5,7 @@ import edu.persianlearningapp.dao.*;
 
 import java.util.List;
 
-public class DALFacade implements IDALFacade {
+public class DALFacade implements IDALFacade, IUC11PersianTypingReadDAO {
     private final IUC1ChapterDAO chapters;
     private final IUC2ComponentDAO components;
     private final IUC3ComponentContentDAO content;
@@ -16,12 +16,23 @@ public class DALFacade implements IDALFacade {
     private final IUC7SentenceCompletionDAO sentenceCompletion;
     private final IUC8TranslationDAO translation;
     private final IUC6VocabularyMatchingDAO vocabularyMatching;
+    private final IUC9PersianTypingDAO persianTyping;
 
     public DALFacade(IUC1ChapterDAO chapters, IUC2ComponentDAO components,
             IUC3ComponentContentDAO content, IUC4GlossaryDAO glossary,
             IExerciseConfigurationDAO configuration, IQuestionOrderDAO questionOrder,
             IUC5MultipleChoiceDAO mcq, IUC7SentenceCompletionDAO sentenceCompletion,
             IUC8TranslationDAO translation, IUC6VocabularyMatchingDAO vocabularyMatching) {
+        this(chapters, components, content, glossary, configuration, questionOrder, mcq,
+                sentenceCompletion, translation, vocabularyMatching, null);
+    }
+
+    public DALFacade(IUC1ChapterDAO chapters, IUC2ComponentDAO components,
+            IUC3ComponentContentDAO content, IUC4GlossaryDAO glossary,
+            IExerciseConfigurationDAO configuration, IQuestionOrderDAO questionOrder,
+            IUC5MultipleChoiceDAO mcq, IUC7SentenceCompletionDAO sentenceCompletion,
+            IUC8TranslationDAO translation, IUC6VocabularyMatchingDAO vocabularyMatching,
+            IUC9PersianTypingDAO persianTyping) {
         this.chapters = chapters;
         this.components = components;
         this.content = content;
@@ -34,6 +45,7 @@ public class DALFacade implements IDALFacade {
         this.mcq = mcq;
         this.sentenceCompletion = sentenceCompletion;
         this.translation = translation;
+        this.persianTyping = persianTyping;
     }
     public int insert(UC1ChapterDTO value) { 
     	return chapters.insert(value);
@@ -198,6 +210,43 @@ public class DALFacade implements IDALFacade {
     @Override
     public boolean deleteTranslation(int chapterId, int questionId) {
         return translation.deleteTranslation(chapterId, questionId);
+    }
+
+    @Override
+    public List<UC9PersianTypingQuestionDTO> findPersianTypingQuestionsByChapterId(int chapterId) {
+        return requirePersianTypingDAO().findPersianTypingQuestionsByChapterId(chapterId);
+    }
+
+    @Override
+    public UC9PersianTypingQuestionDTO findPersianTypingQuestionById(int chapterId, int questionId) {
+        return requirePersianTypingDAO().findPersianTypingQuestionById(chapterId, questionId);
+    }
+
+    @Override
+    public int insertPersianTypingQuestion(UC9PersianTypingQuestionDTO question) {
+        return requirePersianTypingDAO().insertPersianTypingQuestion(question);
+    }
+
+    @Override
+    public boolean updatePersianTypingQuestion(UC9PersianTypingQuestionDTO question) {
+        return requirePersianTypingDAO().updatePersianTypingQuestion(question);
+    }
+
+    @Override
+    public boolean deletePersianTypingQuestion(int chapterId, int questionId) {
+        return requirePersianTypingDAO().deletePersianTypingQuestion(chapterId, questionId);
+    }
+
+    @Override
+    public List<UC11PersianTypingReadDTO> findPersianTypingByChapterId(int chapterId) {
+        return requirePersianTypingDAO().findPersianTypingByChapterId(chapterId);
+    }
+
+    private IUC9PersianTypingDAO requirePersianTypingDAO() {
+        if (persianTyping == null) {
+            throw new DataAccessException("Persian typing DAO integration is not available.", null);
+        }
+        return persianTyping;
     }
 
     }

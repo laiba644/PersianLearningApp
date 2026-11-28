@@ -11,5 +11,6 @@ public interface DAOFactory {
     IUC6VocabularyMatchingDAO createUC6VocabularyMatchingDAO();
     IUC7SentenceCompletionDAO createUC7SentenceCompletionDAO();
     IUC8TranslationDAO createUC8TranslationDAO();
+    IUC9PersianTypingDAO createUC9PersianTypingDAO();
     IUC5MultipleChoiceDAO createUC5MultipleChoiceDAO();
 }

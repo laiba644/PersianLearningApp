@@ -11,6 +11,7 @@ import edu.persianlearningapp.dao.IQuestionOrderDAO;
 import edu.persianlearningapp.dao.IUC5MultipleChoiceDAO;
 import edu.persianlearningapp.dao.IUC7SentenceCompletionDAO;
 import edu.persianlearningapp.dao.IUC8TranslationDAO;
+import edu.persianlearningapp.dao.IUC9PersianTypingDAO;
 import edu.persianlearningapp.dao.IUC6VocabularyMatchingDAO;
 
 public class MySQLDAOFactory extends AbstractDAOFactory {
@@ -31,7 +32,8 @@ public class MySQLDAOFactory extends AbstractDAOFactory {
                 createChapterDAO(), createComponentDAO(), createComponentContentDAO(),
                 createGlossaryDAO(), createExerciseConfigurationDAO(), createQuestionOrderDAO(),
                 createUC5MultipleChoiceDAO(), createUC7SentenceCompletionDAO(),
-                createUC8TranslationDAO(), createUC6VocabularyMatchingDAO());
+                createUC8TranslationDAO(), createUC6VocabularyMatchingDAO(),
+                createUC9PersianTypingDAO());
     }
     public IExerciseConfigurationDAO createExerciseConfigurationDAO() {
         return new MySQLExerciseConfigurationDAO();
@@ -52,6 +54,11 @@ public class MySQLDAOFactory extends AbstractDAOFactory {
     @Override
     public IUC8TranslationDAO createUC8TranslationDAO() {
         return new UC8MySQLTranslationDAO();
+    }
+
+    @Override
+    public IUC9PersianTypingDAO createUC9PersianTypingDAO() {
+        return new UC9MySQLPersianTypingDAO();
     }
 
     @Override
