@@ -1,6 +1,7 @@
 
 package edu.persianlearningapp.presentation;
 
+import edu.persianlearningapp.DTO.ExerciseTypeEnum;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Container;
@@ -126,7 +127,16 @@ public class UC11ExerciseAttemptUI extends JPanel {
         prompt.setLineWrap(true);
         prompt.setWrapStyleWord(true);
 
-        questionPanel.add(prompt, BorderLayout.NORTH);
+        JLabel instructionLabel = new JLabel(
+                getQuestionInstruction(question.getExerciseType()),
+                JLabel.RIGHT);
+
+        JPanel promptPanel = new JPanel(new BorderLayout(0, 8));
+
+        promptPanel.add(instructionLabel, BorderLayout.NORTH);
+        promptPanel.add(prompt, BorderLayout.CENTER);
+
+        questionPanel.add(promptPanel, BorderLayout.NORTH);
 
         switch (question.getExerciseType()) {
 
@@ -167,6 +177,33 @@ public class UC11ExerciseAttemptUI extends JPanel {
         questionPanel.revalidate();
         questionPanel.repaint();
     }
+    
+
+private String getQuestionInstruction(ExerciseTypeEnum type) {
+
+    switch (type) {
+
+    case MULTIPLE_CHOICE:
+        return "درست جواب منتخب کریں۔";
+
+    case VOCABULARY_MATCHING:
+        return "ہر لفظ کو اس کے درست معنی سے ملائیں۔";
+
+    case SENTENCE_COMPLETION:
+        return "خالی جگہ پُر کرکے جملہ مکمل کریں۔";
+
+    case TRANSLATION:
+        return "دیے گئے متن کا ترجمہ لکھیں۔";
+
+    case PERSIAN_TYPING:
+        return "سوال کے مطابق فارسی میں جواب لکھیں۔";
+
+    default:
+        throw new BusinessException(
+                "سوال کی قسم درست نہیں ہے۔");
+    }
+}
+
 
     private void renderMultipleChoice(
             UC5MultipleChoiceQuestionDTO question,

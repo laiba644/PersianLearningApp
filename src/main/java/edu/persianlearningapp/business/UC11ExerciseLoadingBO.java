@@ -18,7 +18,7 @@ public class UC11ExerciseLoadingBO implements IUC11ExerciseLoadingBO {
     private final IUC11PersianTypingReadDAO persianTypingDAO;
 
     public UC11ExerciseLoadingBO(IDALFacade dal) {
-        this(dal, null);
+        this(dal, dal == null ? null : dal::findPersianTypingByChapterId);
     }
 
     public UC11ExerciseLoadingBO(IDALFacade dal,
