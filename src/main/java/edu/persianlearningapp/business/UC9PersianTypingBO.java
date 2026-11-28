@@ -15,11 +15,20 @@ import edu.persianlearningapp.dao.IDALFacade;
 
 public final class UC9PersianTypingBO implements IUC9PersianTypingBO {
     private static final Pattern BLANK_TEXT = Pattern.compile("\\s*", Pattern.UNICODE_CHARACTER_CLASS);
+    private static final Pattern ALLOWED_INPUT = Pattern.compile(
+            "[[\\p{IsArabic}&&\\p{L}][\\p{InArabic}&&\\p{M}]"
+            + "\\u0640\\u200C\\u200D\\s.,!?؟،؛۔:;«»()'’“”\"/٪%–—…-]*",
+            Pattern.UNICODE_CHARACTER_CLASS);
+    private static final Pattern ARABIC_SCRIPT_LETTER = Pattern.compile("[\\p{IsArabic}&&\\p{L}]");
 
     private final IDALFacade dal;
 
     public UC9PersianTypingBO(IDALFacade dal) {
         this.dal = Objects.requireNonNull(dal, "DAL facade is required.");
+    }
+
+    public static boolean isAllowedInput(String text) {
+        return text != null && ALLOWED_INPUT.matcher(text).matches();
     }
 
     @Override
@@ -105,10 +114,8 @@ public final class UC9PersianTypingBO implements IUC9PersianTypingBO {
         if (prompt == null || BLANK_TEXT.matcher(prompt).matches()) {
             throw new BusinessException("سوال کا متن درج کریں۔");
         }
-        String model = TextNormalizer.normalize(question.getModelAnswer());
-        if (model.isEmpty()) {
-            throw new BusinessException("نمونہ جواب درج کریں۔");
-        }
+        requireSupportedText(prompt, "سوال کا متن");
+        String model = validateAnswer(question.getModelAnswer(), "نمونہ جواب");
 
         Set<String> answers = new HashSet<>();
         answers.add(model);
@@ -116,16 +123,31 @@ public final class UC9PersianTypingBO implements IUC9PersianTypingBO {
         for (UC9AcceptedAlternativeDTO alternative : question.getAlternatives()) {
             position++;
             String label = "متبادل جواب نمبر " + position;
-            String normalized = TextNormalizer.normalize(alternative == null ? null : alternative.getAnswerText());
-            if (normalized.isEmpty()) {
-                throw new BusinessException(label + " درج کریں۔");
-            }
+            String normalized = validateAnswer(alternative == null ? null : alternative.getAnswerText(), label);
             if (alternative.getQuestionId() != 0 && alternative.getQuestionId() != question.getQuestionId()) {
                 throw new BusinessException(label + " اس سوال سے متعلق نہیں ہے۔");
             }
             if (!answers.add(normalized)) {
                 throw new BusinessException(label + " کسی دوسرے قبول شدہ جواب کے برابر ہے۔ مختلف جواب درج کریں۔");
             }
+        }
+    }
+
+    private String validateAnswer(String text, String label) {
+        String normalized = TextNormalizer.normalize(text);
+        if (normalized.isEmpty()) {
+            throw new BusinessException(label + " درج کریں۔");
+        }
+        requireSupportedText(text, label);
+        return normalized;
+    }
+
+    private void requireSupportedText(String text, String label) {
+        if (!isAllowedInput(text)) {
+            throw new BusinessException(label + " میں صرف فارسی یا اردو عبارت درج کریں۔ ہندسے استعمال نہ کریں۔");
+        }
+        if (!ARABIC_SCRIPT_LETTER.matcher(text).find()) {
+            throw new BusinessException(label + " میں فارسی یا اردو حروف درج کریں۔");
         }
     }
 }

@@ -34,20 +34,27 @@ import javax.swing.Scrollable;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.WindowConstants;
+import javax.swing.text.AbstractDocument;
+import javax.swing.text.AttributeSet;
+import javax.swing.text.BadLocationException;
+import javax.swing.text.DocumentFilter;
 
 import edu.persianlearningapp.DTO.UC9AcceptedAlternativeDTO;
 import edu.persianlearningapp.DTO.UC9PersianTypingQuestionDTO;
 import edu.persianlearningapp.business.BusinessException;
+import edu.persianlearningapp.business.UC9PersianTypingBO;
 import edu.persianlearningapp.dao.DataAccessException;
 
 final class UC9PersianTypingEditor extends JPanel implements Scrollable {
     private static final long serialVersionUID = 1L;
     private static final int TEXT_COLUMNS = 32;
+    private static final String UNSUPPORTED_INPUT = "صرف فارسی یا اردو عبارت درج کریں۔ ہندسے استعمال نہ کریں۔";
 
     private final int chapterId;
     private final int questionId;
     private final int displayOrder;
     private final UC9PersianTypingUI.Confirmation confirmation;
+    private final JLabel error = new JLabel(" ", SwingConstants.RIGHT);
     private final JTextArea prompt;
     private final JTextArea modelAnswer;
     private final DefaultListModel<UC9AcceptedAlternativeDTO> answers = new DefaultListModel<>();
@@ -64,8 +71,8 @@ final class UC9PersianTypingEditor extends JPanel implements Scrollable {
         this.confirmation = confirmation;
         questionId = original == null ? 0 : original.getQuestionId();
         displayOrder = original == null ? 0 : original.getDisplayOrder();
-        prompt = answerArea(original == null ? "" : original.getPrompt(), 3);
-        modelAnswer = answerArea(original == null ? "" : original.getModelAnswer(), 3);
+        prompt = inputArea(original == null ? "" : original.getPrompt(), error);
+        modelAnswer = inputArea(original == null ? "" : original.getModelAnswer(), error);
         if (original != null) {
             for (UC9AcceptedAlternativeDTO alternative : original.getAlternatives()) {
                 answers.addElement(alternative);
@@ -110,7 +117,6 @@ final class UC9PersianTypingEditor extends JPanel implements Scrollable {
         JDialog dialog = new JDialog(owner, title, Dialog.ModalityType.APPLICATION_MODAL);
         dialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
 
-        JLabel error = new JLabel(" ", SwingConstants.RIGHT);
         JButton save = new JButton("محفوظ کریں");
         JButton cancel = new JButton("منسوخ کریں");
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.TRAILING, 8, 0));
@@ -192,13 +198,16 @@ final class UC9PersianTypingEditor extends JPanel implements Scrollable {
 
     private void editAlternative(int index) {
         UC9AcceptedAlternativeDTO previous = index < 0 ? null : answers.getElementAt(index);
-        JTextArea field = answerArea(previous == null ? "" : previous.getAnswerText(), 3);
+        JLabel alternativeError = new JLabel(" ", SwingConstants.RIGHT);
+        JTextArea field = inputArea(previous == null ? "" : previous.getAnswerText(), alternativeError);
         field.getAccessibleContext().setAccessibleName("متبادل جواب");
+        JPanel content = new JPanel(new BorderLayout(0, 6));
+        content.add(new JScrollPane(field), BorderLayout.CENTER);
+        content.add(alternativeError, BorderLayout.SOUTH);
         String apply = previous == null ? "شامل کریں" : "تبدیل کریں";
         String cancel = "منسوخ کریں";
-        JOptionPane pane = new JOptionPane(new JScrollPane(field), JOptionPane.PLAIN_MESSAGE,
+        JOptionPane pane = new JOptionPane(content, JOptionPane.PLAIN_MESSAGE,
                 JOptionPane.DEFAULT_OPTION, null, new String[] {apply, cancel}, apply);
-        pane.setInitialSelectionValue(apply);
         SwingUtilities.invokeLater(field::requestFocusInWindow);
         if (!apply.equals(showOptionPane(this, pane, "متبادل جواب"))) {
             return;
@@ -249,6 +258,37 @@ final class UC9PersianTypingEditor extends JPanel implements Scrollable {
         area.setWrapStyleWord(true);
         area.setCaretPosition(0);
         return area;
+    }
+
+    static JTextArea inputArea(String text, JLabel feedback) {
+        // Load any saved text first so an older record can be corrected in this editor.
+        JTextArea field = answerArea(text, 3);
+        ((AbstractDocument) field.getDocument()).setDocumentFilter(new DocumentFilter() {
+            @Override
+            public void insertString(FilterBypass bypass, int offset, String value, AttributeSet attributes)
+                    throws BadLocationException {
+                replace(bypass, offset, 0, value, attributes);
+            }
+
+            @Override
+            public void remove(FilterBypass bypass, int offset, int length) throws BadLocationException {
+                replace(bypass, offset, length, "", null);
+            }
+
+            @Override
+            public void replace(FilterBypass bypass, int offset, int length, String value, AttributeSet attributes)
+                    throws BadLocationException {
+                if (value != null && !UC9PersianTypingBO.isAllowedInput(value)) {
+                    feedback.setText(UNSUPPORTED_INPUT);
+                    return;
+                }
+                super.replace(bypass, offset, length, value, attributes);
+                if (UNSUPPORTED_INPUT.equals(feedback.getText())) {
+                    feedback.setText(" ");
+                }
+            }
+        });
+        return field;
     }
 
     static Object showOptionPane(Component parent, JOptionPane pane, String title) {

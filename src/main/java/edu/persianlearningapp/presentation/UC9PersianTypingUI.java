@@ -196,8 +196,9 @@ public final class UC9PersianTypingUI extends JPanel implements Observer {
                 chapterOrder = new ArrayList<>(businessFacade.getQuestionOrder(chapterId));
             }
             enabled = true;
+            int rowNumber = 1;
             for (UC9PersianTypingQuestionDTO question : questions) {
-                rows.addRow(new Object[] {question.getDisplayOrder(), oneLine(question.getPrompt()),
+                rows.addRow(new Object[] {rowNumber++, oneLine(question.getPrompt()),
                         oneLine(question.getModelAnswer())});
             }
             selectQuestion(selectedQuestionId);

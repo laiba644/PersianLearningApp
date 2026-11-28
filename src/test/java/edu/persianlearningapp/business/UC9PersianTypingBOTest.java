@@ -49,19 +49,66 @@ class UC9PersianTypingBOTest {
     @Test
     void preservesEnteredPersianTextAndAlternativeOrder() {
         UC9PersianTypingQuestionDTO question = draft();
-        question.setPrompt("  نام این کتاب چیست؟\nشمارهٔ ۱۲  ");
-        question.setModelAnswer("  کتابِ ۱۲، چاپ 3.  ");
-        UC9AcceptedAlternativeDTO first = alternative("  کتاب شمارهٔ ۱۲  ");
-        UC9AcceptedAlternativeDTO second = alternative("نسخهٔ ۳");
+        question.setPrompt("  نام این کتاب چیست؟\nشمارهٔ دوازده  ");
+        question.setModelAnswer("  کتابِ دوازده، چاپ سوم.  ");
+        UC9AcceptedAlternativeDTO first = alternative("  کتاب شمارهٔ دوازده  ");
+        UC9AcceptedAlternativeDTO second = alternative("نسخهٔ سوم");
         question.setAlternatives(Arrays.asList(first, second));
 
         bo.addQuestion(question);
 
-        assertEquals("  نام این کتاب چیست؟\nشمارهٔ ۱۲  ", dal.writtenQuestion.getPrompt());
-        assertEquals("  کتابِ ۱۲، چاپ 3.  ", dal.writtenQuestion.getModelAnswer());
+        assertEquals("  نام این کتاب چیست؟\nشمارهٔ دوازده  ", dal.writtenQuestion.getPrompt());
+        assertEquals("  کتابِ دوازده، چاپ سوم.  ", dal.writtenQuestion.getModelAnswer());
         assertEquals(Arrays.asList(first, second), dal.writtenQuestion.getAlternatives());
-        assertEquals("  کتاب شمارهٔ ۱۲  ", first.getAnswerText());
-        assertEquals("نسخهٔ ۳", second.getAnswerText());
+        assertEquals("  کتاب شمارهٔ دوازده  ", first.getAnswerText());
+        assertEquals("نسخهٔ سوم", second.getAnswerText());
+    }
+
+    @Test
+    void rejectsEnglishOtherScriptsAndDigitsInEveryFieldBeforeInsert() {
+        for (String unsupported : Arrays.asList("English", "کتاب book", "हिन्दी", "سلام 🙂",
+                "221", "۱۲", "١٢", "کتاب 3", "نسخهٔ ۳")) {
+            UC9PersianTypingQuestionDTO badPrompt = draft();
+            badPrompt.setPrompt(unsupported);
+            assertThrows(BusinessException.class, () -> bo.addQuestion(badPrompt));
+
+            UC9PersianTypingQuestionDTO badModel = draft();
+            badModel.setModelAnswer(unsupported);
+            assertThrows(BusinessException.class, () -> bo.addQuestion(badModel));
+
+            UC9PersianTypingQuestionDTO badAlternative = draft();
+            badAlternative.setAlternatives(Collections.singletonList(alternative(unsupported)));
+            assertThrows(BusinessException.class, () -> bo.addQuestion(badAlternative));
+        }
+        assertEquals(0, dal.writeCalls);
+    }
+
+    @Test
+    void rejectsUnsupportedEditsBeforeWritingAndKeepsTheSavedQuestion() {
+        UC9PersianTypingQuestionDTO edit = question(QUESTION_ID, CHAPTER);
+        edit.setPrompt("۲۲۱");
+        assertThrows(BusinessException.class, () -> bo.updateQuestion(edit));
+        edit.setPrompt("در این تصویر چه می‌بینید؟");
+        edit.setModelAnswer("کتاب 323");
+        assertThrows(BusinessException.class, () -> bo.updateQuestion(edit));
+        edit.setModelAnswer("کتاب");
+        edit.setAlternatives(Collections.singletonList(alternative("دفتر ٣")));
+        assertThrows(BusinessException.class, () -> bo.updateQuestion(edit));
+
+        assertEquals("نام چیست؟", bo.getQuestion(CHAPTER, QUESTION_ID).getPrompt());
+        assertEquals(0, dal.writeCalls);
+    }
+
+    @Test
+    void acceptsUrduPersianPunctuationAndNumbersWrittenAsWords() {
+        UC9PersianTypingQuestionDTO question = draft();
+        question.setPrompt("نمبر بارہ لکھیں — عدد را بنویسید۔");
+        question.setModelAnswer("دوازده");
+        question.setAlternatives(Collections.singletonList(alternative("بارہ")));
+
+        assertEquals(QUESTION_ID, bo.addQuestion(question));
+        assertEquals("دوازده", dal.writtenQuestion.getModelAnswer());
+        assertEquals("بارہ", dal.writtenQuestion.getAlternatives().get(0).getAnswerText());
     }
 
     @Test
