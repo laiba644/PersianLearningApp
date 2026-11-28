@@ -11,6 +11,7 @@ import edu.persianlearningapp.DTO.LearningMode;
 import edu.persianlearningapp.DTO.ExerciseConfigurationDTO;
 import edu.persianlearningapp.DTO.UC7SentenceCompletionQuestionDTO;
 import edu.persianlearningapp.DTO.UC8TranslationQuestionDTO;
+import edu.persianlearningapp.DTO.UC9PersianTypingQuestionDTO;
 import java.util.List;
 import edu.persianlearningapp.observer.Observer;
 public interface IBusinessFacade {
@@ -59,6 +60,14 @@ public interface IBusinessFacade {
     int addTranslationQuestion(UC8TranslationQuestionDTO question);
     void updateTranslationQuestion(UC8TranslationQuestionDTO question);
     void deleteTranslationQuestion(int chapterId, int questionId, boolean confirmed);
+
+    boolean isPersianTypingEnabled(int chapterId);
+    List<UC9PersianTypingQuestionDTO> listPersianTypingQuestions(int chapterId);
+    UC9PersianTypingQuestionDTO getPersianTypingQuestion(int chapterId, int questionId);
+    int addPersianTypingQuestion(UC9PersianTypingQuestionDTO question);
+    void updatePersianTypingQuestion(UC9PersianTypingQuestionDTO question);
+    void deletePersianTypingQuestion(int chapterId, int questionId, boolean confirmed);
+
     int createMCQ(UC5MultipleChoiceQuestionDTO question);
     List<UC5MultipleChoiceQuestionDTO> listMCQs(int chapterId);
     UC5MultipleChoiceQuestionDTO getMCQ(int chapterId, int questionId);

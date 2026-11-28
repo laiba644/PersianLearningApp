@@ -11,6 +11,7 @@ import edu.persianlearningapp.DTO.LearningMode;
 import edu.persianlearningapp.DTO.ExerciseConfigurationDTO;
 import edu.persianlearningapp.DTO.UC7SentenceCompletionQuestionDTO;
 import edu.persianlearningapp.DTO.UC8TranslationQuestionDTO;
+import edu.persianlearningapp.DTO.UC9PersianTypingQuestionDTO;
 import java.util.List;
 import edu.persianlearningapp.dao.IDALFacade;
 import edu.persianlearningapp.observer.LearningEventSource;
@@ -28,54 +29,23 @@ public class BusinessFacade implements IBusinessFacade {
     private final IUC6VocabularyMatchingBO vocabularyMatchingBO;
     private final IUC10ChapterReadingBO chapterReadingBO;
     private final IUC11ExerciseLoadingBO exerciseLoadingBO;
+    private final IUC9PersianTypingBO persianTypingBO;
 
-public BusinessFacade(IDALFacade dal, LearningEventSource events) {
-    this(new UC1ChapterBO(dal, events), new UC2StructureBO(dal),
-            new UC3ContentBO(dal), new UC4GlossaryBO(dal),
-            new ExerciseConfigurationBO(dal), new QuestionOrderBO(dal),
-            new UC5MultipleChoiceBO(dal, dal), new UC7SentenceCompletionBO(dal),
-            new UC8TranslationBO(dal), new UC6VocabularyMatchingBO(dal),
-            new UC10ChapterReadingBO(dal), new UC11ExerciseLoadingBO(dal));
-}
-
-public BusinessFacade(IUC1ChapterBO chapterBO, IUC2StructureBO structureBO,
-        IUC3ContentBO contentBO, IUC4GlossaryBO glossaryBO,
-        IExerciseConfigurationBO exerciseConfigurationBO,
-        IQuestionOrderBO questionOrderBO, IUC5MultipleChoiceBO mcqBO,
-        IUC7SentenceCompletionBO sentenceCompletionBO,
-        IUC8TranslationBO translationBO,
-        IUC6VocabularyMatchingBO vocabularyMatchingBO,
-        IUC10ChapterReadingBO chapterReadingBO) {
-
-    this(chapterBO, structureBO, contentBO, glossaryBO,
-            exerciseConfigurationBO, questionOrderBO, mcqBO,
-            sentenceCompletionBO, translationBO, vocabularyMatchingBO,
-            chapterReadingBO, null);
-}
-
-public BusinessFacade(IUC1ChapterBO chapterBO, IUC2StructureBO structureBO,
-        IUC3ContentBO contentBO, IUC4GlossaryBO glossaryBO,
-        IExerciseConfigurationBO exerciseConfigurationBO,
-        IQuestionOrderBO questionOrderBO, IUC5MultipleChoiceBO mcqBO,
-        IUC7SentenceCompletionBO sentenceCompletionBO,
-        IUC8TranslationBO translationBO,
-        IUC6VocabularyMatchingBO vocabularyMatchingBO,
-        IUC10ChapterReadingBO chapterReadingBO,
-        IUC11ExerciseLoadingBO exerciseLoadingBO) {
-
-    this.chapterBO = chapterBO;
-    this.structureBO = structureBO;
-    this.contentBO = contentBO;
-    this.glossaryBO = glossaryBO;
-    this.exerciseConfigurationBO = exerciseConfigurationBO;
-    this.questionOrderBO = questionOrderBO;
-    this.sentenceCompletionBO = sentenceCompletionBO;
-    this.translationBO = translationBO;
-    this.mcqBO = mcqBO;
-    this.vocabularyMatchingBO = vocabularyMatchingBO;
-    this.chapterReadingBO = chapterReadingBO;
-    this.exerciseLoadingBO = exerciseLoadingBO;
-}
+    public BusinessFacade(IDALFacade dal, LearningEventSource events) {
+        this.chapterBO = new UC1ChapterBO(dal, events);
+        this.structureBO = new UC2StructureBO(dal);
+        this.contentBO = new UC3ContentBO(dal);
+        this.glossaryBO = new UC4GlossaryBO(dal);
+        this.exerciseConfigurationBO = new ExerciseConfigurationBO(dal);
+        this.questionOrderBO = new QuestionOrderBO(dal);
+        this.mcqBO = new UC5MultipleChoiceBO(dal, dal);
+        this.sentenceCompletionBO = new UC7SentenceCompletionBO(dal);
+        this.translationBO = new UC8TranslationBO(dal);
+        this.vocabularyMatchingBO = new UC6VocabularyMatchingBO(dal);
+        this.chapterReadingBO = new UC10ChapterReadingBO(dal);
+        this.exerciseLoadingBO = new UC11ExerciseLoadingBO(dal);
+        this.persianTypingBO = new UC9PersianTypingBO(dal);
+    }
 
     @Override
     public int createChapter(String title) {
@@ -274,6 +244,37 @@ public BusinessFacade(IUC1ChapterBO chapterBO, IUC2StructureBO structureBO,
     public void deleteTranslationQuestion(int chapterId, int questionId, boolean confirmed) {
         translationBO.deleteQuestion(chapterId, questionId, confirmed);
     }
+
+    @Override
+    public boolean isPersianTypingEnabled(int chapterId) {
+        return persianTypingBO.isPersianTypingEnabled(chapterId);
+    }
+
+    @Override
+    public List<UC9PersianTypingQuestionDTO> listPersianTypingQuestions(int chapterId) {
+        return persianTypingBO.listQuestions(chapterId);
+    }
+
+    @Override
+    public UC9PersianTypingQuestionDTO getPersianTypingQuestion(int chapterId, int questionId) {
+        return persianTypingBO.getQuestion(chapterId, questionId);
+    }
+
+    @Override
+    public int addPersianTypingQuestion(UC9PersianTypingQuestionDTO question) {
+        return persianTypingBO.addQuestion(question);
+    }
+
+    @Override
+    public void updatePersianTypingQuestion(UC9PersianTypingQuestionDTO question) {
+        persianTypingBO.updateQuestion(question);
+    }
+
+    @Override
+    public void deletePersianTypingQuestion(int chapterId, int questionId, boolean confirmed) {
+        persianTypingBO.deleteQuestion(chapterId, questionId, confirmed);
+    }
+
     @Override
     public int createMCQ(UC5MultipleChoiceQuestionDTO question) {
         return mcqBO.createQuestion(question);

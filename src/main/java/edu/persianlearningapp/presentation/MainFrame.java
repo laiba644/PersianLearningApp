@@ -59,9 +59,14 @@ public class MainFrame extends JFrame {
         UC8TranslationUI translationPanel = new UC8TranslationUI(businessFacade);
         events.addObserver(translationPanel);
         tabs.addTab("ترجمے کے سوالات", translationPanel);
+
+        UC9PersianTypingUI persianTypingPanel = new UC9PersianTypingUI(businessFacade, events);
+        tabs.addTab("فارسی ٹائپنگ", persianTypingPanel);
         tabs.addChangeListener(event -> {
             if (tabs.getSelectedComponent() == translationPanel) {
                 translationPanel.refreshChapters();
+            } else if (tabs.getSelectedComponent() == persianTypingPanel) {
+                persianTypingPanel.refreshChapters();
             }
         });
 
