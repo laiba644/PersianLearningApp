@@ -86,12 +86,13 @@ public class ExerciseConfigurationUI extends JPanel implements Observer {
             }
         });
 
-        JPanel optionsPanel = new JPanel(new GridLayout(4, 1, 0, 12));
+        JPanel optionsPanel = new JPanel(new GridLayout(5, 1, 0, 12));
 
         addChoice(optionsPanel, ExerciseTypeEnum.MULTIPLE_CHOICE, "کثیر الانتخابی سوالات");
         addChoice(optionsPanel, ExerciseTypeEnum.VOCABULARY_MATCHING, "الفاظ کا ملاپ");
         addChoice(optionsPanel, ExerciseTypeEnum.SENTENCE_COMPLETION, "جملے مکمل کریں");
         addChoice(optionsPanel, ExerciseTypeEnum.TRANSLATION, "ترجمہ");
+        addChoice(optionsPanel, ExerciseTypeEnum.PERSIAN_TYPING, "فارسی ٹائپنگ");
 
         JPanel optionsContainer = new JPanel(new BorderLayout());
         optionsContainer.add(optionsPanel, BorderLayout.NORTH);

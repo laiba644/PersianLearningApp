@@ -12,7 +12,10 @@ import java.sql.SQLException;
 
 public class MySQLExerciseConfigurationDAO implements IExerciseConfigurationDAO {
     private static final String FIND_CONFIGURATION ="SELECT exercise_type FROM chapter_exercise_types " + "WHERE chapter_id = ? AND is_enabled = 1";
-    private static final String SAVE_CONFIGURATION = "INSERT INTO chapter_exercise_types "+ "(chapter_id, exercise_type, is_enabled) " + "VALUES (?, ?, ?), (?, ?, ?), (?, ?, ?), (?, ?, ?) "+ "ON DUPLICATE KEY UPDATE is_enabled = VALUES(is_enabled)";
+    private static final String SAVE_CONFIGURATION =
+            "INSERT INTO chapter_exercise_types (chapter_id, exercise_type, is_enabled) "
+            + "VALUES (?, ?, ?), (?, ?, ?), (?, ?, ?), (?, ?, ?), (?, ?, ?) "
+            + "ON DUPLICATE KEY UPDATE is_enabled = VALUES(is_enabled)";
     @Override
     public ExerciseConfigurationDTO findExerciseConfiguration(int chapterId) {
         ExerciseConfigurationDTO configuration =
