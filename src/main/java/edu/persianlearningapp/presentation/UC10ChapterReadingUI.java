@@ -1,5 +1,6 @@
 package edu.persianlearningapp.presentation;
 import java.awt.BorderLayout;
+import javax.swing.JDialog;
 import java.awt.Component;
 import java.awt.ComponentOrientation;
 import java.util.List;
@@ -127,14 +128,25 @@ public class UC10ChapterReadingUI extends JPanel implements Observer {
         try {
             UC10ChapterReadingDTO reading = businessFacade.readChapter(chapterId);
             UC10ChapterContentUI content = new UC10ChapterContentUI(reading);
-            if (exerciseStarter == null) {
-                JOptionPane.showMessageDialog(this, content, "باب پڑھیں", JOptionPane.PLAIN_MESSAGE);
-                return;
+            Object[] buttons = exerciseStarter == null
+                    ? new Object[] {"بند کریں"}
+                    : new Object[] {"مشق شروع کریں", "بند کریں"};
+            JOptionPane pane = new JOptionPane(content, JOptionPane.PLAIN_MESSAGE,
+                    JOptionPane.DEFAULT_OPTION, null, buttons, buttons[buttons.length - 1]);
+            JDialog dialog = pane.createDialog(this, "باب پڑھیں");
+            try {
+                AppStyle.apply(dialog.getContentPane());
+                pane.setBackground(content.getBackground());
+                dialog.applyComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
+                dialog.pack();
+                dialog.setLocationRelativeTo(this);
+                dialog.setVisible(true);
+            } finally {
+                dialog.dispose();
             }
-            Object[] buttons = {"مشق شروع کریں", "بند کریں"};
-            int choice = JOptionPane.showOptionDialog(this, content, "باب پڑھیں",
-                    JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE, null, buttons, buttons[1]);
-            handleReadingDialogChoice(choice, reading, exerciseStarter);
+            if (exerciseStarter != null && buttons[0].equals(pane.getValue())) {
+                handleReadingDialogChoice(0, reading, exerciseStarter);
+            }
         } catch (BusinessException e) {
             statusLabel.setText(e.getMessage());
         } catch (DataAccessException e) {
