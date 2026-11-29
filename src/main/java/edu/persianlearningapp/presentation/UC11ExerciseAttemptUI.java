@@ -1,6 +1,11 @@
 
 package edu.persianlearningapp.presentation;
 
+import javax.swing.text.AbstractDocument;
+import javax.swing.text.AttributeSet;
+import javax.swing.text.BadLocationException;
+import javax.swing.text.DocumentFilter;
+import edu.persianlearningapp.business.UC11ExerciseAttemptBO;
 import edu.persianlearningapp.DTO.ExerciseTypeEnum;
 import java.awt.BorderLayout;
 import java.awt.Component;
@@ -382,44 +387,100 @@ private String getQuestionInstruction(ExerciseTypeEnum type) {
                 matchingPanel, BorderLayout.CENTER);
     }
 
-    private void renderTypedAnswer(
-            ExerciseResponseDTO response) {
 
-        JTextArea answer = new JTextArea(5, 25);
+private void renderTypedAnswer(
+        ExerciseResponseDTO response) {
 
-        answer.setLineWrap(true);
-        answer.setWrapStyleWord(true);
+    JTextArea answer = new JTextArea(5, 25);
 
-        answer.setText(response.getTypedAnswer() == null
-                ? "" : response.getTypedAnswer());
+    answer.setLineWrap(true);
+    answer.setWrapStyleWord(true);
 
-        responseReader = () ->
-                ExerciseResponseDTO.forTypedAnswer(
-                        answer.getText());
+    answer.setText(response.getTypedAnswer() == null
+            ? "" : response.getTypedAnswer());
 
-        answer.getDocument().addDocumentListener(
-                new DocumentListener() {
+    JLabel languageLabel = new JLabel(
+            "جواب فارسی یا اردو رسم الخط میں لکھیں۔",
+            JLabel.RIGHT);
 
-                    @Override
-                    public void insertUpdate(DocumentEvent e) {
-                        responseChanged();
-                    }
+    ((AbstractDocument) answer.getDocument())
+            .setDocumentFilter(new DocumentFilter() {
 
-                    @Override
-                    public void removeUpdate(DocumentEvent e) {
-                        responseChanged();
-                    }
+        @Override
+        public void insertString(FilterBypass fb,
+                int offset, String text, AttributeSet attrs)
+                throws BadLocationException {
 
-                    @Override
-                    public void changedUpdate(DocumentEvent e) {
-                        responseChanged();
-                    }
-                });
+            replace(fb, offset, 0, text, attrs);
+        }
 
-        questionPanel.add(
-                new JScrollPane(answer),
-                BorderLayout.CENTER);
-    }
+        @Override
+        public void replace(FilterBypass fb,
+                int offset, int length, String text,
+                AttributeSet attrs)
+                throws BadLocationException {
+
+            if (!UC11ExerciseAttemptBO
+                    .isAllowedTypedAnswer(text)) {
+
+                languageLabel.setText(
+                        "انگریزی یا دیگر غیر متعلقہ حروف کی اجازت نہیں ہے۔");
+
+                return;
+            }
+
+            languageLabel.setText(
+                    "جواب فارسی یا اردو رسم الخط میں لکھیں۔");
+
+            fb.replace(offset, length, text, attrs);
+        }
+
+        @Override
+        public void remove(FilterBypass fb,
+                int offset, int length)
+                throws BadLocationException {
+
+            languageLabel.setText(
+                    "جواب فارسی یا اردو رسم الخط میں لکھیں۔");
+
+            fb.remove(offset, length);
+        }
+    });
+
+    responseReader = () ->
+            ExerciseResponseDTO.forTypedAnswer(
+                    answer.getText());
+
+    answer.getDocument().addDocumentListener(
+            new DocumentListener() {
+
+        @Override
+        public void insertUpdate(DocumentEvent e) {
+            responseChanged();
+        }
+
+        @Override
+        public void removeUpdate(DocumentEvent e) {
+            responseChanged();
+        }
+
+        @Override
+        public void changedUpdate(DocumentEvent e) {
+            responseChanged();
+        }
+    });
+
+    JPanel answerPanel =
+            new JPanel(new BorderLayout(0, 5));
+
+    answerPanel.add(languageLabel, BorderLayout.NORTH);
+
+    answerPanel.add(
+            new JScrollPane(answer), BorderLayout.CENTER);
+
+    questionPanel.add(answerPanel, BorderLayout.CENTER);
+}
+
 
     private void saveCurrentResponse() {
 

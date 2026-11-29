@@ -426,6 +426,12 @@ private BusinessException invalidQuestion() {
                     "جواب سوال کی قسم کے مطابق نہیں ہے۔");
         }
 
+        if (!isAllowedTypedAnswer(response.getTypedAnswer())) {
+
+            throw new BusinessException(
+                    "جواب صرف فارسی یا اردو رسم الخط میں لکھیں۔");
+        }
+
         responses.put(questionId, response);
     }
 
@@ -439,6 +445,43 @@ private BusinessException invalidQuestion() {
 
         currentQuestionIndex = index;
     }
+    
+
+public static boolean isAllowedTypedAnswer(String text) {
+
+    return text == null || text.codePoints().allMatch(cp -> {
+
+        int category = Character.getType(cp);
+
+        Character.UnicodeScript script =
+                Character.UnicodeScript.of(cp);
+
+        if (Character.isLetter(cp)) {
+            return script == Character.UnicodeScript.ARABIC;
+        }
+
+        if (category == Character.NON_SPACING_MARK
+                || category == Character.COMBINING_SPACING_MARK
+                || category == Character.ENCLOSING_MARK) {
+
+            return script == Character.UnicodeScript.ARABIC
+                    || script == Character.UnicodeScript.INHERITED;
+        }
+
+        return Character.isDigit(cp)
+                || Character.isWhitespace(cp)
+                || Character.isSpaceChar(cp)
+                || cp == 0x200C || cp == 0x200D
+                || category == Character.CONNECTOR_PUNCTUATION
+                || category == Character.DASH_PUNCTUATION
+                || category == Character.START_PUNCTUATION
+                || category == Character.END_PUNCTUATION
+                || category == Character.INITIAL_QUOTE_PUNCTUATION
+                || category == Character.FINAL_QUOTE_PUNCTUATION
+                || category == Character.OTHER_PUNCTUATION;
+    });
+}
+
 
     // Common base class for all attempt states.
     private abstract class AttemptState
