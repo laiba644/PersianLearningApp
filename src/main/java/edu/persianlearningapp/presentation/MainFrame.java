@@ -1,7 +1,6 @@
 package edu.persianlearningapp.presentation;
 
 import java.awt.BorderLayout;
-import javax.swing.JOptionPane;
 import java.awt.ComponentOrientation;
 import java.awt.Dimension;
 import java.awt.Rectangle;
@@ -76,13 +75,13 @@ UC11ExerciseNavigationUI exerciseNavigation =
                 this,
                 businessFacade,
                 businessFacade::startExercise,
-                result -> JOptionPane.showMessageDialog(
+                result -> UC12ResultsUI.show(
                         this,
-                        "مشق کی جانچ مکمل ہو گئی۔\nمجموعی اسکور: "
-                        + String.format(java.util.Locale.ROOT,
-                                "%.2f%%", result.getOverallScore()),
-                        "مشق",
-                        JOptionPane.INFORMATION_MESSAGE));
+                        result,
+                        () -> {
+                            this.toFront();
+                            this.requestFocus();
+                        }));
 
 UC10ChapterReadingUI learnerView =
         new UC10ChapterReadingUI(
