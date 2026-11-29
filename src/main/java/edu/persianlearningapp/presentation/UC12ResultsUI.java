@@ -50,6 +50,7 @@ public class UC12ResultsUI extends JPanel {
     private static final int MAX_CONTENT_WIDTH = 1120;
     private static final int CARD_GAP = 16;
     private static final int BOX_GAP = 10;
+    private static final int SECTION_LABEL_INSET = 10;
     private static final float CARD_HEADING_FONT_SIZE = 26f;
     private static final float BOX_HEADER_FONT_SIZE = 22f;
     private static final float EMPTY_BOX_FONT_SIZE = 18f;
@@ -223,6 +224,7 @@ public class UC12ResultsUI extends JPanel {
         JLabel label = new JLabel(text, SwingConstants.RIGHT);
         label.setHorizontalAlignment(SwingConstants.RIGHT);
         label.setAlignmentX(Component.RIGHT_ALIGNMENT);
+        label.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, SECTION_LABEL_INSET));
         return label;
     }
 
@@ -530,34 +532,46 @@ public class UC12ResultsUI extends JPanel {
                     BorderFactory.createLineBorder(CARD_BORDER_COLOR, 1),
                     BorderFactory.createEmptyBorder(12, 14, 12, 14)));
 
-            JPanel topRow = new JPanel(new BorderLayout(8, 4));
-            topRow.setAlignmentX(Component.RIGHT_ALIGNMENT);
-            topRow.applyComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
-            topRow.setBorder(BorderFactory.createCompoundBorder(
+            JPanel header = new JPanel(new BorderLayout());
+            header.setOpaque(false);
+            header.setAlignmentX(Component.RIGHT_ALIGNMENT);
+            header.applyComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
+            header.setBorder(BorderFactory.createCompoundBorder(
                     BorderFactory.createMatteBorder(0, 0, 1, 0, DIVIDER_COLOR),
                     BorderFactory.createEmptyBorder(0, 0, 8, 0)));
 
-            JLabel titleLabel = new JLabel(
-                    "سوال " + position + " — " + formatTypeLabel(feedback.getExerciseType()),
-                    SwingConstants.RIGHT);
-            titleLabel.setHorizontalAlignment(SwingConstants.RIGHT);
-
-            JPanel metaPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
-            metaPanel.applyComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
-            JLabel scoreLabel = new JLabel("اسکور: " + formatScore(feedback.getScore()), SwingConstants.RIGHT);
-            scoreLabel.setHorizontalAlignment(SwingConstants.RIGHT);
             JLabel statusBadge = new JLabel(formatStatusLabel(feedback.getStatus()), SwingConstants.RIGHT);
             statusBadge.setHorizontalAlignment(SwingConstants.RIGHT);
+            JLabel scoreLabel = new JLabel("اسکور: " + formatScore(feedback.getScore()), SwingConstants.RIGHT);
+            scoreLabel.setHorizontalAlignment(SwingConstants.RIGHT);
+
+            JPanel badgeAndScore = new JPanel(new FlowLayout(FlowLayout.LEADING, 8, 0));
+            badgeAndScore.setOpaque(false);
+            badgeAndScore.applyComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
+            badgeAndScore.add(statusBadge);
+            badgeAndScore.add(scoreLabel);
+
+            JLabel titleLabel = new JLabel(
+                    "سوال " + position + " — " + formatTypeLabel(feedback.getExerciseType()),
+                    SwingConstants.CENTER);
+            titleLabel.setHorizontalAlignment(SwingConstants.CENTER);
+
+            JPanel spacer = new JPanel();
+            spacer.setOpaque(false);
+
             postStyleHooks.add(() -> {
                 titleLabel.setFont(titleLabel.getFont().deriveFont(Font.BOLD, CARD_HEADING_FONT_SIZE));
                 styleStatusBadge(statusBadge, feedback.getStatus());
+                header.setOpaque(false);
+                badgeAndScore.setOpaque(false);
+                spacer.setOpaque(false);
+                spacer.setPreferredSize(badgeAndScore.getPreferredSize());
             });
 
-            metaPanel.add(statusBadge);
-            metaPanel.add(scoreLabel);
-            topRow.add(metaPanel, BorderLayout.LINE_START);
-            topRow.add(titleLabel, BorderLayout.CENTER);
-            card.add(topRow, BorderLayout.NORTH);
+            header.add(badgeAndScore, BorderLayout.LINE_START);
+            header.add(titleLabel, BorderLayout.CENTER);
+            header.add(spacer, BorderLayout.LINE_END);
+            card.add(header, BorderLayout.NORTH);
 
             JPanel body = new JPanel();
             body.setLayout(new BoxLayout(body, BoxLayout.Y_AXIS));
