@@ -1,6 +1,10 @@
 package edu.persianlearningapp.DTO;
 
-public class UC5AnswerOptionDTO {
+import java.io.Serializable;
+
+public class UC5AnswerOptionDTO implements Serializable {
+
+    private static final long serialVersionUID = 1L;
     private short optionId;
     private String optionText;
     private short displayOrder;

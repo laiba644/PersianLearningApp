@@ -6,6 +6,7 @@ import java.util.List;
 
 public final class UC9PersianTypingQuestionDTO extends ExerciseQuestionDTO {
 
+    private static final long serialVersionUID = 1L;
     private String modelAnswer;
     private List<UC9AcceptedAlternativeDTO> alternatives = Collections.emptyList();
 

@@ -5,6 +5,8 @@ import java.util.Collections;
 import java.util.List;
 
 public class UC5MultipleChoiceQuestionDTO extends ExerciseQuestionDTO {
+
+    private static final long serialVersionUID = 1L;
     private final List<UC5AnswerOptionDTO> options = new ArrayList<UC5AnswerOptionDTO>();
     private UC5MultipleChoiceQuestionDTO(Builder builder) {
         super(builder.questionId, builder.chapterId, ExerciseTypeEnum.MULTIPLE_CHOICE, builder.prompt, builder.displayOrder);

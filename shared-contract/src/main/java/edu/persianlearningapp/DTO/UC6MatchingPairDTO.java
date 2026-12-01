@@ -1,6 +1,10 @@
 package edu.persianlearningapp.DTO;
 
-public class UC6MatchingPairDTO {
+import java.io.Serializable;
+
+public class UC6MatchingPairDTO implements Serializable {
+
+    private static final long serialVersionUID = 1L;
     private int pairId;
     private String leftText;
     private String rightText;
