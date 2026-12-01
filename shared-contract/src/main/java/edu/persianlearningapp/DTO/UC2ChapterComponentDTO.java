@@ -1,6 +1,8 @@
 package edu.persianlearningapp.DTO;
+import java.io.Serializable;
+public class UC2ChapterComponentDTO implements Serializable {
 
-public class UC2ChapterComponentDTO {
+    private static final long serialVersionUID = 1L;
     private int id;
     private int chapterId;
     private String componentType; 

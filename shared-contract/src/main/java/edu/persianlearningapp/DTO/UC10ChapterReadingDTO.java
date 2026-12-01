@@ -1,10 +1,13 @@
 package edu.persianlearningapp.DTO;
 
 import java.util.ArrayList;
+import java.io.Serializable;
 import java.util.Collections;
 import java.util.List;
 
-public class UC10ChapterReadingDTO {
+public class UC10ChapterReadingDTO implements Serializable {
+
+    private static final long serialVersionUID = 1L;
     private final UC1ChapterDTO chapter;
     private final List<Section> sections;
     private final List<UC4GlossaryEntryDTO> glossaryEntries;
@@ -23,7 +26,9 @@ public class UC10ChapterReadingDTO {
     public List<UC4GlossaryEntryDTO> getGlossaryEntries() {
         return glossaryEntries;
     }
-    public static class Section {
+    public static class Section implements Serializable {
+
+        private static final long serialVersionUID = 1L;
         private final UC2ChapterComponentDTO component;
         private final UC3ComponentContentDTO content;
         public Section(UC2ChapterComponentDTO component, UC3ComponentContentDTO content) {

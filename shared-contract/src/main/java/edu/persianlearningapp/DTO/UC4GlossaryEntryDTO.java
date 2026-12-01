@@ -1,6 +1,9 @@
 package edu.persianlearningapp.DTO;
 
-public class UC4GlossaryEntryDTO {
+import java.io.Serializable;
+public class UC4GlossaryEntryDTO implements Serializable {
+
+    private static final long serialVersionUID = 1L;
     private int id;
     private int chapterId;
     private String persianWord;

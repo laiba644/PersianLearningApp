@@ -1,6 +1,9 @@
 package edu.persianlearningapp.DTO;
 
-public class UC3ComponentContentDTO {
+import java.io.Serializable;
+public class UC3ComponentContentDTO implements Serializable {
+
+    private static final long serialVersionUID = 1L;
     private int componentId;
     private String persianContent;
     private String urduContent;
