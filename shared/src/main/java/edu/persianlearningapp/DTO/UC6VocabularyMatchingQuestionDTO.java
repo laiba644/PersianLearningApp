@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 public class UC6VocabularyMatchingQuestionDTO extends ExerciseQuestionDTO {
+
+    private static final long serialVersionUID = 1L;
     private final List<UC6MatchingPairDTO> pairs =
             new ArrayList<UC6MatchingPairDTO>();
 

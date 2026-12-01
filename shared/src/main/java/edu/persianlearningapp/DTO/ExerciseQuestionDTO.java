@@ -1,6 +1,10 @@
 package edu.persianlearningapp.DTO;
 
-public abstract class ExerciseQuestionDTO {
+import java.io.Serializable;
+
+public abstract class ExerciseQuestionDTO implements Serializable {
+
+    private static final long serialVersionUID = 1L;
     private int questionId;
     private final int chapterId;
     private final ExerciseTypeEnum exerciseType;

@@ -5,6 +5,7 @@ import java.util.List;
 
 public class UC8TranslationQuestionDTO extends ExerciseQuestionDTO {
 
+    private static final long serialVersionUID = 1L;
     private String modelTranslation;
     private List<UC7UC8AcceptedAlternative> alternatives;
 

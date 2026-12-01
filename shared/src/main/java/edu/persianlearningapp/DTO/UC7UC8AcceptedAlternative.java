@@ -1,13 +1,18 @@
+
 package edu.persianlearningapp.DTO;
 
-public final class UC9AcceptedAlternativeDTO {
+import java.io.Serializable;
+
+public class UC7UC8AcceptedAlternative implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private int alternativeId;
     private final int questionId;
     private String answerText;
     private int displayOrder;
 
-    public UC9AcceptedAlternativeDTO(int alternativeId, int questionId,
+    public UC7UC8AcceptedAlternative(int alternativeId, int questionId,
             String answerText, int displayOrder) {
         this.alternativeId = alternativeId;
         this.questionId = questionId;

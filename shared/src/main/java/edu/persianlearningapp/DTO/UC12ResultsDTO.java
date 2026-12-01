@@ -1,10 +1,13 @@
 package edu.persianlearningapp.DTO;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public class UC12ResultsDTO {
+public class UC12ResultsDTO implements Serializable {
+
+    private static final long serialVersionUID = 1L;
     private final int chapterId;
     private final double overallScore;
     private final List<UC12QuestionFeedbackDTO> questionFeedbacks;

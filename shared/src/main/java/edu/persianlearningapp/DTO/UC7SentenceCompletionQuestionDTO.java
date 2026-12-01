@@ -6,6 +6,7 @@ import java.util.List;
 
 public class UC7SentenceCompletionQuestionDTO extends ExerciseQuestionDTO {
 
+    private static final long serialVersionUID = 1L;
     private String modelCompletion;
     private List<UC7UC8AcceptedAlternative> alternatives;
 

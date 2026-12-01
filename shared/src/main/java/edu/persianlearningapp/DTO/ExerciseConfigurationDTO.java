@@ -1,10 +1,13 @@
 package edu.persianlearningapp.DTO;
 
+import java.io.Serializable;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Set;
 
-public class ExerciseConfigurationDTO {
+public class ExerciseConfigurationDTO implements Serializable {
+
+    private static final long serialVersionUID = 1L;
     private final int chapterId;
     private final Set<ExerciseTypeEnum> selectedTypes =
             EnumSet.noneOf(ExerciseTypeEnum.class);

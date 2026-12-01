@@ -1,11 +1,13 @@
 package edu.persianlearningapp.DTO;
-
+import java.io.Serializable;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public class UC1ChapterDTO {
+public class UC1ChapterDTO implements Serializable {
+
+    private static final long serialVersionUID = 1L;
     private int id;
     private String title;
     private Timestamp createdAt;

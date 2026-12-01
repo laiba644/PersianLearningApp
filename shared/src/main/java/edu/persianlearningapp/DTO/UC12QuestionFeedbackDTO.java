@@ -1,6 +1,10 @@
 package edu.persianlearningapp.DTO;
 
-public class UC12QuestionFeedbackDTO {
+import java.io.Serializable;
+
+public class UC12QuestionFeedbackDTO implements Serializable {
+
+    private static final long serialVersionUID = 1L;
     private final int questionId;
     private final ExerciseTypeEnum exerciseType;
     private final String prompt;

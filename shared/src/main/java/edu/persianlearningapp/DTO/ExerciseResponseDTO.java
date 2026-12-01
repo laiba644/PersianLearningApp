@@ -1,10 +1,13 @@
 package edu.persianlearningapp.DTO;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public class ExerciseResponseDTO {
+public class ExerciseResponseDTO implements Serializable {
+
+    private static final long serialVersionUID = 1L;
     private final Integer selectedOptionId;
     private final List<MatchingPair> matchingPairs;
     private final String typedAnswer;
@@ -44,7 +47,9 @@ public class ExerciseResponseDTO {
         return typedAnswer;
     }
 
-    public static class MatchingPair {
+    public static class MatchingPair implements Serializable {
+
+        private static final long serialVersionUID = 1L;
         private final String leftText;
         private final String rightText;
 
