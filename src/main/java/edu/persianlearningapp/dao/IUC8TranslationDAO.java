@@ -2,7 +2,7 @@ package edu.persianlearningapp.dao;
 
 import java.util.List;
 
-import edu.persianlearningapp.DTO.UC8TranslationQuestionDTO;
+import edu.persianlearningapp.shared.DTO.UC8TranslationQuestionDTO;
 
 public interface IUC8TranslationDAO {
 

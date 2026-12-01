@@ -1,10 +1,10 @@
 
 package edu.persianlearningapp.business;
 
-import edu.persianlearningapp.DTO.ExerciseQuestionDTO;
-import edu.persianlearningapp.DTO.ExerciseResponseDTO;
-import edu.persianlearningapp.DTO.ExerciseTypeEnum;
-import edu.persianlearningapp.DTO.QuestionResultDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseQuestionDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseResponseDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseTypeEnum;
+import edu.persianlearningapp.shared.DTO.QuestionResultDTO;
 
 public interface IUC11EvaluationBO {
 

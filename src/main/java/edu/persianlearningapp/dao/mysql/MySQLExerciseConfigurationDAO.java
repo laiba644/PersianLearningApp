@@ -1,9 +1,9 @@
 package edu.persianlearningapp.dao.mysql;
 
-import edu.persianlearningapp.DTO.ExerciseConfigurationDTO;
-import edu.persianlearningapp.DTO.ExerciseTypeEnum;
 import edu.persianlearningapp.dao.DataAccessException;
 import edu.persianlearningapp.dao.IExerciseConfigurationDAO;
+import edu.persianlearningapp.shared.DTO.ExerciseConfigurationDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseTypeEnum;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;

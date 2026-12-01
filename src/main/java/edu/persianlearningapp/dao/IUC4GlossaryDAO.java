@@ -2,7 +2,7 @@ package edu.persianlearningapp.dao;
 
 import java.util.List;
 
-import edu.persianlearningapp.DTO.UC4GlossaryEntryDTO;
+import edu.persianlearningapp.shared.DTO.UC4GlossaryEntryDTO;
 
 public interface IUC4GlossaryDAO {
     List<UC4GlossaryEntryDTO> findGlossaryByChapterId(int chapterId);

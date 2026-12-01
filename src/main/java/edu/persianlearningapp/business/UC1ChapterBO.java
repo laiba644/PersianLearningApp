@@ -1,8 +1,9 @@
 package edu.persianlearningapp.business;
-import edu.persianlearningapp.DTO.UC1ChapterDTO;
 import edu.persianlearningapp.DTO.LearningEventDTO;
 import edu.persianlearningapp.dao.IDALFacade;
 import edu.persianlearningapp.observer.LearningEventSource;
+import edu.persianlearningapp.shared.DTO.UC1ChapterDTO;
+
 import java.util.List;
 public class UC1ChapterBO implements IUC1ChapterBO {
     private static final int MAX_TITLE_LENGTH = 255;

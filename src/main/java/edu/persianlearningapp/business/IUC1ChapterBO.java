@@ -1,7 +1,8 @@
 package edu.persianlearningapp.business;
 
-import edu.persianlearningapp.DTO.UC1ChapterDTO;
 import java.util.List;
+
+import edu.persianlearningapp.shared.DTO.UC1ChapterDTO;
 
 public interface IUC1ChapterBO {
     int createChapter(String title);

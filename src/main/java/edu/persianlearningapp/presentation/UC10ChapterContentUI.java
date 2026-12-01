@@ -13,9 +13,9 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 
-import edu.persianlearningapp.DTO.UC3ComponentContentDTO;
-import edu.persianlearningapp.DTO.UC4GlossaryEntryDTO;
-import edu.persianlearningapp.DTO.UC10ChapterReadingDTO;
+import edu.persianlearningapp.shared.DTO.UC10ChapterReadingDTO;
+import edu.persianlearningapp.shared.DTO.UC3ComponentContentDTO;
+import edu.persianlearningapp.shared.DTO.UC4GlossaryEntryDTO;
 
 public class UC10ChapterContentUI extends JPanel {
     private static final long serialVersionUID = 1L;

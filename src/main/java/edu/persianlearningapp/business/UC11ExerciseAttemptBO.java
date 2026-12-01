@@ -1,13 +1,18 @@
 
 package edu.persianlearningapp.business;
-import edu.persianlearningapp.DTO.UC5AnswerOptionDTO;
-import edu.persianlearningapp.DTO.UC5MultipleChoiceQuestionDTO;
-import edu.persianlearningapp.DTO.UC6MatchingPairDTO;
-import edu.persianlearningapp.DTO.UC6VocabularyMatchingQuestionDTO;
-import edu.persianlearningapp.DTO.UC7SentenceCompletionQuestionDTO;
-import edu.persianlearningapp.DTO.UC7UC8AcceptedAlternative;
-import edu.persianlearningapp.DTO.UC8TranslationQuestionDTO;
 import edu.persianlearningapp.DTO.UC11PersianTypingReadDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseQuestionDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseResponseDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseResultDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseTypeEnum;
+import edu.persianlearningapp.shared.DTO.UC5AnswerOptionDTO;
+import edu.persianlearningapp.shared.DTO.UC5MultipleChoiceQuestionDTO;
+import edu.persianlearningapp.shared.DTO.UC6MatchingPairDTO;
+import edu.persianlearningapp.shared.DTO.UC6VocabularyMatchingQuestionDTO;
+import edu.persianlearningapp.shared.DTO.UC7SentenceCompletionQuestionDTO;
+import edu.persianlearningapp.shared.DTO.UC7UC8AcceptedAlternative;
+import edu.persianlearningapp.shared.DTO.UC8TranslationQuestionDTO;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -16,11 +21,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-
-import edu.persianlearningapp.DTO.ExerciseQuestionDTO;
-import edu.persianlearningapp.DTO.ExerciseResponseDTO;
-import edu.persianlearningapp.DTO.ExerciseResultDTO;
-import edu.persianlearningapp.DTO.ExerciseTypeEnum;
 
 public class UC11ExerciseAttemptBO implements IUC11ExerciseAttemptBO {
 

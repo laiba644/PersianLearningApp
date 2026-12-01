@@ -16,14 +16,15 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingUtilities;
-import edu.persianlearningapp.DTO.UC1ChapterDTO;
-import edu.persianlearningapp.DTO.UC10ChapterReadingDTO;
+
 import edu.persianlearningapp.business.BusinessException;
 import edu.persianlearningapp.business.IBusinessFacade;
 import edu.persianlearningapp.dao.DataAccessException;
 import edu.persianlearningapp.observer.LearningEventSource;
 import edu.persianlearningapp.observer.Observable;
 import edu.persianlearningapp.observer.Observer;
+import edu.persianlearningapp.shared.DTO.UC10ChapterReadingDTO;
+import edu.persianlearningapp.shared.DTO.UC1ChapterDTO;
 public class UC10ChapterReadingUI extends JPanel implements Observer {
     private static final long serialVersionUID = 1L;
     private final IBusinessFacade businessFacade;

@@ -13,10 +13,9 @@ import java.util.regex.Pattern;
 import edu.persianlearningapp.observer.LearningEventSource;
 import edu.persianlearningapp.observer.Observable;
 import edu.persianlearningapp.observer.Observer;
-
-import edu.persianlearningapp.DTO.UC1ChapterDTO;
-import edu.persianlearningapp.DTO.UC7UC8AcceptedAlternative;
-import edu.persianlearningapp.DTO.UC8TranslationQuestionDTO;
+import edu.persianlearningapp.shared.DTO.UC1ChapterDTO;
+import edu.persianlearningapp.shared.DTO.UC7UC8AcceptedAlternative;
+import edu.persianlearningapp.shared.DTO.UC8TranslationQuestionDTO;
 import edu.persianlearningapp.business.IBusinessFacade;
 
 public class UC8TranslationUI extends JPanel implements Observer {

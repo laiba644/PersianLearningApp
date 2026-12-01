@@ -19,8 +19,26 @@ import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 
 import edu.persianlearningapp.DTO.*;
-import edu.persianlearningapp.remote.RemoteBusinessFacade;
-import edu.persianlearningapp.remote.RemoteBusinessException;
+import edu.persianlearningapp.shared.RemoteBusinessException;
+import edu.persianlearningapp.shared.RemoteBusinessFacade;
+import edu.persianlearningapp.shared.DTO.ExerciseChoiceDTO;
+import edu.persianlearningapp.shared.DTO.ExercisePresentationDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseQuestionDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseQuestionPresentationDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseQuestionSubmissionDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseResponseDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseSubmissionDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseTypeEnum;
+import edu.persianlearningapp.shared.DTO.UC12ResultsDTO;
+import edu.persianlearningapp.shared.DTO.UC5AnswerOptionDTO;
+import edu.persianlearningapp.shared.DTO.UC5MultipleChoiceQuestionDTO;
+import edu.persianlearningapp.shared.DTO.UC6MatchingPairDTO;
+import edu.persianlearningapp.shared.DTO.UC6VocabularyMatchingQuestionDTO;
+import edu.persianlearningapp.shared.DTO.UC7SentenceCompletionQuestionDTO;
+import edu.persianlearningapp.shared.DTO.UC7UC8AcceptedAlternative;
+import edu.persianlearningapp.shared.DTO.UC8TranslationQuestionDTO;
+import edu.persianlearningapp.shared.DTO.UC9AcceptedAlternativeDTO;
+import edu.persianlearningapp.shared.DTO.UC9PersianTypingQuestionDTO;
 
 public class WP01ContractTest {
 
@@ -282,7 +300,7 @@ public class WP01ContractTest {
         if (c.isPrimitive() || c == String.class || c == Integer.class) {
             return;
         }
-        assertEquals("edu.persianlearningapp.DTO", c.getPackage().getName());
+        assertEquals("edu.persianlearningapp.shared.DTO", c.getPackage().getName());
         assertTrue(Serializable.class.isAssignableFrom(c));
     }
 

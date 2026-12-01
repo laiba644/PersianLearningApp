@@ -8,9 +8,9 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import edu.persianlearningapp.DTO.UC2ChapterComponentDTO;
-import edu.persianlearningapp.DTO.UC1ChapterDTO;
-import edu.persianlearningapp.DTO.UC3ComponentContentDTO;
+import edu.persianlearningapp.shared.DTO.UC1ChapterDTO;
+import edu.persianlearningapp.shared.DTO.UC2ChapterComponentDTO;
+import edu.persianlearningapp.shared.DTO.UC3ComponentContentDTO;
 
 public class UC3ContentBOTest {
     private ContentFakeDALFacade dal;

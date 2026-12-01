@@ -1,8 +1,5 @@
 package edu.persianlearningapp.presentation;
 import edu.persianlearningapp.business.IBusinessFacade;
-import edu.persianlearningapp.DTO.UC1ChapterDTO;
-import edu.persianlearningapp.DTO.UC2ChapterComponentDTO;
-import edu.persianlearningapp.DTO.UC3ComponentContentDTO;
 import edu.persianlearningapp.DTO.LearningEventDTO;
 
 import java.awt.BorderLayout;
@@ -25,6 +22,10 @@ import javax.swing.event.DocumentListener;
 import edu.persianlearningapp.observer.LearningEventSource;
 import edu.persianlearningapp.observer.Observable;
 import edu.persianlearningapp.observer.Observer;
+import edu.persianlearningapp.shared.DTO.UC1ChapterDTO;
+import edu.persianlearningapp.shared.DTO.UC2ChapterComponentDTO;
+import edu.persianlearningapp.shared.DTO.UC3ComponentContentDTO;
+
 import javax.swing.SwingUtilities;
 public class UC3ContentUI extends JPanel implements Observer{
 	private boolean loadingComponents = false;

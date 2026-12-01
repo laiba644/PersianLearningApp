@@ -8,6 +8,12 @@ import javax.swing.*;
 import org.junit.jupiter.api.Test;
 import edu.persianlearningapp.DTO.*;
 import edu.persianlearningapp.business.UC11ExerciseAttemptBO;
+import edu.persianlearningapp.shared.DTO.UC5AnswerOptionDTO;
+import edu.persianlearningapp.shared.DTO.UC5MultipleChoiceQuestionDTO;
+import edu.persianlearningapp.shared.DTO.UC6MatchingPairDTO;
+import edu.persianlearningapp.shared.DTO.UC6VocabularyMatchingQuestionDTO;
+import edu.persianlearningapp.shared.DTO.UC7SentenceCompletionQuestionDTO;
+import edu.persianlearningapp.shared.DTO.UC8TranslationQuestionDTO;
 
 class UC11ExerciseAttemptUITest {
 	private <T extends Component> List<T> components(Component root, Class<T> type) {

@@ -13,17 +13,17 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
-import edu.persianlearningapp.DTO.ExerciseChoiceDTO;
-import edu.persianlearningapp.DTO.ExercisePresentationDTO;
-import edu.persianlearningapp.DTO.ExerciseQuestionDTO;
-import edu.persianlearningapp.DTO.ExerciseQuestionPresentationDTO;
-import edu.persianlearningapp.DTO.ExerciseQuestionSubmissionDTO;
-import edu.persianlearningapp.DTO.ExerciseResponseDTO;
-import edu.persianlearningapp.DTO.ExerciseSubmissionDTO;
-import edu.persianlearningapp.DTO.UC5AnswerOptionDTO;
-import edu.persianlearningapp.DTO.UC5MultipleChoiceQuestionDTO;
-import edu.persianlearningapp.DTO.UC6MatchingPairDTO;
-import edu.persianlearningapp.DTO.UC6VocabularyMatchingQuestionDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseChoiceDTO;
+import edu.persianlearningapp.shared.DTO.ExercisePresentationDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseQuestionDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseQuestionPresentationDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseQuestionSubmissionDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseResponseDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseSubmissionDTO;
+import edu.persianlearningapp.shared.DTO.UC5AnswerOptionDTO;
+import edu.persianlearningapp.shared.DTO.UC5MultipleChoiceQuestionDTO;
+import edu.persianlearningapp.shared.DTO.UC6MatchingPairDTO;
+import edu.persianlearningapp.shared.DTO.UC6VocabularyMatchingQuestionDTO;
 
 public final class ExerciseDTOMapper
         implements IExerciseDTOMapper {

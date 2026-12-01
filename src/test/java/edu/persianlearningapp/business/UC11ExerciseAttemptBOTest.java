@@ -4,8 +4,23 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 import edu.persianlearningapp.DTO.*;
-import edu.persianlearningapp.DTO.ExerciseResponseDTO.MatchingPair;
 import edu.persianlearningapp.dao.DataAccessException;
+import edu.persianlearningapp.shared.DTO.ExerciseConfigurationDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseQuestionDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseResponseDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseResultDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseTypeEnum;
+import edu.persianlearningapp.shared.DTO.QuestionResultDTO;
+import edu.persianlearningapp.shared.DTO.QuestionResultStatusEnum;
+import edu.persianlearningapp.shared.DTO.UC1ChapterDTO;
+import edu.persianlearningapp.shared.DTO.UC5AnswerOptionDTO;
+import edu.persianlearningapp.shared.DTO.UC5MultipleChoiceQuestionDTO;
+import edu.persianlearningapp.shared.DTO.UC6MatchingPairDTO;
+import edu.persianlearningapp.shared.DTO.UC6VocabularyMatchingQuestionDTO;
+import edu.persianlearningapp.shared.DTO.UC7SentenceCompletionQuestionDTO;
+import edu.persianlearningapp.shared.DTO.UC7UC8AcceptedAlternative;
+import edu.persianlearningapp.shared.DTO.UC8TranslationQuestionDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseResponseDTO.MatchingPair;
 import edu.persianlearningapp.business.UC11ExerciseAttemptBO.Phase;
 
 class UC11ExerciseAttemptBOTest {

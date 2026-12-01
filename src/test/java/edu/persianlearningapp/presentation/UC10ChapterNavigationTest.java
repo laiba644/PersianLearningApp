@@ -6,8 +6,9 @@ import java.util.Collections;
 import java.util.List;
 import javax.swing.JOptionPane;
 import org.junit.jupiter.api.Test;
-import edu.persianlearningapp.DTO.UC1ChapterDTO;
-import edu.persianlearningapp.DTO.UC10ChapterReadingDTO;
+
+import edu.persianlearningapp.shared.DTO.UC10ChapterReadingDTO;
+import edu.persianlearningapp.shared.DTO.UC1ChapterDTO;
 class UC10ChapterNavigationTest {
     @Test
     void passesOpenedChapterIdWhenLearnerStartsExercise() {

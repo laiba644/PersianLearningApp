@@ -4,12 +4,12 @@ package edu.persianlearningapp.business;
 import java.util.ArrayList;
 import java.util.List;
 
-import edu.persianlearningapp.DTO.ExerciseConfigurationDTO;
-import edu.persianlearningapp.DTO.ExerciseQuestionDTO;
-import edu.persianlearningapp.DTO.ExerciseTypeEnum;
 import edu.persianlearningapp.dao.DataAccessException;
 import edu.persianlearningapp.dao.IDALFacade;
 import edu.persianlearningapp.dao.IUC11PersianTypingReadDAO;
+import edu.persianlearningapp.shared.DTO.ExerciseConfigurationDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseQuestionDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseTypeEnum;
 
 public class UC11ExerciseLoadingBO implements IUC11ExerciseLoadingBO {
 

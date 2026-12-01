@@ -1,16 +1,17 @@
 package edu.persianlearningapp.business;
-import edu.persianlearningapp.DTO.UC1ChapterDTO;
-import edu.persianlearningapp.DTO.UC2ChapterComponentDTO;
-import edu.persianlearningapp.DTO.UC3ComponentContentDTO;
-import edu.persianlearningapp.DTO.UC4GlossaryEntryDTO;
-import edu.persianlearningapp.DTO.ExerciseConfigurationDTO;
 import edu.persianlearningapp.dao.IDALFacade;
+import edu.persianlearningapp.shared.DTO.ExerciseConfigurationDTO;
+import edu.persianlearningapp.shared.DTO.UC1ChapterDTO;
+import edu.persianlearningapp.shared.DTO.UC2ChapterComponentDTO;
+import edu.persianlearningapp.shared.DTO.UC3ComponentContentDTO;
+import edu.persianlearningapp.shared.DTO.UC4GlossaryEntryDTO;
+import edu.persianlearningapp.shared.DTO.UC5MultipleChoiceQuestionDTO;
+import edu.persianlearningapp.shared.DTO.UC6VocabularyMatchingQuestionDTO;
+import edu.persianlearningapp.shared.DTO.UC7SentenceCompletionQuestionDTO;
+import edu.persianlearningapp.shared.DTO.UC8TranslationQuestionDTO;
+
 import java.util.Collections;
 import java.util.List;
-import edu.persianlearningapp.DTO.UC6VocabularyMatchingQuestionDTO;
-import edu.persianlearningapp.DTO.UC5MultipleChoiceQuestionDTO;
-import edu.persianlearningapp.DTO.UC7SentenceCompletionQuestionDTO;
-import edu.persianlearningapp.DTO.UC8TranslationQuestionDTO;
 public class StubDALFacade implements IDALFacade {
     // UC-01
     public int insert(UC1ChapterDTO chapter) { return 1; }

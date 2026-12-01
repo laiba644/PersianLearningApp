@@ -2,10 +2,6 @@ package edu.persianlearningapp.business;
 
 import org.junit.jupiter.api.Test;
 
-import edu.persianlearningapp.DTO.UC1ChapterDTO;
-import edu.persianlearningapp.DTO.UC4GlossaryEntryDTO;
-import edu.persianlearningapp.DTO.LearningMode;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayList;
@@ -14,6 +10,9 @@ import java.util.List;
 import edu.persianlearningapp.observer.LearningEventSource;
 import edu.persianlearningapp.observer.Observable;
 import edu.persianlearningapp.observer.Observer;
+import edu.persianlearningapp.shared.DTO.LearningMode;
+import edu.persianlearningapp.shared.DTO.UC1ChapterDTO;
+import edu.persianlearningapp.shared.DTO.UC4GlossaryEntryDTO;
 
 public class UC4GlossaryBOTest {
 

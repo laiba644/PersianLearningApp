@@ -11,13 +11,13 @@ import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 
-import edu.persianlearningapp.DTO.ExerciseResultDTO;
-import edu.persianlearningapp.DTO.UC1ChapterDTO;
 import edu.persianlearningapp.business.BusinessException;
 import edu.persianlearningapp.business.IBusinessFacade;
 import edu.persianlearningapp.business.IUC11ExerciseAttemptBO;
 import edu.persianlearningapp.business.IUC11ExerciseLoadingBO;
 import edu.persianlearningapp.dao.DataAccessException;
+import edu.persianlearningapp.shared.DTO.ExerciseResultDTO;
+import edu.persianlearningapp.shared.DTO.UC1ChapterDTO;
 
 public class UC11ExerciseNavigationUI {
 

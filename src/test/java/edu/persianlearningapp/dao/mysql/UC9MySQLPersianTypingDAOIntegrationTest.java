@@ -30,15 +30,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
-import edu.persianlearningapp.DTO.ExerciseConfigurationDTO;
-import edu.persianlearningapp.DTO.ExerciseResponseDTO;
-import edu.persianlearningapp.DTO.ExerciseResultDTO;
-import edu.persianlearningapp.DTO.ExerciseTypeEnum;
-import edu.persianlearningapp.DTO.UC1ChapterDTO;
 import edu.persianlearningapp.DTO.UC11PersianTypingReadDTO;
-import edu.persianlearningapp.DTO.UC8TranslationQuestionDTO;
-import edu.persianlearningapp.DTO.UC9AcceptedAlternativeDTO;
-import edu.persianlearningapp.DTO.UC9PersianTypingQuestionDTO;
 import edu.persianlearningapp.business.IUC11ExerciseAttemptBO;
 import edu.persianlearningapp.business.StubDALFacade;
 import edu.persianlearningapp.business.UC11ExerciseLoadingBO;
@@ -46,6 +38,14 @@ import edu.persianlearningapp.dao.DataAccessException;
 import edu.persianlearningapp.dao.IDALFacade;
 import edu.persianlearningapp.dao.IUC11PersianTypingReadDAO;
 import edu.persianlearningapp.dao.IUC9PersianTypingDAO;
+import edu.persianlearningapp.shared.DTO.ExerciseConfigurationDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseResponseDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseResultDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseTypeEnum;
+import edu.persianlearningapp.shared.DTO.UC1ChapterDTO;
+import edu.persianlearningapp.shared.DTO.UC8TranslationQuestionDTO;
+import edu.persianlearningapp.shared.DTO.UC9AcceptedAlternativeDTO;
+import edu.persianlearningapp.shared.DTO.UC9PersianTypingQuestionDTO;
 
 @EnabledIfSystemProperty(named = "uc9.integration.jdbcUrl", matches = ".+")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)

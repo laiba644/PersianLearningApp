@@ -1,7 +1,8 @@
 package edu.persianlearningapp.business;
 import java.util.List;
-import edu.persianlearningapp.DTO.UC1ChapterDTO;
-import edu.persianlearningapp.DTO.UC10ChapterReadingDTO;
+
+import edu.persianlearningapp.shared.DTO.UC10ChapterReadingDTO;
+import edu.persianlearningapp.shared.DTO.UC1ChapterDTO;
 
 public interface IUC10ChapterReadingBO {
     List<UC1ChapterDTO> listChapters();

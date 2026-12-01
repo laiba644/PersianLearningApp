@@ -1,8 +1,9 @@
 package edu.persianlearningapp.dao;
 
 import edu.persianlearningapp.DTO.UC11PersianTypingReadDTO;
-import edu.persianlearningapp.DTO.UC8TranslationQuestionDTO;
-import edu.persianlearningapp.DTO.UC9PersianTypingQuestionDTO;
+import edu.persianlearningapp.shared.DTO.UC8TranslationQuestionDTO;
+import edu.persianlearningapp.shared.DTO.UC9PersianTypingQuestionDTO;
+
 import java.util.List;
 
 /** Unified DAO contract used by business objects, matching the course DAL Facade notes. */

@@ -1,9 +1,10 @@
 package edu.persianlearningapp.dao.mysql;
 
-import edu.persianlearningapp.DTO.UC5AnswerOptionDTO;
-import edu.persianlearningapp.DTO.UC5MultipleChoiceQuestionDTO;
 import edu.persianlearningapp.dao.DataAccessException;
 import edu.persianlearningapp.dao.IUC5MultipleChoiceDAO;
+import edu.persianlearningapp.shared.DTO.UC5AnswerOptionDTO;
+import edu.persianlearningapp.shared.DTO.UC5MultipleChoiceQuestionDTO;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;

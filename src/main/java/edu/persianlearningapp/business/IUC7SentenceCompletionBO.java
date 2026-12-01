@@ -1,7 +1,8 @@
 package edu.persianlearningapp.business;
 
 import java.util.List;
-import edu.persianlearningapp.DTO.UC7SentenceCompletionQuestionDTO;
+
+import edu.persianlearningapp.shared.DTO.UC7SentenceCompletionQuestionDTO;
 
 public interface IUC7SentenceCompletionBO {
     int addQuestion(UC7SentenceCompletionQuestionDTO question);

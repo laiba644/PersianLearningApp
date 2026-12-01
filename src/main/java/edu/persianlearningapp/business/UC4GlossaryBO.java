@@ -1,7 +1,4 @@
 package edu.persianlearningapp.business;
-import edu.persianlearningapp.DTO.UC1ChapterDTO;
-import edu.persianlearningapp.DTO.UC4GlossaryEntryDTO;
-import edu.persianlearningapp.DTO.LearningMode;
 import edu.persianlearningapp.dao.IDALFacade;
 
 import java.util.ArrayList;
@@ -9,6 +6,9 @@ import java.util.Collections;
 import java.util.List;
 import edu.persianlearningapp.DTO.LearningEventDTO;
 import edu.persianlearningapp.observer.LearningEventSource;
+import edu.persianlearningapp.shared.DTO.LearningMode;
+import edu.persianlearningapp.shared.DTO.UC1ChapterDTO;
+import edu.persianlearningapp.shared.DTO.UC4GlossaryEntryDTO;
 public class UC4GlossaryBO implements IUC4GlossaryBO {
 
 	private final IDALFacade dal;

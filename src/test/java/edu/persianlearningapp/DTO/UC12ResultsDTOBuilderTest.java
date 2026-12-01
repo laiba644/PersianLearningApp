@@ -9,6 +9,12 @@ import java.util.Collections;
 
 import org.junit.jupiter.api.Test;
 
+import edu.persianlearningapp.shared.DTO.ExerciseTypeEnum;
+import edu.persianlearningapp.shared.DTO.QuestionResultStatusEnum;
+import edu.persianlearningapp.shared.DTO.UC12QuestionFeedbackDTO;
+import edu.persianlearningapp.shared.DTO.UC12ResultsDTO;
+import edu.persianlearningapp.shared.DTO.UC12SimilarityTypeEnum;
+
 class UC12ResultsDTOBuilderTest {
 
     @Test

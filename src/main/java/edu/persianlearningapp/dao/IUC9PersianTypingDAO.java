@@ -2,7 +2,7 @@ package edu.persianlearningapp.dao;
 
 import java.util.List;
 
-import edu.persianlearningapp.DTO.UC9PersianTypingQuestionDTO;
+import edu.persianlearningapp.shared.DTO.UC9PersianTypingQuestionDTO;
 
 public interface IUC9PersianTypingDAO extends IUC11PersianTypingReadDAO {
 

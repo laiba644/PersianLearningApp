@@ -13,11 +13,11 @@ import java.util.Objects;
 import java.util.Set;
 
 import edu.persianlearningapp.DTO.UC11PersianTypingReadDTO;
-import edu.persianlearningapp.DTO.UC9AcceptedAlternativeDTO;
-import edu.persianlearningapp.DTO.UC9PersianTypingQuestionDTO;
 import edu.persianlearningapp.business.TextNormalizer;
 import edu.persianlearningapp.dao.DataAccessException;
 import edu.persianlearningapp.dao.IUC9PersianTypingDAO;
+import edu.persianlearningapp.shared.DTO.UC9AcceptedAlternativeDTO;
+import edu.persianlearningapp.shared.DTO.UC9PersianTypingQuestionDTO;
 
 public final class UC9MySQLPersianTypingDAO implements IUC9PersianTypingDAO {
 

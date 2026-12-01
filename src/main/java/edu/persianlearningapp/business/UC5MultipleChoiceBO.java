@@ -1,12 +1,12 @@
 package edu.persianlearningapp.business;
 
-import edu.persianlearningapp.DTO.UC5AnswerOptionDTO;
-import edu.persianlearningapp.DTO.UC5MultipleChoiceQuestionDTO;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import edu.persianlearningapp.dao.IDALFacade;
 import edu.persianlearningapp.dao.IUC5MultipleChoiceDAO;
+import edu.persianlearningapp.shared.DTO.UC5AnswerOptionDTO;
+import edu.persianlearningapp.shared.DTO.UC5MultipleChoiceQuestionDTO;
 
 public class UC5MultipleChoiceBO implements IUC5MultipleChoiceBO {
 	private final IDALFacade dal;

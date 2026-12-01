@@ -2,7 +2,7 @@ package edu.persianlearningapp.dao;
 
 import java.util.List;
 
-import edu.persianlearningapp.DTO.UC1ChapterDTO;
+import edu.persianlearningapp.shared.DTO.UC1ChapterDTO;
 
 public interface IUC1ChapterDAO {
     int insert(UC1ChapterDTO chapter);

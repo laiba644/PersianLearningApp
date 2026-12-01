@@ -1,7 +1,7 @@
 package edu.persianlearningapp.dao.mysql;
 
-import edu.persianlearningapp.DTO.UC1ChapterDTO;
 import edu.persianlearningapp.dao.IUC1ChapterDAO;
+import edu.persianlearningapp.shared.DTO.UC1ChapterDTO;
 import edu.persianlearningapp.dao.DataAccessException;
 
 import java.sql.Connection;

@@ -18,10 +18,10 @@ import javax.swing.SwingUtilities;
 
 import org.junit.jupiter.api.Test;
 
-import edu.persianlearningapp.DTO.ExerciseResultDTO;
-import edu.persianlearningapp.DTO.ExerciseTypeEnum;
-import edu.persianlearningapp.DTO.QuestionResultDTO;
-import edu.persianlearningapp.DTO.QuestionResultStatusEnum;
+import edu.persianlearningapp.shared.DTO.ExerciseResultDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseTypeEnum;
+import edu.persianlearningapp.shared.DTO.QuestionResultDTO;
+import edu.persianlearningapp.shared.DTO.QuestionResultStatusEnum;
 
 class UC12ResultsUITest {
 

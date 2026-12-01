@@ -1,7 +1,5 @@
 package edu.persianlearningapp.presentation;
 
-import edu.persianlearningapp.DTO.UC1ChapterDTO;
-import edu.persianlearningapp.DTO.UC4GlossaryEntryDTO;
 import edu.persianlearningapp.business.BusinessException;
 import edu.persianlearningapp.business.IBusinessFacade;
 
@@ -24,6 +22,8 @@ import edu.persianlearningapp.DTO.LearningEventDTO;
 import edu.persianlearningapp.observer.LearningEventSource;
 import edu.persianlearningapp.observer.Observable;
 import edu.persianlearningapp.observer.Observer;
+import edu.persianlearningapp.shared.DTO.UC1ChapterDTO;
+import edu.persianlearningapp.shared.DTO.UC4GlossaryEntryDTO;
 public class UC4GlossaryUI extends JPanel implements Observer {
 
     private static final int COL_ENTRY_ID     = 0;  // hidden column
