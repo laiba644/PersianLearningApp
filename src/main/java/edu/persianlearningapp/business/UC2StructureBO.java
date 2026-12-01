@@ -1,9 +1,9 @@
 
 package edu.persianlearningapp.business;
 
+import edu.persianlearningapp.DTO.ComponentType;
 import edu.persianlearningapp.DTO.UC1ChapterDTO;
 import edu.persianlearningapp.DTO.UC2ChapterComponentDTO;
-import edu.persianlearningapp.DTO.ComponentType;
 import edu.persianlearningapp.dao.IDALFacade;
 
 import java.util.ArrayList;
