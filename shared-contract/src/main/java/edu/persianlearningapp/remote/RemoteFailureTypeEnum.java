@@ -1,5 +1,10 @@
+
 package edu.persianlearningapp.remote;
 
-public class RemoteFailureTypeEnum {
+public enum RemoteFailureTypeEnum {
 
+    VALIDATION,
+    BUSINESS,
+    CONFLICT,
+    SERVER
 }
