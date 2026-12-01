@@ -7,11 +7,11 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-import edu.persianlearningapp.DTO.ExerciseConfigurationDTO;
-import edu.persianlearningapp.DTO.ExerciseTypeEnum;
-import edu.persianlearningapp.DTO.UC9AcceptedAlternativeDTO;
-import edu.persianlearningapp.DTO.UC9PersianTypingQuestionDTO;
 import edu.persianlearningapp.dao.IDALFacade;
+import edu.persianlearningapp.shared.DTO.ExerciseConfigurationDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseTypeEnum;
+import edu.persianlearningapp.shared.DTO.UC9AcceptedAlternativeDTO;
+import edu.persianlearningapp.shared.DTO.UC9PersianTypingQuestionDTO;
 
 public final class UC9PersianTypingBO implements IUC9PersianTypingBO {
     private static final Pattern BLANK_TEXT = Pattern.compile("\\s*", Pattern.UNICODE_CHARACTER_CLASS);

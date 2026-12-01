@@ -1,9 +1,9 @@
 package edu.persianlearningapp.dao.mysql;
 
-import edu.persianlearningapp.DTO.UC7UC8AcceptedAlternative;
-import edu.persianlearningapp.DTO.UC8TranslationQuestionDTO;
 import edu.persianlearningapp.dao.DataAccessException;
 import edu.persianlearningapp.dao.IUC8TranslationDAO;
+import edu.persianlearningapp.shared.DTO.UC7UC8AcceptedAlternative;
+import edu.persianlearningapp.shared.DTO.UC8TranslationQuestionDTO;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;

@@ -2,7 +2,7 @@ package edu.persianlearningapp.dao;
 
 import java.util.List;
 
-import edu.persianlearningapp.DTO.UC2ChapterComponentDTO;
+import edu.persianlearningapp.shared.DTO.UC2ChapterComponentDTO;
 
 /** UC-02 persistence contract: selected component types and their order. */
 public interface IUC2ComponentDAO {

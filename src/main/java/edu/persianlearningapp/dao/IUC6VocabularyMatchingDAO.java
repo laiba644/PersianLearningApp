@@ -2,7 +2,7 @@ package edu.persianlearningapp.dao;
 
 import java.util.List;
 
-import edu.persianlearningapp.DTO.UC6VocabularyMatchingQuestionDTO;
+import edu.persianlearningapp.shared.DTO.UC6VocabularyMatchingQuestionDTO;
 
 public interface IUC6VocabularyMatchingDAO {
     List<UC6VocabularyMatchingQuestionDTO> findVocabularyMatchingByChapterId(int chapterId);

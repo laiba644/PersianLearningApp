@@ -3,9 +3,9 @@ package edu.persianlearningapp.business;
 
 import java.util.List;
 
-import edu.persianlearningapp.DTO.ExerciseQuestionDTO;
-import edu.persianlearningapp.DTO.ExerciseResponseDTO;
-import edu.persianlearningapp.DTO.ExerciseResultDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseQuestionDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseResponseDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseResultDTO;
 
 public interface IUC11ExerciseAttemptBO {
 

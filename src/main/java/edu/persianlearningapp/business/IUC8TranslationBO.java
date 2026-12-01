@@ -1,7 +1,8 @@
 package edu.persianlearningapp.business;
 
-import edu.persianlearningapp.DTO.UC8TranslationQuestionDTO;
 import java.util.List;
+
+import edu.persianlearningapp.shared.DTO.UC8TranslationQuestionDTO;
 
 public interface IUC8TranslationBO {
     boolean isTranslationEnabled(int chapterId);

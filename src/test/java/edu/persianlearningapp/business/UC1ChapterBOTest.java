@@ -8,10 +8,10 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import edu.persianlearningapp.DTO.UC1ChapterDTO;
 import edu.persianlearningapp.observer.LearningEventSource;
 import edu.persianlearningapp.observer.Observable;
 import edu.persianlearningapp.observer.Observer;
+import edu.persianlearningapp.shared.DTO.UC1ChapterDTO;
 
 public class UC1ChapterBOTest {
 

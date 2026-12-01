@@ -9,13 +9,13 @@ import java.util.Collections;
 
 import org.junit.jupiter.api.Test;
 
-import edu.persianlearningapp.DTO.ExerciseResultDTO;
-import edu.persianlearningapp.DTO.ExerciseTypeEnum;
-import edu.persianlearningapp.DTO.QuestionResultDTO;
-import edu.persianlearningapp.DTO.QuestionResultStatusEnum;
-import edu.persianlearningapp.DTO.UC12QuestionFeedbackDTO;
-import edu.persianlearningapp.DTO.UC12ResultsDTO;
-import edu.persianlearningapp.DTO.UC12SimilarityTypeEnum;
+import edu.persianlearningapp.shared.DTO.ExerciseResultDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseTypeEnum;
+import edu.persianlearningapp.shared.DTO.QuestionResultDTO;
+import edu.persianlearningapp.shared.DTO.QuestionResultStatusEnum;
+import edu.persianlearningapp.shared.DTO.UC12QuestionFeedbackDTO;
+import edu.persianlearningapp.shared.DTO.UC12ResultsDTO;
+import edu.persianlearningapp.shared.DTO.UC12SimilarityTypeEnum;
 
 class UC12ResultsBOTest {
 

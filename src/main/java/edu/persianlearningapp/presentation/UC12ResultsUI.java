@@ -32,14 +32,14 @@ import javax.swing.Scrollable;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
-import edu.persianlearningapp.DTO.ExerciseResultDTO;
-import edu.persianlearningapp.DTO.ExerciseTypeEnum;
-import edu.persianlearningapp.DTO.QuestionResultStatusEnum;
-import edu.persianlearningapp.DTO.UC12QuestionFeedbackDTO;
-import edu.persianlearningapp.DTO.UC12ResultsDTO;
-import edu.persianlearningapp.DTO.UC12SimilarityTypeEnum;
 import edu.persianlearningapp.business.IUC12ResultsBO;
 import edu.persianlearningapp.business.UC12ResultsBO;
+import edu.persianlearningapp.shared.DTO.ExerciseResultDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseTypeEnum;
+import edu.persianlearningapp.shared.DTO.QuestionResultStatusEnum;
+import edu.persianlearningapp.shared.DTO.UC12QuestionFeedbackDTO;
+import edu.persianlearningapp.shared.DTO.UC12ResultsDTO;
+import edu.persianlearningapp.shared.DTO.UC12SimilarityTypeEnum;
 
 public class UC12ResultsUI extends JPanel {
     private static final long serialVersionUID = 1L;

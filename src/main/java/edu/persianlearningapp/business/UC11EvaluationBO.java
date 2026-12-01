@@ -8,12 +8,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import edu.persianlearningapp.DTO.ExerciseQuestionDTO;
-import edu.persianlearningapp.DTO.ExerciseResponseDTO;
-import edu.persianlearningapp.DTO.ExerciseResultDTO;
-import edu.persianlearningapp.DTO.ExerciseTypeEnum;
-import edu.persianlearningapp.DTO.QuestionResultDTO;
-import edu.persianlearningapp.DTO.QuestionResultStatusEnum;
+import edu.persianlearningapp.shared.DTO.ExerciseQuestionDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseResponseDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseResultDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseTypeEnum;
+import edu.persianlearningapp.shared.DTO.QuestionResultDTO;
+import edu.persianlearningapp.shared.DTO.QuestionResultStatusEnum;
 
 public class UC11EvaluationBO {
 

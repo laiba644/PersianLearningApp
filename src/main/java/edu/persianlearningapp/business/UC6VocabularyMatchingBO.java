@@ -1,8 +1,8 @@
 package edu.persianlearningapp.business;
 
-import edu.persianlearningapp.DTO.UC6MatchingPairDTO;
-import edu.persianlearningapp.DTO.UC6VocabularyMatchingQuestionDTO;
 import edu.persianlearningapp.dao.IDALFacade;
+import edu.persianlearningapp.shared.DTO.UC6MatchingPairDTO;
+import edu.persianlearningapp.shared.DTO.UC6VocabularyMatchingQuestionDTO;
 
 import java.util.ArrayList;
 import java.util.List;

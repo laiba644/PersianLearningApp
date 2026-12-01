@@ -39,11 +39,11 @@ import javax.swing.text.AttributeSet;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.DocumentFilter;
 
-import edu.persianlearningapp.DTO.UC9AcceptedAlternativeDTO;
-import edu.persianlearningapp.DTO.UC9PersianTypingQuestionDTO;
 import edu.persianlearningapp.business.BusinessException;
 import edu.persianlearningapp.business.UC9PersianTypingBO;
 import edu.persianlearningapp.dao.DataAccessException;
+import edu.persianlearningapp.shared.DTO.UC9AcceptedAlternativeDTO;
+import edu.persianlearningapp.shared.DTO.UC9PersianTypingQuestionDTO;
 
 final class UC9PersianTypingEditor extends JPanel implements Scrollable {
     private static final long serialVersionUID = 1L;

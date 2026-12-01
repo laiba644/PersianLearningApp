@@ -1,8 +1,9 @@
 package edu.persianlearningapp.business;
 
-import edu.persianlearningapp.DTO.UC6MatchingPairDTO;
-import edu.persianlearningapp.DTO.UC6VocabularyMatchingQuestionDTO;
 import java.util.List;
+
+import edu.persianlearningapp.shared.DTO.UC6MatchingPairDTO;
+import edu.persianlearningapp.shared.DTO.UC6VocabularyMatchingQuestionDTO;
 
 public interface IUC6VocabularyMatchingBO {
     List<UC6VocabularyMatchingQuestionDTO> listQuestions(int chapterId);

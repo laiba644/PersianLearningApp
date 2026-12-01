@@ -4,12 +4,12 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-import edu.persianlearningapp.DTO.UC1ChapterDTO;
-import edu.persianlearningapp.DTO.UC2ChapterComponentDTO;
-import edu.persianlearningapp.DTO.UC3ComponentContentDTO;
-import edu.persianlearningapp.DTO.UC4GlossaryEntryDTO;
-import edu.persianlearningapp.DTO.UC10ChapterReadingDTO;
 import edu.persianlearningapp.dao.IDALFacade;
+import edu.persianlearningapp.shared.DTO.UC10ChapterReadingDTO;
+import edu.persianlearningapp.shared.DTO.UC1ChapterDTO;
+import edu.persianlearningapp.shared.DTO.UC2ChapterComponentDTO;
+import edu.persianlearningapp.shared.DTO.UC3ComponentContentDTO;
+import edu.persianlearningapp.shared.DTO.UC4GlossaryEntryDTO;
 
 public class UC10ChapterReadingBO implements IUC10ChapterReadingBO {
     private final IDALFacade dal;

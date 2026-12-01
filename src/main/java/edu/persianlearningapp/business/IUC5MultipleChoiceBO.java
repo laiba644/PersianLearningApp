@@ -1,7 +1,8 @@
 package edu.persianlearningapp.business;
 
-import edu.persianlearningapp.DTO.UC5MultipleChoiceQuestionDTO;
 import java.util.List;
+
+import edu.persianlearningapp.shared.DTO.UC5MultipleChoiceQuestionDTO;
 public interface IUC5MultipleChoiceBO {
     int createQuestion(UC5MultipleChoiceQuestionDTO question);
     List<UC5MultipleChoiceQuestionDTO> listQuestions(int chapterId);

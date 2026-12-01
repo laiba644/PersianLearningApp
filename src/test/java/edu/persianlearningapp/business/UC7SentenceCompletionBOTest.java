@@ -8,8 +8,8 @@ import java.util.Arrays;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import edu.persianlearningapp.DTO.UC7UC8AcceptedAlternative;
-import edu.persianlearningapp.DTO.UC7SentenceCompletionQuestionDTO;
+import edu.persianlearningapp.shared.DTO.UC7SentenceCompletionQuestionDTO;
+import edu.persianlearningapp.shared.DTO.UC7UC8AcceptedAlternative;
 
 class UC7SentenceCompletionBOTest {
 

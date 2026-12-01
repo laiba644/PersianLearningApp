@@ -1,6 +1,6 @@
 package edu.persianlearningapp.dao;
 
-import edu.persianlearningapp.DTO.ExerciseConfigurationDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseConfigurationDTO;
 
 public interface IExerciseConfigurationDAO {
 

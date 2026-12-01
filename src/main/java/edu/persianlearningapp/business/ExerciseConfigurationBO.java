@@ -1,6 +1,6 @@
 package edu.persianlearningapp.business;
-import edu.persianlearningapp.DTO.ExerciseConfigurationDTO;
 import edu.persianlearningapp.dao.IDALFacade;
+import edu.persianlearningapp.shared.DTO.ExerciseConfigurationDTO;
 public class ExerciseConfigurationBO implements IExerciseConfigurationBO {
     private final IDALFacade dal;
     public ExerciseConfigurationBO(IDALFacade dal) {

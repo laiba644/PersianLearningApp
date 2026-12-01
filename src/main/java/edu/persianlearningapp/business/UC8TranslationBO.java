@@ -1,9 +1,10 @@
 package edu.persianlearningapp.business;
 
-import edu.persianlearningapp.DTO.UC7UC8AcceptedAlternative;
-import edu.persianlearningapp.DTO.ExerciseTypeEnum;
-import edu.persianlearningapp.DTO.UC8TranslationQuestionDTO;
 import edu.persianlearningapp.dao.IDALFacade;
+import edu.persianlearningapp.shared.DTO.ExerciseTypeEnum;
+import edu.persianlearningapp.shared.DTO.UC7UC8AcceptedAlternative;
+import edu.persianlearningapp.shared.DTO.UC8TranslationQuestionDTO;
+
 import java.text.Normalizer;
 import java.util.Collections;
 import java.util.HashSet;

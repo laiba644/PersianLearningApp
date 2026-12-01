@@ -1,8 +1,8 @@
 package edu.persianlearningapp.dao.mysql;
 
-import edu.persianlearningapp.DTO.UC4GlossaryEntryDTO;
 import edu.persianlearningapp.dao.DataAccessException;
 import edu.persianlearningapp.dao.IUC4GlossaryDAO;
+import edu.persianlearningapp.shared.DTO.UC4GlossaryEntryDTO;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;

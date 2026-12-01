@@ -1,13 +1,13 @@
 package edu.persianlearningapp.presentation;
 
-import edu.persianlearningapp.DTO.UC1ChapterDTO;
-import edu.persianlearningapp.DTO.UC2ChapterComponentDTO;
-import edu.persianlearningapp.DTO.ComponentType;
 import edu.persianlearningapp.DTO.LearningEventDTO;
 import edu.persianlearningapp.business.IBusinessFacade;
 import edu.persianlearningapp.observer.LearningEventSource;
 import edu.persianlearningapp.observer.Observable;
 import edu.persianlearningapp.observer.Observer;
+import edu.persianlearningapp.shared.DTO.ComponentType;
+import edu.persianlearningapp.shared.DTO.UC1ChapterDTO;
+import edu.persianlearningapp.shared.DTO.UC2ChapterComponentDTO;
 
 import java.awt.BorderLayout;
 import java.awt.Component;

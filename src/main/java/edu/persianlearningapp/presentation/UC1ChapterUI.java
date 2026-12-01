@@ -1,13 +1,12 @@
 package edu.persianlearningapp.presentation;
 import javax.swing.ListSelectionModel;
 
-
-import edu.persianlearningapp.DTO.UC1ChapterDTO;
 import edu.persianlearningapp.business.BusinessException;
 import edu.persianlearningapp.business.IBusinessFacade;
 import edu.persianlearningapp.observer.LearningEventSource;
 import edu.persianlearningapp.observer.Observable;
 import edu.persianlearningapp.observer.Observer;
+import edu.persianlearningapp.shared.DTO.UC1ChapterDTO;
 import edu.persianlearningapp.dao.DataAccessException;
 import java.awt.Color;
 import java.awt.Insets;

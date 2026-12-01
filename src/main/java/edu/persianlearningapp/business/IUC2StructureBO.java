@@ -1,7 +1,8 @@
 package edu.persianlearningapp.business;
 
-import edu.persianlearningapp.DTO.UC2ChapterComponentDTO;
 import java.util.List;
+
+import edu.persianlearningapp.shared.DTO.UC2ChapterComponentDTO;
 
 public interface IUC2StructureBO {
     List<UC2ChapterComponentDTO> getStructure(int chapterId);

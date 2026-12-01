@@ -22,12 +22,12 @@ import javax.swing.SwingUtilities;
 
 import org.junit.jupiter.api.Test;
 
-import edu.persianlearningapp.DTO.UC1ChapterDTO;
-import edu.persianlearningapp.DTO.UC9AcceptedAlternativeDTO;
-import edu.persianlearningapp.DTO.UC9PersianTypingQuestionDTO;
 import edu.persianlearningapp.business.BusinessFacade;
 import edu.persianlearningapp.business.StubDALFacade;
 import edu.persianlearningapp.observer.LearningEventSource;
+import edu.persianlearningapp.shared.DTO.UC1ChapterDTO;
+import edu.persianlearningapp.shared.DTO.UC9AcceptedAlternativeDTO;
+import edu.persianlearningapp.shared.DTO.UC9PersianTypingQuestionDTO;
 
 class UC9PersianTypingUITest {
     private static final int CHAPTER = 1;

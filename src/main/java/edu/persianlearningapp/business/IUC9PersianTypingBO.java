@@ -2,7 +2,7 @@ package edu.persianlearningapp.business;
 
 import java.util.List;
 
-import edu.persianlearningapp.DTO.UC9PersianTypingQuestionDTO;
+import edu.persianlearningapp.shared.DTO.UC9PersianTypingQuestionDTO;
 
 public interface IUC9PersianTypingBO {
     boolean isPersianTypingEnabled(int chapterId);

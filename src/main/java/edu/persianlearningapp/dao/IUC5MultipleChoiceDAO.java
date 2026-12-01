@@ -1,7 +1,8 @@
 package edu.persianlearningapp.dao;
 
-import edu.persianlearningapp.DTO.UC5MultipleChoiceQuestionDTO;
 import java.util.List;
+
+import edu.persianlearningapp.shared.DTO.UC5MultipleChoiceQuestionDTO;
 
 public interface IUC5MultipleChoiceDAO {
     int insertQuestion(UC5MultipleChoiceQuestionDTO question);

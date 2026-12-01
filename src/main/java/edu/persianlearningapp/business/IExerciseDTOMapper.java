@@ -4,10 +4,10 @@ package edu.persianlearningapp.business;
 import java.util.List;
 import java.util.Map;
 
-import edu.persianlearningapp.DTO.ExercisePresentationDTO;
-import edu.persianlearningapp.DTO.ExerciseQuestionDTO;
-import edu.persianlearningapp.DTO.ExerciseResponseDTO;
-import edu.persianlearningapp.DTO.ExerciseSubmissionDTO;
+import edu.persianlearningapp.shared.DTO.ExercisePresentationDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseQuestionDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseResponseDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseSubmissionDTO;
 
 public interface IExerciseDTOMapper {
 

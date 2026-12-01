@@ -1,6 +1,6 @@
 package edu.persianlearningapp.dao;
 
-import edu.persianlearningapp.DTO.UC3ComponentContentDTO;
+import edu.persianlearningapp.shared.DTO.UC3ComponentContentDTO;
 
 /** UC-03 persistence contract, separate from UC-02 structure persistence. */
 public interface IUC3ComponentContentDAO {

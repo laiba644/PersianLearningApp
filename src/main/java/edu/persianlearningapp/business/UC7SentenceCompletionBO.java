@@ -1,15 +1,15 @@
 
 package edu.persianlearningapp.business;
 
-import edu.persianlearningapp.DTO.ExerciseTypeEnum;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-import edu.persianlearningapp.DTO.UC7UC8AcceptedAlternative;
-import edu.persianlearningapp.DTO.UC7SentenceCompletionQuestionDTO;
 import edu.persianlearningapp.dao.IDALFacade;
+import edu.persianlearningapp.shared.DTO.ExerciseTypeEnum;
+import edu.persianlearningapp.shared.DTO.UC7SentenceCompletionQuestionDTO;
+import edu.persianlearningapp.shared.DTO.UC7UC8AcceptedAlternative;
 
 public class UC7SentenceCompletionBO implements IUC7SentenceCompletionBO {
 

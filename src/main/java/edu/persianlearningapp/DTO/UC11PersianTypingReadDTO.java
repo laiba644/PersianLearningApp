@@ -5,6 +5,9 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import edu.persianlearningapp.shared.DTO.ExerciseQuestionDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseTypeEnum;
+
 public final class UC11PersianTypingReadDTO
         extends ExerciseQuestionDTO {
 

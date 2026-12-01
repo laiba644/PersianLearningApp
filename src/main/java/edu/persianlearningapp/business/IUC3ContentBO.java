@@ -1,8 +1,9 @@
 package edu.persianlearningapp.business;
 
-import edu.persianlearningapp.DTO.UC2ChapterComponentDTO;
-import edu.persianlearningapp.DTO.UC3ComponentContentDTO;
 import java.util.List;
+
+import edu.persianlearningapp.shared.DTO.UC2ChapterComponentDTO;
+import edu.persianlearningapp.shared.DTO.UC3ComponentContentDTO;
 
 public interface IUC3ContentBO {
     List<UC2ChapterComponentDTO> listConfiguredComponents(int chapterId);
