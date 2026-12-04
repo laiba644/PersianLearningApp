@@ -282,9 +282,9 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
     }
 
     @Override
-    public ExerciseConfigurationDTO getExerciseConfiguration(int chapterId)
+    public synchronized ExerciseConfigurationDTO getExerciseConfiguration(int chapterId)
             throws RemoteBusinessException {
-        throw notAvailable();
+        return loadChapter(chapterId, () -> business.getExerciseConfiguration(chapterId));
     }
 
     @Override
@@ -296,9 +296,9 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
     }
 
     @Override
-    public List<Integer> getQuestionOrder(int chapterId)
+    public synchronized List<Integer> getQuestionOrder(int chapterId)
             throws RemoteBusinessException {
-        throw notAvailable();
+        return loadChapter(chapterId, () -> new ArrayList<>(business.getQuestionOrder(chapterId)));
     }
 
     @Override
