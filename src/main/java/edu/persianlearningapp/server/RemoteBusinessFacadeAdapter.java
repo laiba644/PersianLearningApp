@@ -1,0 +1,445 @@
+package edu.persianlearningapp.server;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+import edu.persianlearningapp.business.BusinessException;
+import edu.persianlearningapp.business.IBusinessFacade;
+import edu.persianlearningapp.shared.ContractVersion;
+import edu.persianlearningapp.shared.RemoteBusinessException;
+import edu.persianlearningapp.shared.RemoteBusinessFacade;
+import edu.persianlearningapp.shared.RemoteFailureTypeEnum;
+import edu.persianlearningapp.shared.DTO.ExerciseConfigurationDTO;
+import edu.persianlearningapp.shared.DTO.ExercisePresentationDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseSubmissionDTO;
+import edu.persianlearningapp.shared.DTO.LearningMode;
+import edu.persianlearningapp.shared.DTO.UC10ChapterReadingDTO;
+import edu.persianlearningapp.shared.DTO.UC12ResultsDTO;
+import edu.persianlearningapp.shared.DTO.UC1ChapterDTO;
+import edu.persianlearningapp.shared.DTO.UC2ChapterComponentDTO;
+import edu.persianlearningapp.shared.DTO.UC3ComponentContentDTO;
+import edu.persianlearningapp.shared.DTO.UC4GlossaryEntryDTO;
+import edu.persianlearningapp.shared.DTO.UC5MultipleChoiceQuestionDTO;
+import edu.persianlearningapp.shared.DTO.UC6MatchingPairDTO;
+import edu.persianlearningapp.shared.DTO.UC6VocabularyMatchingQuestionDTO;
+import edu.persianlearningapp.shared.DTO.UC7SentenceCompletionQuestionDTO;
+import edu.persianlearningapp.shared.DTO.UC8TranslationQuestionDTO;
+import edu.persianlearningapp.shared.DTO.UC9PersianTypingQuestionDTO;
+
+final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
+    private static final Logger LOGGER = Logger.getLogger(RemoteBusinessFacadeAdapter.class.getName());
+    private final IBusinessFacade business;
+
+    RemoteBusinessFacadeAdapter(IBusinessFacade business) {
+        this.business = Objects.requireNonNull(business, "business");
+    }
+
+    @Override
+    public String getContractVersion() {
+        return ContractVersion.CURRENT;
+    }
+
+    @Override
+    public List<UC1ChapterDTO> listChapters() throws RemoteBusinessException {
+        try {
+            return new ArrayList<>(business.listChapters());
+        } catch (BusinessException failure) {
+            LOGGER.log(Level.FINE, "Business rule blocked the chapter list", failure);
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.BUSINESS,
+                    "The chapter list is unavailable.");
+        } catch (RuntimeException failure) {
+            LOGGER.log(Level.SEVERE, "Could not load chapters", failure);
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.SERVER,
+                    "The server could not load chapters.");
+        }
+    }
+
+    // Remaining operations will be connected as their server flows are implemented.
+
+    @Override
+    public String getChapterRevision(int chapterId)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public int createChapter(String title)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public UC1ChapterDTO getChapter(int chapterId)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public void renameChapter(int chapterId, String title, String expectedRevision)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public void deleteChapter(int chapterId, boolean confirmed, String expectedRevision)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public List<UC2ChapterComponentDTO> getStructure(int chapterId)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public void saveStructure(
+            int chapterId,
+            List<UC2ChapterComponentDTO> components,
+            String expectedRevision)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public List<UC2ChapterComponentDTO> listConfiguredComponents(int chapterId)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public UC3ComponentContentDTO getContent(int chapterId, int componentId)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public void saveContent(
+            int chapterId,
+            int componentId,
+            String persian,
+            String urdu,
+            String expectedRevision)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public void removeContent(int chapterId, int componentId, String expectedRevision)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public int addEntry(
+            int chapterId,
+            String persianWord,
+            String urduMeaning,
+            String expectedRevision)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public void editEntry(
+            int chapterId,
+            int entryId,
+            String persianWord,
+            String urduMeaning,
+            String expectedRevision)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public void deleteEntry(
+            int chapterId,
+            int entryId,
+            boolean confirmed,
+            String expectedRevision)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public List<UC4GlossaryEntryDTO> listForAdmin(int chapterId)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public List<UC4GlossaryEntryDTO> listForLearner(int chapterId, LearningMode mode)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public ExerciseConfigurationDTO getExerciseConfiguration(int chapterId)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public void saveExerciseConfiguration(
+             ExerciseConfigurationDTO configuration,
+            String expectedRevision)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public List<Integer> getQuestionOrder(int chapterId)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public void saveQuestionOrder(
+            int chapterId,
+            List<Integer> questionIds,
+            String expectedRevision)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public int createMCQ(UC5MultipleChoiceQuestionDTO question, String expectedRevision)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public List<UC5MultipleChoiceQuestionDTO> listMCQs(int chapterId)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public UC5MultipleChoiceQuestionDTO getMCQ(int chapterId, int questionId)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public void updateMCQ(UC5MultipleChoiceQuestionDTO question, String expectedRevision)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public void deleteMCQ(
+            int chapterId,
+            int questionId,
+            boolean confirmed,
+            String expectedRevision)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public List<UC6VocabularyMatchingQuestionDTO> listVocabularyMatchingQuestions(
+            int chapterId)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public UC6VocabularyMatchingQuestionDTO getVocabularyMatchingQuestion(
+             int chapterId,
+            int questionId)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public int addVocabularyMatchingQuestion(
+             int chapterId,
+            String prompt,
+            List<UC6MatchingPairDTO> pairs,
+            String expectedRevision)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public void editVocabularyMatchingQuestion(
+             int chapterId,
+            int questionId,
+            String prompt,
+            List<UC6MatchingPairDTO> pairs,
+            String expectedRevision)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public void deleteVocabularyMatchingQuestion(
+             int chapterId,
+            int questionId,
+            boolean confirmed,
+            String expectedRevision)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public boolean isSentenceCompletionEnabled(int chapterId)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public List<UC7SentenceCompletionQuestionDTO> listSentenceCompletionQuestions(
+            int chapterId)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public UC7SentenceCompletionQuestionDTO getSentenceCompletionQuestion(int questionId)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public int addSentenceCompletionQuestion(
+             UC7SentenceCompletionQuestionDTO question,
+            String expectedRevision)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public void updateSentenceCompletionQuestion(
+             UC7SentenceCompletionQuestionDTO question,
+            String expectedRevision)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public void deleteSentenceCompletionQuestion(
+             int chapterId,
+            int questionId,
+            boolean confirmed,
+            String expectedRevision)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public boolean isTranslationEnabled(int chapterId)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public List<UC8TranslationQuestionDTO> listTranslationQuestions(int chapterId)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public UC8TranslationQuestionDTO getTranslationQuestion(int questionId)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public int addTranslationQuestion(
+             UC8TranslationQuestionDTO question,
+            String expectedRevision)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public void updateTranslationQuestion(
+             UC8TranslationQuestionDTO question,
+            String expectedRevision)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public void deleteTranslationQuestion(
+             int chapterId,
+            int questionId,
+            boolean confirmed,
+            String expectedRevision)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public boolean isPersianTypingEnabled(int chapterId)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public List<UC9PersianTypingQuestionDTO> listPersianTypingQuestions(int chapterId)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public UC9PersianTypingQuestionDTO getPersianTypingQuestion(
+             int chapterId,
+            int questionId)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public int addPersianTypingQuestion(
+             UC9PersianTypingQuestionDTO question,
+            String expectedRevision)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public void updatePersianTypingQuestion(
+             UC9PersianTypingQuestionDTO question,
+            String expectedRevision)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public void deletePersianTypingQuestion(
+             int chapterId,
+            int questionId,
+            boolean confirmed,
+            String expectedRevision)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public UC10ChapterReadingDTO readChapter(int chapterId)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public ExercisePresentationDTO startExercise(int chapterId)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    @Override
+    public UC12ResultsDTO submitExercise(ExerciseSubmissionDTO submission)
+            throws RemoteBusinessException {
+        throw notAvailable();
+    }
+
+    private RemoteBusinessException notAvailable() {
+        return new RemoteBusinessException(RemoteFailureTypeEnum.SERVER,
+                "This operation is not available on the server yet.");
+    }
+}
