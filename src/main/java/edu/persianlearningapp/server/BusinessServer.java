@@ -13,8 +13,8 @@ import edu.persianlearningapp.dao.mysql.MySQLChapterRevisionDAO;
 import edu.persianlearningapp.dao.mysql.MySQLDAOFactory;
 import edu.persianlearningapp.observer.LearningEventSource;
 
-public final class ServerMain {
-    private ServerMain() {
+public final class BusinessServer {
+    private BusinessServer() {
     }
 
     public static void main(String[] args) throws Exception {
@@ -28,7 +28,7 @@ public final class ServerMain {
         LearningEventSource events = new LearningEventSource();
         MySQLChapterRevisionDAO revisions = new MySQLChapterRevisionDAO();
         UC1ChapterBO chapterBO = new UC1ChapterBO(dal, events);
-        RemoteBusinessFacadeAdapter service = new RemoteBusinessFacadeAdapter(
+        BusinessFacadeRmiService service = new BusinessFacadeRmiService(
                 new BusinessFacade(dal, events), revisions::findRevision,
                 (chapterId, title, revision) -> chapterBO.renameChapterIfCurrent(chapterId,
                         title, cleanTitle -> revisions.renameIfCurrent(chapterId, cleanTitle, revision)),

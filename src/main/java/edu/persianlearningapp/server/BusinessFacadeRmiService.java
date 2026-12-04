@@ -33,15 +33,15 @@ import edu.persianlearningapp.shared.DTO.UC7SentenceCompletionQuestionDTO;
 import edu.persianlearningapp.shared.DTO.UC8TranslationQuestionDTO;
 import edu.persianlearningapp.shared.DTO.UC9PersianTypingQuestionDTO;
 
-final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
-    private static final Logger LOGGER = Logger.getLogger(RemoteBusinessFacadeAdapter.class.getName());
+final class BusinessFacadeRmiService implements RemoteBusinessFacade {
+    private static final Logger LOGGER = Logger.getLogger(BusinessFacadeRmiService.class.getName());
     private final IBusinessFacade business;
     private final IntFunction<String> chapterRevisionLookup;
     private final ChapterRenamer chapterRenamer;
     private final ChapterDeleter chapterDeleter;
     private final ChapterWrite chapterWrite;
 
-    RemoteBusinessFacadeAdapter(IBusinessFacade business,
+    BusinessFacadeRmiService(IBusinessFacade business,
             IntFunction<String> chapterRevisionLookup, ChapterRenamer chapterRenamer,
             ChapterDeleter chapterDeleter, ChapterWrite chapterWrite) {
         this.business = Objects.requireNonNull(business, "business");
@@ -232,7 +232,7 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
             String urduMeaning,
             String expectedRevision)
             throws RemoteBusinessException {
-        requireGlossaryChapterId(chapterId);
+        requirePositiveChapterId(chapterId);
         int[] createdId = new int[1];
         writeChapterChange(chapterId, expectedRevision, "glossary",
                 () -> createdId[0] = business.addEntry(chapterId, persianWord, urduMeaning));
@@ -394,184 +394,250 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
     }
 
     @Override
-    public List<UC6VocabularyMatchingQuestionDTO> listVocabularyMatchingQuestions(
+    public synchronized List<UC6VocabularyMatchingQuestionDTO> listVocabularyMatchingQuestions(
             int chapterId)
             throws RemoteBusinessException {
-        throw notAvailable();
+        return loadChapter(chapterId,
+                () -> new ArrayList<>(business.listVocabularyMatchingQuestions(chapterId)));
     }
 
     @Override
-    public UC6VocabularyMatchingQuestionDTO getVocabularyMatchingQuestion(
-             int chapterId,
+    public synchronized UC6VocabularyMatchingQuestionDTO getVocabularyMatchingQuestion(
+            int chapterId,
             int questionId)
             throws RemoteBusinessException {
-        throw notAvailable();
+        requirePositiveQuestionId(questionId);
+        return loadChapter(chapterId,
+                () -> business.getVocabularyMatchingQuestion(chapterId, questionId));
     }
 
     @Override
-    public int addVocabularyMatchingQuestion(
-             int chapterId,
+    public synchronized int addVocabularyMatchingQuestion(
+            int chapterId,
             String prompt,
             List<UC6MatchingPairDTO> pairs,
             String expectedRevision)
             throws RemoteBusinessException {
-        throw notAvailable();
+        requirePositiveChapterId(chapterId);
+        int[] questionId = new int[1];
+        writeChapterChange(chapterId, expectedRevision, "vocabulary matching",
+                () -> questionId[0] = business.addVocabularyMatchingQuestion(chapterId, prompt, pairs));
+        return questionId[0];
     }
 
     @Override
-    public void editVocabularyMatchingQuestion(
-             int chapterId,
+    public synchronized void editVocabularyMatchingQuestion(
+            int chapterId,
             int questionId,
             String prompt,
             List<UC6MatchingPairDTO> pairs,
             String expectedRevision)
             throws RemoteBusinessException {
-        throw notAvailable();
+        requirePositiveChapterId(chapterId);
+        requirePositiveQuestionId(questionId);
+        writeChapterChange(chapterId, expectedRevision, "vocabulary matching",
+                () -> business.editVocabularyMatchingQuestion(chapterId, questionId, prompt, pairs));
     }
 
     @Override
-    public void deleteVocabularyMatchingQuestion(
-             int chapterId,
+    public synchronized void deleteVocabularyMatchingQuestion(
+            int chapterId,
             int questionId,
             boolean confirmed,
             String expectedRevision)
             throws RemoteBusinessException {
-        throw notAvailable();
+        if (!confirmed) {
+            return;
+        }
+        requirePositiveChapterId(chapterId);
+        requirePositiveQuestionId(questionId);
+        writeChapterChange(chapterId, expectedRevision, "vocabulary matching",
+                () -> business.deleteVocabularyMatchingQuestion(chapterId, questionId, true));
     }
 
     @Override
-    public boolean isSentenceCompletionEnabled(int chapterId)
+    public synchronized boolean isSentenceCompletionEnabled(int chapterId)
             throws RemoteBusinessException {
-        throw notAvailable();
+        return loadChapter(chapterId, () -> business.isSentenceCompletionEnabled(chapterId));
     }
 
     @Override
-    public List<UC7SentenceCompletionQuestionDTO> listSentenceCompletionQuestions(
+    public synchronized List<UC7SentenceCompletionQuestionDTO> listSentenceCompletionQuestions(
             int chapterId)
             throws RemoteBusinessException {
-        throw notAvailable();
+        return loadChapter(chapterId,
+                () -> new ArrayList<>(business.listSentenceCompletionQuestions(chapterId)));
     }
 
     @Override
-    public UC7SentenceCompletionQuestionDTO getSentenceCompletionQuestion(int questionId)
+    public synchronized UC7SentenceCompletionQuestionDTO getSentenceCompletionQuestion(int questionId)
             throws RemoteBusinessException {
-        throw notAvailable();
+        return loadQuestion(questionId, () -> business.getSentenceCompletionQuestion(questionId));
     }
 
     @Override
-    public int addSentenceCompletionQuestion(
-             UC7SentenceCompletionQuestionDTO question,
+    public synchronized int addSentenceCompletionQuestion(
+            UC7SentenceCompletionQuestionDTO question,
             String expectedRevision)
             throws RemoteBusinessException {
-        throw notAvailable();
+        int chapterId = question == null ? 0 : question.getChapterId();
+        requirePositiveChapterId(chapterId);
+        int[] questionId = new int[1];
+        writeChapterChange(chapterId, expectedRevision, "sentence completion",
+                () -> questionId[0] = business.addSentenceCompletionQuestion(question));
+        return questionId[0];
     }
 
     @Override
-    public void updateSentenceCompletionQuestion(
-             UC7SentenceCompletionQuestionDTO question,
+    public synchronized void updateSentenceCompletionQuestion(
+            UC7SentenceCompletionQuestionDTO question,
             String expectedRevision)
             throws RemoteBusinessException {
-        throw notAvailable();
+        int chapterId = question == null ? 0 : question.getChapterId();
+        requirePositiveChapterId(chapterId);
+        requirePositiveQuestionId(question.getQuestionId());
+        writeChapterChange(chapterId, expectedRevision, "sentence completion",
+                () -> business.updateSentenceCompletionQuestion(question));
     }
 
     @Override
-    public void deleteSentenceCompletionQuestion(
-             int chapterId,
+    public synchronized void deleteSentenceCompletionQuestion(
+            int chapterId,
             int questionId,
             boolean confirmed,
             String expectedRevision)
             throws RemoteBusinessException {
-        throw notAvailable();
+        if (!confirmed) {
+            return;
+        }
+        requirePositiveChapterId(chapterId);
+        requirePositiveQuestionId(questionId);
+        writeChapterChange(chapterId, expectedRevision, "sentence completion",
+                () -> business.deleteSentenceCompletionQuestion(chapterId, questionId, true));
     }
 
     @Override
-    public boolean isTranslationEnabled(int chapterId)
+    public synchronized boolean isTranslationEnabled(int chapterId)
             throws RemoteBusinessException {
-        throw notAvailable();
+        return loadChapter(chapterId, () -> business.isTranslationEnabled(chapterId));
     }
 
     @Override
-    public List<UC8TranslationQuestionDTO> listTranslationQuestions(int chapterId)
+    public synchronized List<UC8TranslationQuestionDTO> listTranslationQuestions(int chapterId)
             throws RemoteBusinessException {
-        throw notAvailable();
+        return loadChapter(chapterId,
+                () -> new ArrayList<>(business.listTranslationQuestions(chapterId)));
     }
 
     @Override
-    public UC8TranslationQuestionDTO getTranslationQuestion(int questionId)
+    public synchronized UC8TranslationQuestionDTO getTranslationQuestion(int questionId)
             throws RemoteBusinessException {
-        throw notAvailable();
+        return loadQuestion(questionId, () -> business.getTranslationQuestion(questionId));
     }
 
     @Override
-    public int addTranslationQuestion(
-             UC8TranslationQuestionDTO question,
+    public synchronized int addTranslationQuestion(
+            UC8TranslationQuestionDTO question,
             String expectedRevision)
             throws RemoteBusinessException {
-        throw notAvailable();
+        int chapterId = question == null ? 0 : question.getChapterId();
+        requirePositiveChapterId(chapterId);
+        int[] questionId = new int[1];
+        writeChapterChange(chapterId, expectedRevision, "translation",
+                () -> questionId[0] = business.addTranslationQuestion(question));
+        return questionId[0];
     }
 
     @Override
-    public void updateTranslationQuestion(
-             UC8TranslationQuestionDTO question,
+    public synchronized void updateTranslationQuestion(
+            UC8TranslationQuestionDTO question,
             String expectedRevision)
             throws RemoteBusinessException {
-        throw notAvailable();
+        int chapterId = question == null ? 0 : question.getChapterId();
+        requirePositiveChapterId(chapterId);
+        requirePositiveQuestionId(question.getQuestionId());
+        writeChapterChange(chapterId, expectedRevision, "translation",
+                () -> business.updateTranslationQuestion(question));
     }
 
     @Override
-    public void deleteTranslationQuestion(
-             int chapterId,
+    public synchronized void deleteTranslationQuestion(
+            int chapterId,
             int questionId,
             boolean confirmed,
             String expectedRevision)
             throws RemoteBusinessException {
-        throw notAvailable();
+        if (!confirmed) {
+            return;
+        }
+        requirePositiveChapterId(chapterId);
+        requirePositiveQuestionId(questionId);
+        writeChapterChange(chapterId, expectedRevision, "translation",
+                () -> business.deleteTranslationQuestion(chapterId, questionId, true));
     }
 
     @Override
-    public boolean isPersianTypingEnabled(int chapterId)
+    public synchronized boolean isPersianTypingEnabled(int chapterId)
             throws RemoteBusinessException {
-        throw notAvailable();
+        return loadChapter(chapterId, () -> business.isPersianTypingEnabled(chapterId));
     }
 
     @Override
-    public List<UC9PersianTypingQuestionDTO> listPersianTypingQuestions(int chapterId)
+    public synchronized List<UC9PersianTypingQuestionDTO> listPersianTypingQuestions(int chapterId)
             throws RemoteBusinessException {
-        throw notAvailable();
+        return loadChapter(chapterId,
+                () -> new ArrayList<>(business.listPersianTypingQuestions(chapterId)));
     }
 
     @Override
-    public UC9PersianTypingQuestionDTO getPersianTypingQuestion(
-             int chapterId,
+    public synchronized UC9PersianTypingQuestionDTO getPersianTypingQuestion(
+            int chapterId,
             int questionId)
             throws RemoteBusinessException {
-        throw notAvailable();
+        requirePositiveQuestionId(questionId);
+        return loadChapter(chapterId,
+                () -> business.getPersianTypingQuestion(chapterId, questionId));
     }
 
     @Override
-    public int addPersianTypingQuestion(
-             UC9PersianTypingQuestionDTO question,
+    public synchronized int addPersianTypingQuestion(
+            UC9PersianTypingQuestionDTO question,
             String expectedRevision)
             throws RemoteBusinessException {
-        throw notAvailable();
+        int chapterId = question == null ? 0 : question.getChapterId();
+        requirePositiveChapterId(chapterId);
+        int[] questionId = new int[1];
+        writeChapterChange(chapterId, expectedRevision, "Persian typing",
+                () -> questionId[0] = business.addPersianTypingQuestion(question));
+        return questionId[0];
     }
 
     @Override
-    public void updatePersianTypingQuestion(
-             UC9PersianTypingQuestionDTO question,
+    public synchronized void updatePersianTypingQuestion(
+            UC9PersianTypingQuestionDTO question,
             String expectedRevision)
             throws RemoteBusinessException {
-        throw notAvailable();
+        int chapterId = question == null ? 0 : question.getChapterId();
+        requirePositiveChapterId(chapterId);
+        requirePositiveQuestionId(question.getQuestionId());
+        writeChapterChange(chapterId, expectedRevision, "Persian typing",
+                () -> business.updatePersianTypingQuestion(question));
     }
 
     @Override
-    public void deletePersianTypingQuestion(
-             int chapterId,
+    public synchronized void deletePersianTypingQuestion(
+            int chapterId,
             int questionId,
             boolean confirmed,
             String expectedRevision)
             throws RemoteBusinessException {
-        throw notAvailable();
+        if (!confirmed) {
+            return;
+        }
+        requirePositiveChapterId(chapterId);
+        requirePositiveQuestionId(questionId);
+        writeChapterChange(chapterId, expectedRevision, "Persian typing",
+                () -> business.deletePersianTypingQuestion(chapterId, questionId, true));
     }
 
     @Override
@@ -609,16 +675,39 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
                     "The chapter ID must be positive.");
         }
 
+        return readFromBusiness("chapter", chapterId, action);
+    }
+
+    private void requirePositiveQuestionId(int questionId) throws RemoteBusinessException {
+        if (questionId <= 0) {
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.VALIDATION,
+                    "A positive question ID is required.");
+        }
+    }
+
+    private <T> T loadQuestion(int questionId, Supplier<T> action)
+            throws RemoteBusinessException {
+        requirePositiveQuestionId(questionId);
+        T result = readFromBusiness("question", questionId, action);
+        if (result == null) {
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.BUSINESS,
+                    "The requested question is unavailable.");
+        }
+        return result;
+    }
+
+    private <T> T readFromBusiness(String subject, int id, Supplier<T> action)
+            throws RemoteBusinessException {
         try {
             return action.get();
         } catch (BusinessException failure) {
-            LOGGER.log(Level.FINE, "Chapter read rejected for ID " + chapterId, failure);
+            LOGGER.log(Level.FINE, subject + " read rejected for ID " + id, failure);
             throw new RemoteBusinessException(RemoteFailureTypeEnum.BUSINESS,
-                    "The requested chapter data is unavailable.");
+                    "The requested " + subject + " data is unavailable.");
         } catch (RuntimeException failure) {
-            LOGGER.log(Level.SEVERE, "Chapter read failed for ID " + chapterId, failure);
+            LOGGER.log(Level.SEVERE, subject + " read failed for ID " + id, failure);
             throw new RemoteBusinessException(RemoteFailureTypeEnum.SERVER,
-                    "The server could not read the requested chapter data.");
+                    "The server could not read the requested " + subject + " data.");
         }
     }
 
@@ -639,7 +728,7 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
         }
     }
 
-    private void requireGlossaryChapterId(int chapterId) throws RemoteBusinessException {
+    private void requirePositiveChapterId(int chapterId) throws RemoteBusinessException {
         if (chapterId <= 0) {
             throw new RemoteBusinessException(RemoteFailureTypeEnum.VALIDATION,
                     "A positive chapter ID is required.");
@@ -648,7 +737,7 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
 
     private void requireGlossaryEntryIds(int chapterId, int entryId)
             throws RemoteBusinessException {
-        requireGlossaryChapterId(chapterId);
+        requirePositiveChapterId(chapterId);
         if (entryId <= 0) {
             throw new RemoteBusinessException(RemoteFailureTypeEnum.VALIDATION,
                     "A positive glossary entry ID is required.");
