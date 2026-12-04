@@ -394,8 +394,7 @@ public class UC8MySQLTranslationDAO
             TransactionWork<T> work) throws SQLException {
 
         if (!connection.getAutoCommit()) {
-            throw new SQLException(
-                    "Another transaction is already active.");
+            return work.execute(); // The outer chapter transaction owns the commit.
         }
 
         connection.setAutoCommit(false);
@@ -411,7 +410,7 @@ public class UC8MySQLTranslationDAO
 
             return result;
 
-        } catch (SQLException | RuntimeException e) {
+        } catch (SQLException | RuntimeException | Error e) {
             failure = e;
 
             try {
