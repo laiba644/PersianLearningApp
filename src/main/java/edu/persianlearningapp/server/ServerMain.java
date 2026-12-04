@@ -33,7 +33,8 @@ public final class ServerMain {
                 (chapterId, title, revision) -> chapterBO.renameChapterIfCurrent(chapterId,
                         title, cleanTitle -> revisions.renameIfCurrent(chapterId, cleanTitle, revision)),
                 (chapterId, revision) -> chapterBO.deleteChapterIfCurrent(chapterId,
-                        () -> revisions.deleteIfCurrent(chapterId, revision)));
+                        () -> revisions.deleteIfCurrent(chapterId, revision)),
+                revisions::writeIfCurrent);
         Registry registry = LocateRegistry.createRegistry(registryPort);
         try {
             Remote stub = UnicastRemoteObject.exportObject(service, servicePort);

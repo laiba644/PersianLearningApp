@@ -18,6 +18,10 @@ public final class MySQLChapterRevisionDAO {
     private static final String DELETE_IF_CURRENT =
             "DELETE FROM chapters WHERE chapter_id = ? AND chapter_revision = ?";
 
+    private static final String ADVANCE_IF_CURRENT =
+            "UPDATE chapters SET chapter_revision = chapter_revision + 1 "
+            + "WHERE chapter_id = ? AND chapter_revision = ?";
+
     public String findRevision(int chapterId) {
         try {
             Connection connection = DatabaseConnection.open();
@@ -56,6 +60,70 @@ public final class MySQLChapterRevisionDAO {
             }
         } catch (SQLException failure) {
             throw new DataAccessException("Could not delete the chapter.", failure);
+        }
+    }
+
+    public boolean writeIfCurrent(int chapterId, long expectedRevision, Runnable write) {
+        try {
+            Connection connection = DatabaseConnection.open();
+            if (!connection.getAutoCommit()) {
+                throw new SQLException("The database connection already has a transaction.");
+            }
+            connection.setAutoCommit(false);
+
+            Throwable transactionFailure = null;
+            boolean resetAutoCommit = true;
+            try {
+                if (!advanceRevision(connection, chapterId, expectedRevision)) {
+                    connection.rollback();
+                    return false;
+                }
+                write.run();
+                connection.commit();
+                return true;
+            } catch (SQLException | RuntimeException | Error failure) {
+                transactionFailure = failure;
+                try {
+                    connection.rollback();
+                } catch (SQLException rollbackFailure) {
+                    resetAutoCommit = false;
+                    failure.addSuppressed(rollbackFailure);
+                    closeAfterFailure(connection, failure);
+                }
+                throw failure;
+            } finally {
+                if (resetAutoCommit) {
+                    try {
+                        connection.setAutoCommit(true);
+                    } catch (SQLException resetFailure) {
+                        closeAfterFailure(connection, resetFailure);
+                        if (transactionFailure != null) {
+                            transactionFailure.addSuppressed(resetFailure);
+                        } else {
+                            throw resetFailure;
+                        }
+                    }
+                }
+            }
+        } catch (SQLException failure) {
+            throw new DataAccessException("Could not save chapter changes.", failure);
+        }
+    }
+
+    private boolean advanceRevision(Connection connection, int chapterId, long expectedRevision)
+            throws SQLException {
+        try (PreparedStatement update = connection.prepareStatement(ADVANCE_IF_CURRENT)) {
+            update.setInt(1, chapterId);
+            update.setLong(2, expectedRevision);
+            return update.executeUpdate() == 1;
+        }
+    }
+
+    private void closeAfterFailure(Connection connection, Throwable failure) {
+        try {
+            connection.close();
+        } catch (SQLException closeFailure) {
+            failure.addSuppressed(closeFailure);
         }
     }
 }

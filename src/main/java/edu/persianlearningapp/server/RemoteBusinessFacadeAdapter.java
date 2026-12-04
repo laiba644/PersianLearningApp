@@ -37,14 +37,16 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
     private final IntFunction<String> chapterRevisionLookup;
     private final ChapterRenamer chapterRenamer;
     private final ChapterDeleter chapterDeleter;
+    private final ChapterWrite chapterWrite;
 
     RemoteBusinessFacadeAdapter(IBusinessFacade business,
             IntFunction<String> chapterRevisionLookup, ChapterRenamer chapterRenamer,
-            ChapterDeleter chapterDeleter) {
+            ChapterDeleter chapterDeleter, ChapterWrite chapterWrite) {
         this.business = Objects.requireNonNull(business, "business");
         this.chapterRevisionLookup = Objects.requireNonNull(chapterRevisionLookup, "chapterRevisionLookup");
         this.chapterRenamer = Objects.requireNonNull(chapterRenamer, "chapterRenamer");
         this.chapterDeleter = Objects.requireNonNull(chapterDeleter, "chapterDeleter");
+        this.chapterWrite = Objects.requireNonNull(chapterWrite, "chapterWrite");
     }
 
     @Override
@@ -52,8 +54,9 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
         return ContractVersion.CURRENT;
     }
 
+    // Serialize database calls while the server uses one shared JDBC connection.
     @Override
-    public List<UC1ChapterDTO> listChapters() throws RemoteBusinessException {
+    public synchronized List<UC1ChapterDTO> listChapters() throws RemoteBusinessException {
         try {
             return new ArrayList<>(business.listChapters());
         } catch (BusinessException failure) {
@@ -70,13 +73,13 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
     // Remaining operations will be connected as their server flows are implemented.
 
     @Override
-    public String getChapterRevision(int chapterId)
+    public synchronized String getChapterRevision(int chapterId)
             throws RemoteBusinessException {
         return loadChapter(chapterId, () -> chapterRevisionLookup.apply(chapterId));
     }
 
     @Override
-    public int createChapter(String title)
+    public synchronized int createChapter(String title)
             throws RemoteBusinessException {
         if (title == null || title.trim().isEmpty()) {
             throw new RemoteBusinessException(RemoteFailureTypeEnum.VALIDATION,
@@ -97,13 +100,13 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
     }
 
     @Override
-    public UC1ChapterDTO getChapter(int chapterId)
+    public synchronized UC1ChapterDTO getChapter(int chapterId)
             throws RemoteBusinessException {
         return loadChapter(chapterId, () -> business.getChapter(chapterId));
     }
 
     @Override
-    public void renameChapter(int chapterId, String title, String expectedRevision)
+    public synchronized void renameChapter(int chapterId, String title, String expectedRevision)
             throws RemoteBusinessException {
         if (chapterId <= 0 || title == null || title.trim().isEmpty()) {
             throw new RemoteBusinessException(RemoteFailureTypeEnum.VALIDATION,
@@ -131,7 +134,7 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
     }
 
     @Override
-    public void deleteChapter(int chapterId, boolean confirmed, String expectedRevision)
+    public synchronized void deleteChapter(int chapterId, boolean confirmed, String expectedRevision)
             throws RemoteBusinessException {
         if (chapterId <= 0) {
             throw new RemoteBusinessException(RemoteFailureTypeEnum.VALIDATION,
@@ -162,29 +165,51 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
     }
 
     @Override
-    public List<UC2ChapterComponentDTO> getStructure(int chapterId)
+    public synchronized List<UC2ChapterComponentDTO> getStructure(int chapterId)
             throws RemoteBusinessException {
         return loadChapter(chapterId, () -> new ArrayList<>(business.getStructure(chapterId)));
     }
 
     @Override
-    public void saveStructure(
+    public synchronized void saveStructure(
             int chapterId,
             List<UC2ChapterComponentDTO> components,
             String expectedRevision)
             throws RemoteBusinessException {
-        throw notAvailable();
+        if (chapterId <= 0 || components == null) {
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.VALIDATION,
+                    "A positive chapter ID and component list are required.");
+        }
+        long revision = parseRevision(expectedRevision);
+        boolean saved;
+        try {
+            saved = chapterWrite.run(chapterId, revision,
+                    () -> business.saveStructure(chapterId, components));
+        } catch (BusinessException failure) {
+            LOGGER.log(Level.FINE, "Structure save rejected for chapter " + chapterId, failure);
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.BUSINESS,
+                    "The structure could not be saved. Check the component types and order.");
+        } catch (RuntimeException failure) {
+            LOGGER.log(Level.SEVERE, "Structure save failed for chapter " + chapterId, failure);
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.SERVER,
+                    "The server could not save the chapter structure.");
+        }
+
+        if (!saved) {
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.CONFLICT,
+                    "The chapter changed after it was loaded. Reload it and try again.");
+        }
     }
 
     @Override
-    public List<UC2ChapterComponentDTO> listConfiguredComponents(int chapterId)
+    public synchronized List<UC2ChapterComponentDTO> listConfiguredComponents(int chapterId)
             throws RemoteBusinessException {
         return loadChapter(chapterId,
                 () -> new ArrayList<>(business.listConfiguredComponents(chapterId)));
     }
 
     @Override
-    public UC3ComponentContentDTO getContent(int chapterId, int componentId)
+    public synchronized UC3ComponentContentDTO getContent(int chapterId, int componentId)
             throws RemoteBusinessException {
         if (componentId <= 0) {
             throw new RemoteBusinessException(RemoteFailureTypeEnum.VALIDATION,
@@ -243,13 +268,13 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
     }
 
     @Override
-    public List<UC4GlossaryEntryDTO> listForAdmin(int chapterId)
+    public synchronized List<UC4GlossaryEntryDTO> listForAdmin(int chapterId)
             throws RemoteBusinessException {
         return loadChapter(chapterId, () -> new ArrayList<>(business.listForAdmin(chapterId)));
     }
 
     @Override
-    public List<UC4GlossaryEntryDTO> listForLearner(int chapterId, LearningMode mode)
+    public synchronized List<UC4GlossaryEntryDTO> listForLearner(int chapterId, LearningMode mode)
             throws RemoteBusinessException {
         if (mode == null) {
             throw new RemoteBusinessException(RemoteFailureTypeEnum.VALIDATION,
@@ -503,7 +528,7 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
     }
 
     @Override
-    public UC10ChapterReadingDTO readChapter(int chapterId)
+    public synchronized UC10ChapterReadingDTO readChapter(int chapterId)
             throws RemoteBusinessException {
         return loadChapter(chapterId, () -> business.readChapter(chapterId));
     }
@@ -571,6 +596,11 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
     @FunctionalInterface
     interface ChapterDeleter {
         boolean delete(int chapterId, long expectedRevision);
+    }
+
+    @FunctionalInterface
+    interface ChapterWrite {
+        boolean run(int chapterId, long expectedRevision, Runnable write);
     }
 
     private RemoteBusinessException notAvailable() {
