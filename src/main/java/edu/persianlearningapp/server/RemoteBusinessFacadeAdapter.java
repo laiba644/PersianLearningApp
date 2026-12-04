@@ -180,25 +180,8 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
             throw new RemoteBusinessException(RemoteFailureTypeEnum.VALIDATION,
                     "A positive chapter ID and component list are required.");
         }
-        long revision = parseRevision(expectedRevision);
-        boolean saved;
-        try {
-            saved = chapterWrite.run(chapterId, revision,
-                    () -> business.saveStructure(chapterId, components));
-        } catch (BusinessException failure) {
-            LOGGER.log(Level.FINE, "Structure save rejected for chapter " + chapterId, failure);
-            throw new RemoteBusinessException(RemoteFailureTypeEnum.BUSINESS,
-                    "The structure could not be saved. Check the component types and order.");
-        } catch (RuntimeException failure) {
-            LOGGER.log(Level.SEVERE, "Structure save failed for chapter " + chapterId, failure);
-            throw new RemoteBusinessException(RemoteFailureTypeEnum.SERVER,
-                    "The server could not save the chapter structure.");
-        }
-
-        if (!saved) {
-            throw new RemoteBusinessException(RemoteFailureTypeEnum.CONFLICT,
-                    "The chapter changed after it was loaded. Reload it and try again.");
-        }
+        writeChapterChange(chapterId, expectedRevision, "chapter structure",
+                () -> business.saveStructure(chapterId, components));
     }
 
     @Override
@@ -220,20 +203,24 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
     }
 
     @Override
-    public void saveContent(
+    public synchronized void saveContent(
             int chapterId,
             int componentId,
             String persian,
             String urdu,
             String expectedRevision)
             throws RemoteBusinessException {
-        throw notAvailable();
+        requireComponentIds(chapterId, componentId);
+        writeChapterChange(chapterId, expectedRevision, "component content",
+                () -> business.saveContent(chapterId, componentId, persian, urdu));
     }
 
     @Override
-    public void removeContent(int chapterId, int componentId, String expectedRevision)
+    public synchronized void removeContent(int chapterId, int componentId, String expectedRevision)
             throws RemoteBusinessException {
-        throw notAvailable();
+        requireComponentIds(chapterId, componentId);
+        writeChapterChange(chapterId, expectedRevision, "component content",
+                () -> business.removeContent(chapterId, componentId));
     }
 
     @Override
@@ -572,6 +559,36 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
             LOGGER.log(Level.SEVERE, "Chapter read failed for ID " + chapterId, failure);
             throw new RemoteBusinessException(RemoteFailureTypeEnum.SERVER,
                     "The server could not read the requested chapter data.");
+        }
+    }
+
+    private void requireComponentIds(int chapterId, int componentId)
+            throws RemoteBusinessException {
+        if (chapterId <= 0 || componentId <= 0) {
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.VALIDATION,
+                    "Positive chapter and component IDs are required.");
+        }
+    }
+
+    private void writeChapterChange(int chapterId, String expectedRevision,
+            String subject, Runnable write) throws RemoteBusinessException {
+        long revision = parseRevision(expectedRevision);
+        boolean saved;
+        try {
+            saved = chapterWrite.run(chapterId, revision, write);
+        } catch (BusinessException failure) {
+            LOGGER.log(Level.FINE, subject + " change rejected for chapter " + chapterId, failure);
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.BUSINESS,
+                    "The " + subject + " change was rejected. Check the input and try again.");
+        } catch (RuntimeException failure) {
+            LOGGER.log(Level.SEVERE, subject + " change failed for chapter " + chapterId, failure);
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.SERVER,
+                    "The server could not complete the " + subject + " change.");
+        }
+
+        if (!saved) {
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.CONFLICT,
+                    "The chapter changed after it was loaded. Reload it and try again.");
         }
     }
 
