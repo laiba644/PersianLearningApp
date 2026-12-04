@@ -69,7 +69,22 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
     @Override
     public int createChapter(String title)
             throws RemoteBusinessException {
-        throw notAvailable();
+        if (title == null || title.trim().isEmpty()) {
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.VALIDATION,
+                    "A chapter title is required.");
+        }
+
+        try {
+            return business.createChapter(title);
+        } catch (BusinessException failure) {
+            LOGGER.log(Level.FINE, "Chapter creation rejected by a business rule", failure);
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.BUSINESS,
+                    "The chapter could not be created. Check the title and try again.");
+        } catch (RuntimeException failure) {
+            LOGGER.log(Level.SEVERE, "Chapter creation failed", failure);
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.SERVER,
+                    "The server could not create the chapter.");
+        }
     }
 
     @Override
