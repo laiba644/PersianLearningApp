@@ -1,6 +1,8 @@
 package edu.persianlearningapp.server;
 
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.IntFunction;
@@ -288,11 +290,16 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
     }
 
     @Override
-    public void saveExerciseConfiguration(
-             ExerciseConfigurationDTO configuration,
+    public synchronized void saveExerciseConfiguration(
+            ExerciseConfigurationDTO configuration,
             String expectedRevision)
             throws RemoteBusinessException {
-        throw notAvailable();
+        if (configuration == null || configuration.getChapterId() <= 0) {
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.VALIDATION,
+                    "Exercise settings with a positive chapter ID are required.");
+        }
+        writeChapterChange(configuration.getChapterId(), expectedRevision, "exercise settings",
+                () -> business.saveExerciseConfiguration(configuration));
     }
 
     @Override
@@ -302,12 +309,32 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
     }
 
     @Override
-    public void saveQuestionOrder(
+    public synchronized void saveQuestionOrder(
             int chapterId,
             List<Integer> questionIds,
             String expectedRevision)
             throws RemoteBusinessException {
-        throw notAvailable();
+        if (chapterId <= 0 || questionIds == null) {
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.VALIDATION,
+                    "A positive chapter ID and question order are required.");
+        }
+        List<Integer> newOrder = new ArrayList<>(questionIds);
+        Set<Integer> requestedIds = new HashSet<>();
+        for (Integer id : newOrder) {
+            if (id == null || id <= 0 || !requestedIds.add(id)) {
+                throw new RemoteBusinessException(RemoteFailureTypeEnum.VALIDATION,
+                        "Question IDs must be positive and may appear only once.");
+            }
+        }
+        writeChapterChange(chapterId, expectedRevision, "question order",
+                () -> {
+                    List<Integer> savedIds = business.getQuestionOrder(chapterId);
+                    if (newOrder.size() != savedIds.size()
+                            || !requestedIds.equals(new HashSet<>(savedIds))) {
+                        throw new BusinessException("The order must include only this chapter's questions.");
+                    }
+                    business.saveQuestionOrder(chapterId, newOrder);
+                });
     }
 
     @Override
