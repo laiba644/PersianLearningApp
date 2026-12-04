@@ -338,9 +338,13 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
     }
 
     @Override
-    public int createMCQ(UC5MultipleChoiceQuestionDTO question, String expectedRevision)
+    public synchronized int createMCQ(UC5MultipleChoiceQuestionDTO question, String expectedRevision)
             throws RemoteBusinessException {
-        throw notAvailable();
+        int chapterId = requireMcqChapterId(question);
+        int[] createdId = new int[1];
+        writeChapterChange(chapterId, expectedRevision, "MCQ",
+                () -> createdId[0] = business.createMCQ(question));
+        return createdId[0];
     }
 
     @Override
@@ -360,19 +364,33 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
     }
 
     @Override
-    public void updateMCQ(UC5MultipleChoiceQuestionDTO question, String expectedRevision)
+    public synchronized void updateMCQ(UC5MultipleChoiceQuestionDTO question, String expectedRevision)
             throws RemoteBusinessException {
-        throw notAvailable();
+        int chapterId = requireMcqChapterId(question);
+        if (question.getQuestionId() <= 0) {
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.VALIDATION,
+                    "A positive question ID is required.");
+        }
+        writeChapterChange(chapterId, expectedRevision, "MCQ",
+                () -> business.updateMCQ(question));
     }
 
     @Override
-    public void deleteMCQ(
+    public synchronized void deleteMCQ(
             int chapterId,
             int questionId,
             boolean confirmed,
             String expectedRevision)
             throws RemoteBusinessException {
-        throw notAvailable();
+        if (!confirmed) {
+            return;
+        }
+        if (chapterId <= 0 || questionId <= 0) {
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.VALIDATION,
+                    "Positive chapter and question IDs are required.");
+        }
+        writeChapterChange(chapterId, expectedRevision, "MCQ",
+                () -> business.deleteMCQ(chapterId, questionId, true));
     }
 
     @Override
@@ -602,6 +620,15 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
             throw new RemoteBusinessException(RemoteFailureTypeEnum.SERVER,
                     "The server could not read the requested chapter data.");
         }
+    }
+
+    private int requireMcqChapterId(UC5MultipleChoiceQuestionDTO question)
+            throws RemoteBusinessException {
+        if (question == null || question.getChapterId() <= 0) {
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.VALIDATION,
+                    "An MCQ with a positive chapter ID is required.");
+        }
+        return question.getChapterId();
     }
 
     private void requireComponentIds(int chapterId, int componentId)
