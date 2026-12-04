@@ -3,6 +3,7 @@ package edu.persianlearningapp.server;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -74,7 +75,7 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
     @Override
     public UC1ChapterDTO getChapter(int chapterId)
             throws RemoteBusinessException {
-        throw notAvailable();
+        return loadChapter(chapterId, () -> business.getChapter(chapterId));
     }
 
     @Override
@@ -423,7 +424,7 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
     @Override
     public UC10ChapterReadingDTO readChapter(int chapterId)
             throws RemoteBusinessException {
-        throw notAvailable();
+        return loadChapter(chapterId, () -> business.readChapter(chapterId));
     }
 
     @Override
@@ -436,6 +437,33 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
     public UC12ResultsDTO submitExercise(ExerciseSubmissionDTO submission)
             throws RemoteBusinessException {
         throw notAvailable();
+    }
+
+    private <T> T loadChapter(int chapterId, Supplier<T> action)
+            throws RemoteBusinessException {
+        if (chapterId <= 0) {
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.VALIDATION,
+                    "The chapter ID must be positive.");
+        }
+
+        T result;
+        try {
+            result = action.get();
+        } catch (BusinessException failure) {
+            LOGGER.log(Level.FINE, "Chapter read rejected for ID " + chapterId, failure);
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.BUSINESS,
+                    "The requested chapter is unavailable.");
+        } catch (RuntimeException failure) {
+            LOGGER.log(Level.SEVERE, "Chapter read failed for ID " + chapterId, failure);
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.SERVER,
+                    "The server could not read the requested chapter.");
+        }
+
+        if (result == null) {
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.BUSINESS,
+                    "The requested chapter is unavailable.");
+        }
+        return result;
     }
 
     private RemoteBusinessException notAvailable() {
