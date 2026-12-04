@@ -4,7 +4,9 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
 import java.util.function.IntFunction;
 import java.util.function.Supplier;
 import java.util.logging.Level;
@@ -12,12 +14,17 @@ import java.util.logging.Logger;
 
 import edu.persianlearningapp.business.BusinessException;
 import edu.persianlearningapp.business.IBusinessFacade;
+import edu.persianlearningapp.business.IExerciseDTOMapper;
+import edu.persianlearningapp.business.IUC11ExerciseAttemptBO;
+import edu.persianlearningapp.business.IUC12ResultsBO;
+import edu.persianlearningapp.server.business.ExerciseSessionRegistry;
 import edu.persianlearningapp.shared.ContractVersion;
 import edu.persianlearningapp.shared.RemoteBusinessException;
 import edu.persianlearningapp.shared.RemoteBusinessFacade;
 import edu.persianlearningapp.shared.RemoteFailureTypeEnum;
 import edu.persianlearningapp.shared.DTO.ExerciseConfigurationDTO;
 import edu.persianlearningapp.shared.DTO.ExercisePresentationDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseResponseDTO;
 import edu.persianlearningapp.shared.DTO.ExerciseSubmissionDTO;
 import edu.persianlearningapp.shared.DTO.LearningMode;
 import edu.persianlearningapp.shared.DTO.UC10ChapterReadingDTO;
@@ -40,15 +47,23 @@ final class BusinessFacadeRmiService implements RemoteBusinessFacade {
     private final ChapterRenamer chapterRenamer;
     private final ChapterDeleter chapterDeleter;
     private final ChapterWrite chapterWrite;
+    private final IExerciseDTOMapper exerciseMapper;
+    private final ExerciseSessionRegistry exerciseSessions;
+    private final IUC12ResultsBO exerciseResults;
 
     BusinessFacadeRmiService(IBusinessFacade business,
             IntFunction<String> chapterRevisionLookup, ChapterRenamer chapterRenamer,
-            ChapterDeleter chapterDeleter, ChapterWrite chapterWrite) {
+            ChapterDeleter chapterDeleter, ChapterWrite chapterWrite,
+            IExerciseDTOMapper exerciseMapper, ExerciseSessionRegistry exerciseSessions,
+            IUC12ResultsBO exerciseResults) {
         this.business = Objects.requireNonNull(business, "business");
         this.chapterRevisionLookup = Objects.requireNonNull(chapterRevisionLookup, "chapterRevisionLookup");
         this.chapterRenamer = Objects.requireNonNull(chapterRenamer, "chapterRenamer");
         this.chapterDeleter = Objects.requireNonNull(chapterDeleter, "chapterDeleter");
         this.chapterWrite = Objects.requireNonNull(chapterWrite, "chapterWrite");
+        this.exerciseMapper = Objects.requireNonNull(exerciseMapper, "exerciseMapper");
+        this.exerciseSessions = Objects.requireNonNull(exerciseSessions, "exerciseSessions");
+        this.exerciseResults = Objects.requireNonNull(exerciseResults, "exerciseResults");
     }
 
     @Override
@@ -71,8 +86,6 @@ final class BusinessFacadeRmiService implements RemoteBusinessFacade {
                     "The server could not load chapters.");
         }
     }
-
-    // Remaining operations will be connected as their server flows are implemented.
 
     @Override
     public synchronized String getChapterRevision(int chapterId)
@@ -647,15 +660,89 @@ final class BusinessFacadeRmiService implements RemoteBusinessFacade {
     }
 
     @Override
-    public ExercisePresentationDTO startExercise(int chapterId)
+    public synchronized ExercisePresentationDTO startExercise(int chapterId)
             throws RemoteBusinessException {
-        throw notAvailable();
+        requirePositiveChapterId(chapterId);
+        String revision = getChapterRevision(chapterId);
+        UC1ChapterDTO chapter = getChapter(chapterId);
+        try {
+            IUC11ExerciseAttemptBO attempt = business.startExercise(chapterId);
+            if (attempt == null || attempt.getChapterId() != chapterId) {
+                throw new IllegalStateException("The exercise attempt does not match the chapter.");
+            }
+            ExercisePresentationDTO presentation = exerciseMapper.toPresentation(
+                    UUID.randomUUID().toString(), chapterId, chapter.getTitle(), attempt.getQuestions());
+            if (!revision.equals(getChapterRevision(chapterId))) {
+                throw new RemoteBusinessException(RemoteFailureTypeEnum.CONFLICT,
+                        "The chapter changed while the exercise was loading. Start again.");
+            }
+            exerciseSessions.register(presentation, attempt, revision);
+            return presentation;
+        } catch (BusinessException failure) {
+            LOGGER.log(Level.FINE, "Exercise start rejected for chapter " + chapterId);
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.BUSINESS,
+                    "This chapter does not have an exercise that can be started.");
+        } catch (RuntimeException failure) {
+            LOGGER.log(Level.WARNING, "Could not start an exercise for chapter " + chapterId);
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.SERVER,
+                    "The server could not start the exercise.");
+        }
     }
 
     @Override
-    public UC12ResultsDTO submitExercise(ExerciseSubmissionDTO submission)
+    public synchronized UC12ResultsDTO submitExercise(ExerciseSubmissionDTO submission)
             throws RemoteBusinessException {
-        throw notAvailable();
+        if (submission == null || submission.getExerciseId() == null
+                || submission.getExerciseId().trim().isEmpty() || !submission.isConfirmed()) {
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.VALIDATION,
+                    "A confirmed exercise submission is required.");
+        }
+        int chapterId = submission.getChapterId();
+        requirePositiveChapterId(chapterId);
+
+        try {
+            ExerciseSessionRegistry.Session session = exerciseSessions.findOpen(submission.getExerciseId());
+            if (session == null) {
+                throw unavailableExerciseSession();
+            }
+            if (session.getPresentation().getChapterId() != chapterId) {
+                throw new RemoteBusinessException(RemoteFailureTypeEnum.VALIDATION,
+                        "The exercise does not belong to the submitted chapter.");
+            }
+            if (!session.getChapterRevision().equals(chapterRevisionLookup.apply(chapterId))) {
+                throw new RemoteBusinessException(RemoteFailureTypeEnum.CONFLICT,
+                        "The chapter changed after the exercise started. Start a new exercise.");
+            }
+
+            Map<Integer, ExerciseResponseDTO> responses;
+            try {
+                responses = exerciseMapper.toResponses(session.getPresentation(), submission);
+            } catch (BusinessException | IllegalArgumentException failure) {
+                throw new RemoteBusinessException(RemoteFailureTypeEnum.VALIDATION,
+                        "The submitted answers do not match this exercise.");
+            }
+
+            // Claim after validation so a learner can correct an invalid submission.
+            if (!exerciseSessions.claim(session)) {
+                throw unavailableExerciseSession();
+            }
+            IUC11ExerciseAttemptBO attempt = session.getAttempt();
+            for (Map.Entry<Integer, ExerciseResponseDTO> response : responses.entrySet()) {
+                attempt.saveResponse(response.getKey(), response.getValue());
+            }
+            attempt.requestSubmission();
+            UC12ResultsDTO result = exerciseResults.prepareResults(attempt.confirmSubmission());
+            return Objects.requireNonNull(result, "exercise result");
+        } catch (RuntimeException failure) {
+            LOGGER.log(Level.WARNING, "Could not submit an exercise for chapter " + chapterId);
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.SERVER,
+                    "The server could not complete the submission. Start a new exercise if needed.");
+        }
+    }
+
+    private RemoteBusinessException unavailableExerciseSession() {
+        return new RemoteBusinessException(RemoteFailureTypeEnum.CONFLICT,
+                "This exercise has expired or was already submitted. Start a new exercise.");
     }
 
     private <T> T loadChapter(int chapterId, Supplier<T> action)
@@ -794,8 +881,4 @@ final class BusinessFacadeRmiService implements RemoteBusinessFacade {
         boolean run(int chapterId, long expectedRevision, Runnable write);
     }
 
-    private RemoteBusinessException notAvailable() {
-        return new RemoteBusinessException(RemoteFailureTypeEnum.SERVER,
-                "This operation is not available on the server yet.");
-    }
 }

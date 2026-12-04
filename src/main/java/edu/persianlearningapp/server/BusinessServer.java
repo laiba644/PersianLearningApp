@@ -7,11 +7,14 @@ import java.rmi.server.UnicastRemoteObject;
 import java.rmi.Remote;
 
 import edu.persianlearningapp.business.BusinessFacade;
+import edu.persianlearningapp.business.ExerciseDTOMapper;
 import edu.persianlearningapp.business.UC1ChapterBO;
+import edu.persianlearningapp.business.UC12ResultsBO;
 import edu.persianlearningapp.dao.IDALFacade;
 import edu.persianlearningapp.dao.mysql.MySQLChapterRevisionDAO;
 import edu.persianlearningapp.dao.mysql.MySQLDAOFactory;
 import edu.persianlearningapp.observer.LearningEventSource;
+import edu.persianlearningapp.server.business.ExerciseSessionRegistry;
 
 public final class BusinessServer {
     private BusinessServer() {
@@ -34,7 +37,8 @@ public final class BusinessServer {
                         title, cleanTitle -> revisions.renameIfCurrent(chapterId, cleanTitle, revision)),
                 (chapterId, revision) -> chapterBO.deleteChapterIfCurrent(chapterId,
                         () -> revisions.deleteIfCurrent(chapterId, revision)),
-                revisions::writeIfCurrent);
+                revisions::writeIfCurrent, new ExerciseDTOMapper(), new ExerciseSessionRegistry(),
+                new UC12ResultsBO());
         Registry registry = LocateRegistry.createRegistry(registryPort);
         try {
             Remote stub = UnicastRemoteObject.exportObject(service, servicePort);
