@@ -1,6 +1,7 @@
 package edu.persianlearningapp.business;
 
 import java.util.List;
+import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 
 import edu.persianlearningapp.DTO.LearningEventDTO;
@@ -70,11 +71,18 @@ public class UC1ChapterBO implements IUC1ChapterBO {
         if (!confirmed) {
             return;
         }
-        boolean deleted = dal.deleteById(chapterId);
-        if (!deleted) {
+        if (!deleteChapterIfCurrent(chapterId, () -> dal.deleteById(chapterId))) {
             throw new BusinessException("باب موجود نہیں ہے۔ شناخت: " + chapterId);
         }
+    }
+
+    public boolean deleteChapterIfCurrent(int chapterId, BooleanSupplier deleteChapter) {
+        requirePositiveId(chapterId);
+        if (!deleteChapter.getAsBoolean()) {
+            return false;
+        }
         events.publish(new LearningEventDTO("CHAPTER_DELETED", chapterId));
+        return true;
     }
 
     private void requireUniqueTitle(String title, int excludedChapterId) {

@@ -15,6 +15,9 @@ public final class MySQLChapterRevisionDAO {
             "UPDATE chapters SET title = ?, chapter_revision = chapter_revision + 1 "
             + "WHERE chapter_id = ? AND chapter_revision = ?";
 
+    private static final String DELETE_IF_CURRENT =
+            "DELETE FROM chapters WHERE chapter_id = ? AND chapter_revision = ?";
+
     public String findRevision(int chapterId) {
         try {
             Connection connection = DatabaseConnection.open();
@@ -40,6 +43,19 @@ public final class MySQLChapterRevisionDAO {
             }
         } catch (SQLException failure) {
             throw new DataAccessException("Could not rename the chapter.", failure);
+        }
+    }
+
+    public boolean deleteIfCurrent(int chapterId, long expectedRevision) {
+        try {
+            Connection connection = DatabaseConnection.open();
+            try (PreparedStatement delete = connection.prepareStatement(DELETE_IF_CURRENT)) {
+                delete.setInt(1, chapterId);
+                delete.setLong(2, expectedRevision);
+                return delete.executeUpdate() == 1;
+            }
+        } catch (SQLException failure) {
+            throw new DataAccessException("Could not delete the chapter.", failure);
         }
     }
 }

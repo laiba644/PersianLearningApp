@@ -36,12 +36,15 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
     private final IBusinessFacade business;
     private final IntFunction<String> chapterRevisionLookup;
     private final ChapterRenamer chapterRenamer;
+    private final ChapterDeleter chapterDeleter;
 
     RemoteBusinessFacadeAdapter(IBusinessFacade business,
-            IntFunction<String> chapterRevisionLookup, ChapterRenamer chapterRenamer) {
+            IntFunction<String> chapterRevisionLookup, ChapterRenamer chapterRenamer,
+            ChapterDeleter chapterDeleter) {
         this.business = Objects.requireNonNull(business, "business");
         this.chapterRevisionLookup = Objects.requireNonNull(chapterRevisionLookup, "chapterRevisionLookup");
         this.chapterRenamer = Objects.requireNonNull(chapterRenamer, "chapterRenamer");
+        this.chapterDeleter = Objects.requireNonNull(chapterDeleter, "chapterDeleter");
     }
 
     @Override
@@ -130,7 +133,32 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
     @Override
     public void deleteChapter(int chapterId, boolean confirmed, String expectedRevision)
             throws RemoteBusinessException {
-        throw notAvailable();
+        if (chapterId <= 0) {
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.VALIDATION,
+                    "A positive chapter ID is required.");
+        }
+        if (!confirmed) {
+            return;
+        }
+        long revision = parseRevision(expectedRevision);
+
+        boolean deleted;
+        try {
+            deleted = chapterDeleter.delete(chapterId, revision);
+        } catch (BusinessException failure) {
+            LOGGER.log(Level.FINE, "Chapter deletion rejected for ID " + chapterId, failure);
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.BUSINESS,
+                    "The chapter could not be deleted.");
+        } catch (RuntimeException failure) {
+            LOGGER.log(Level.SEVERE, "Chapter deletion failed for ID " + chapterId, failure);
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.SERVER,
+                    "The server could not delete the chapter.");
+        }
+
+        if (!deleted) {
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.CONFLICT,
+                    "The chapter changed or was deleted. Reload the chapter list and try again.");
+        }
     }
 
     @Override
@@ -525,6 +553,11 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
     @FunctionalInterface
     interface ChapterRenamer {
         boolean rename(int chapterId, String title, long expectedRevision);
+    }
+
+    @FunctionalInterface
+    interface ChapterDeleter {
+        boolean delete(int chapterId, long expectedRevision);
     }
 
     private RemoteBusinessException notAvailable() {

@@ -1,12 +1,13 @@
 package edu.persianlearningapp.server;
 
 import java.rmi.NoSuchObjectException;
-import java.rmi.Remote;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
+import java.rmi.Remote;
 
 import edu.persianlearningapp.business.BusinessFacade;
+import edu.persianlearningapp.business.UC1ChapterBO;
 import edu.persianlearningapp.dao.IDALFacade;
 import edu.persianlearningapp.dao.mysql.MySQLChapterRevisionDAO;
 import edu.persianlearningapp.dao.mysql.MySQLDAOFactory;
@@ -24,11 +25,15 @@ public final class ServerMain {
         System.setProperty("java.rmi.server.hostname", host);
 
         IDALFacade dal = new MySQLDAOFactory().createDALFacade();
+        LearningEventSource events = new LearningEventSource();
         MySQLChapterRevisionDAO revisions = new MySQLChapterRevisionDAO();
+        UC1ChapterBO chapterBO = new UC1ChapterBO(dal, events);
         RemoteBusinessFacadeAdapter service = new RemoteBusinessFacadeAdapter(
-                new BusinessFacade(dal, new LearningEventSource()),
-                revisions::findRevision);
-
+                new BusinessFacade(dal, events), revisions::findRevision,
+                (chapterId, title, revision) -> chapterBO.renameChapterIfCurrent(chapterId,
+                        title, cleanTitle -> revisions.renameIfCurrent(chapterId, cleanTitle, revision)),
+                (chapterId, revision) -> chapterBO.deleteChapterIfCurrent(chapterId,
+                        () -> revisions.deleteIfCurrent(chapterId, revision)));
         Registry registry = LocateRegistry.createRegistry(registryPort);
         try {
             Remote stub = UnicastRemoteObject.exportObject(service, servicePort);
@@ -59,7 +64,6 @@ public final class ServerMain {
         } catch (NumberFormatException failure) {
             throw new IllegalArgumentException(name + " must be a valid TCP port.", failure);
         }
-
         if (port < 1 || port > 65535) {
             throw new IllegalArgumentException(name + " must be between 1 and 65535.");
         }
