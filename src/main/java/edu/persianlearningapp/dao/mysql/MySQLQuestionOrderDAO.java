@@ -1,4 +1,5 @@
 package edu.persianlearningapp.dao.mysql;
+
 import edu.persianlearningapp.dao.DataAccessException;
 import edu.persianlearningapp.dao.IQuestionOrderDAO;
 import java.sql.Connection;
@@ -14,6 +15,7 @@ public class MySQLQuestionOrderDAO implements IQuestionOrderDAO {
     private static final String LOCK_CHAPTER = "SELECT chapter_id FROM chapters WHERE chapter_id = ? FOR UPDATE";
     private static final String LOCK_QUESTIONS = "SELECT question_id, display_order FROM exercise_questions WHERE chapter_id = ? ORDER BY display_order FOR UPDATE";
     private static final String UPDATE_ORDER = "UPDATE exercise_questions SET display_order = ? WHERE question_id = ? AND chapter_id = ?";
+
     @Override
     public List<Integer> findQuestionIdsInOrder(int chapterId) {
         try {
@@ -32,6 +34,7 @@ public class MySQLQuestionOrderDAO implements IQuestionOrderDAO {
             throw new DataAccessException("Could not load question order.", e);
         }
     }
+
     @Override
     public void saveQuestionOrder(int chapterId, List<Integer> questionIds) {
         if (questionIds == null) {
@@ -40,52 +43,60 @@ public class MySQLQuestionOrderDAO implements IQuestionOrderDAO {
         List<Integer> newOrder = new ArrayList<Integer>(questionIds);
         try {
             Connection connection = DatabaseConnection.open();
-            if (!connection.getAutoCommit()) {
-                throw new SQLException("Another transaction is already active.");
+            if (connection.getAutoCommit()) {
+                saveInOwnTransaction(connection, chapterId, newOrder);
+            } else {
+                // The caller owns this transaction and must commit or roll back.
+                replaceOrder(connection, chapterId, newOrder);
             }
-            connection.setAutoCommit(false);
-            boolean transactionFinished = false;
-            Throwable failure = null;
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not save question order: " + e.getMessage(), e);
+        }
+    }
+
+    private void saveInOwnTransaction(Connection connection, int chapterId, List<Integer> newOrder)
+            throws SQLException {
+        connection.setAutoCommit(false);
+        boolean transactionFinished = false;
+        Throwable failure = null;
+        try {
+            replaceOrder(connection, chapterId, newOrder);
+            connection.commit();
+            transactionFinished = true;
+        } catch (SQLException | RuntimeException | Error e) {
+            failure = e;
             try {
-                lockChapter(connection, chapterId);
-                List<Integer> savedIds = lockQuestionIds(connection, chapterId);
-                requireSameQuestions(savedIds, newOrder);
-                writeOrder(connection, chapterId, newOrder);
-                connection.commit();
+                connection.rollback();
                 transactionFinished = true;
-            } catch (SQLException | RuntimeException e) {
-                failure = e;
+            } catch (SQLException rollbackError) {
+                e.addSuppressed(rollbackError);
+                closeAfterFailure(connection, e);
+            }
+            throw e;
+        } finally {
+            if (transactionFinished) {
                 try {
-                    connection.rollback();
-                    transactionFinished = true;
-                } catch (SQLException rollbackError) {
-                    e.addSuppressed(rollbackError);
-                    closeAfterFailure(connection, e);
-                }
-                throw e;
-            } finally {
-                if (transactionFinished) {
-                    try {
-                        connection.setAutoCommit(true);
-                    } catch (SQLException resetError) {
-                        closeAfterFailure(connection, resetError);
-                        if (failure != null) {
-                            failure.addSuppressed(resetError);
-                        } else {
-                            throw resetError;
-                        }
+                    connection.setAutoCommit(true);
+                } catch (SQLException resetError) {
+                    closeAfterFailure(connection, resetError);
+                    if (failure != null) {
+                        failure.addSuppressed(resetError);
+                    } else {
+                        throw resetError;
                     }
                 }
             }
-        } catch (SQLException e) {
-            e.printStackTrace();
-
-            throw new DataAccessException(
-                    "Could not save question order: " + e.getMessage(),
-                    e
-            );
         }
     }
+
+    private void replaceOrder(Connection connection, int chapterId, List<Integer> newOrder)
+            throws SQLException {
+        lockChapter(connection, chapterId);
+        List<Integer> savedIds = lockQuestionIds(connection, chapterId);
+        requireSameQuestions(savedIds, newOrder);
+        writeOrder(connection, chapterId, newOrder);
+    }
+
     static void lockChapter(Connection connection, int chapterId) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(LOCK_CHAPTER)) {
             statement.setInt(1, chapterId);

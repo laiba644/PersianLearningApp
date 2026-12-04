@@ -89,95 +89,78 @@ public class UC5MySQLMultipleChoiceDAO implements IUC5MultipleChoiceDAO {
     public int insertQuestion(UC5MultipleChoiceQuestionDTO question) {
         try {
             Connection connection = DatabaseConnection.open();
-            if (!connection.getAutoCommit()) {
-                throw new SQLException("Another transaction is already active.");
-            }
-            connection.setAutoCommit(false);
-            boolean transactionFinished = false;
-            Throwable failure = null;
-            try {
+            return inTransaction(connection, () -> {
                 lockChapter(connection, question.getChapterId());
                 int questionId = insertQuestionRow(connection, question);
                 insertOptions(connection, questionId, question.getOptions());
-                connection.commit();
-                transactionFinished = true;
                 return questionId;
-            } catch (SQLException | RuntimeException e) {
-                failure = e;
-                try {
-                    connection.rollback();
-                    transactionFinished = true;
-                } catch (SQLException rollbackError) {
-                    e.addSuppressed(rollbackError);
-                    closeFailedConnection(connection, e);
-                }
-                throw e;
-            } finally {
-                if (transactionFinished) {
-                    try {
-                        connection.setAutoCommit(true);
-                    } catch (SQLException resetError) {
-                        closeFailedConnection(connection, resetError);
-
-                        if (failure != null) {
-                            failure.addSuppressed(resetError);
-                        } else {
-                            throw resetError;
-                        }
-                    }
-                }
-            }
+            });
         } catch (SQLException e) {
             throw new DataAccessException("Could not save the MCQ question.", e);
         }
     }
+
     @Override
     public boolean updateQuestion(UC5MultipleChoiceQuestionDTO question) {
         try {
             Connection connection = DatabaseConnection.open();
-            if (!connection.getAutoCommit()) {
-                throw new SQLException("Another transaction is already active.");
-            }
-            connection.setAutoCommit(false);
-            boolean transactionFinished = false;
-            Throwable failure = null;
-            try {
+            return inTransaction(connection, () -> {
                 lockChapter(connection, question.getChapterId());
-                boolean found = lockExistingQuestion(connection, question);
-                if (found) {
-                    updateQuestionData(connection, question);
+                if (!lockExistingQuestion(connection, question)) {
+                    return false;
                 }
-                connection.commit();
-                transactionFinished = true;
-                return found;
-            } catch (SQLException | RuntimeException e) {
-                failure = e;
-                try {
-                    connection.rollback();
-                    transactionFinished = true;
-                } catch (SQLException rollbackError) {
-                    e.addSuppressed(rollbackError);
-                    closeFailedConnection(connection, e);
-                }
-                throw e;
-            } finally {
-                if (transactionFinished) {
-                    try {
-                        connection.setAutoCommit(true);
-                    } catch (SQLException resetError) {
-                        closeFailedConnection(connection, resetError);
-                        if (failure != null) {
-                            failure.addSuppressed(resetError);
-                        } else {
-                            throw resetError;
-                        }
-                    }
-                }
-            }
+                updateQuestionData(connection, question);
+                return true;
+            });
         } catch (SQLException e) {
             throw new DataAccessException("Could not update the MCQ question.", e);
         }
     }
+
+    private <T> T inTransaction(Connection connection, SqlWork<T> work) throws SQLException {
+        if (!connection.getAutoCommit()) {
+            return work.run(); // The outer chapter transaction owns the commit.
+        }
+
+        connection.setAutoCommit(false);
+        boolean transactionFinished = false;
+        Throwable failure = null;
+        try {
+            T result = work.run();
+            connection.commit();
+            transactionFinished = true;
+            return result;
+        } catch (SQLException | RuntimeException | Error e) {
+            failure = e;
+            try {
+                connection.rollback();
+                transactionFinished = true;
+            } catch (SQLException rollbackError) {
+                e.addSuppressed(rollbackError);
+                closeFailedConnection(connection, e);
+            }
+            throw e;
+        } finally {
+            if (transactionFinished) {
+                try {
+                    connection.setAutoCommit(true);
+                } catch (SQLException resetError) {
+                    closeFailedConnection(connection, resetError);
+                    if (failure != null) {
+                        failure.addSuppressed(resetError);
+                    } else {
+                        throw resetError;
+                    }
+                }
+            }
+        }
+    }
+
+    @FunctionalInterface
+    private interface SqlWork<T> {
+        T run() throws SQLException;
+    }
+
     @Override
     public boolean deleteQuestion(int chapterId, int questionId) {
         try {

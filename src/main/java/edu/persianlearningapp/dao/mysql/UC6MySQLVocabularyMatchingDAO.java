@@ -118,22 +118,15 @@ public class UC6MySQLVocabularyMatchingDAO implements IUC6VocabularyMatchingDAO 
     public int insertVocabularyMatching(UC6VocabularyMatchingQuestionDTO question) {
         try {
             Connection connection = DatabaseConnection.open();
-            boolean previousAutoCommit = connection.getAutoCommit();
-            connection.setAutoCommit(false);
-            try {
+            return inTransaction(connection, () -> {
+                MySQLQuestionOrderDAO.lockChapter(connection, question.getChapterId());
                 int order = nextDisplayOrder(connection, question.getChapterId());
                 int questionId = insertQuestionRow(connection, question, order);
                 insertPairs(connection, questionId, question.getPairs());
-                connection.commit();
                 question.setQuestionId(questionId);
                 question.setDisplayOrder(order);
                 return questionId;
-            } catch (SQLException | RuntimeException e) {
-                rollbackAfterFailure(connection, e);
-                throw e;
-            } finally {
-                connection.setAutoCommit(previousAutoCommit);
-            }
+            });
         } catch (SQLException e) {
             throw new DataAccessException(
                     "Failed to insert vocabulary matching question.", e);
@@ -144,9 +137,8 @@ public class UC6MySQLVocabularyMatchingDAO implements IUC6VocabularyMatchingDAO 
     public boolean updateVocabularyMatching(UC6VocabularyMatchingQuestionDTO question) {
         try {
             Connection connection = DatabaseConnection.open();
-            boolean previousAutoCommit = connection.getAutoCommit();
-            connection.setAutoCommit(false);
-            try {
+            return inTransaction(connection, () -> {
+                MySQLQuestionOrderDAO.lockChapter(connection, question.getChapterId());
                 int changed;
                 try (PreparedStatement statement =
                         connection.prepareStatement(SQL_UPDATE_QUESTION)) {
@@ -156,7 +148,6 @@ public class UC6MySQLVocabularyMatchingDAO implements IUC6VocabularyMatchingDAO 
                     changed = statement.executeUpdate();
                 }
                 if (changed == 0) {
-                    connection.rollback();
                     return false;
                 }
                 try (PreparedStatement statement =
@@ -166,14 +157,8 @@ public class UC6MySQLVocabularyMatchingDAO implements IUC6VocabularyMatchingDAO 
                 }
                 insertPairs(connection, question.getQuestionId(),
                         question.getPairs());
-                connection.commit();
                 return true;
-            } catch (SQLException | RuntimeException e) {
-                rollbackAfterFailure(connection, e);
-                throw e;
-            } finally {
-                connection.setAutoCommit(previousAutoCommit);
-            }
+            });
         } catch (SQLException e) {
             throw new DataAccessException(
                     "Failed to update vocabulary matching question id="
@@ -272,11 +257,55 @@ public class UC6MySQLVocabularyMatchingDAO implements IUC6VocabularyMatchingDAO 
         }
     }
 
-    private void rollbackAfterFailure(Connection connection, Throwable error) {
+    private <T> T inTransaction(Connection connection, SqlWork<T> work) throws SQLException {
+        if (!connection.getAutoCommit()) {
+            return work.run(); // The outer chapter transaction owns the commit.
+        }
+
+        connection.setAutoCommit(false);
+        boolean transactionFinished = false;
+        Throwable failure = null;
         try {
-            connection.rollback();
-        } catch (SQLException rollbackError) {
-            error.addSuppressed(rollbackError);
+            T result = work.run();
+            connection.commit();
+            transactionFinished = true;
+            return result;
+        } catch (SQLException | RuntimeException | Error e) {
+            failure = e;
+            try {
+                connection.rollback();
+                transactionFinished = true;
+            } catch (SQLException rollbackError) {
+                e.addSuppressed(rollbackError);
+                closeFailedConnection(connection, e);
+            }
+            throw e;
+        } finally {
+            if (transactionFinished) {
+                try {
+                    connection.setAutoCommit(true);
+                } catch (SQLException resetError) {
+                    closeFailedConnection(connection, resetError);
+                    if (failure != null) {
+                        failure.addSuppressed(resetError);
+                    } else {
+                        throw resetError;
+                    }
+                }
+            }
+        }
+    }
+
+    @FunctionalInterface
+    private interface SqlWork<T> {
+        T run() throws SQLException;
+    }
+
+    private void closeFailedConnection(Connection connection, Throwable originalError) {
+        try {
+            connection.close();
+        } catch (SQLException closeError) {
+            originalError.addSuppressed(closeError);
         }
     }
 }

@@ -146,7 +146,6 @@ public final class UC9MySQLPersianTypingDAO implements IUC9PersianTypingDAO {
         try {
             Connection connection = connections.open();
             synchronized (connection) {
-                requireAutoCommit(connection);
                 try (PreparedStatement statement = connection.prepareStatement(sql)) {
                     statement.setInt(1, chapterId);
                     if (questionId != null) {
@@ -322,17 +321,14 @@ public final class UC9MySQLPersianTypingDAO implements IUC9PersianTypingDAO {
         }
     }
 
-    private void requireAutoCommit(Connection connection) throws SQLException {
-        if (!connection.getAutoCommit()) {
-            throw new SQLException("Another transaction is already active.");
-        }
-    }
-
     private <T> T inChapterTransaction(int chapterId, String message, TransactionWork<T> work) {
         try {
             Connection connection = connections.open();
             synchronized (connection) {
-                requireAutoCommit(connection);
+                if (!connection.getAutoCommit()) {
+                    MySQLQuestionOrderDAO.lockChapter(connection, chapterId);
+                    return work.execute(connection);
+                }
                 connection.setAutoCommit(false);
                 boolean transactionFinished = false;
                 Throwable failure = null;
@@ -342,7 +338,7 @@ public final class UC9MySQLPersianTypingDAO implements IUC9PersianTypingDAO {
                     connection.commit();
                     transactionFinished = true;
                     return result;
-                } catch (SQLException | RuntimeException e) {
+                } catch (SQLException | RuntimeException | Error e) {
                     failure = e;
                     try {
                         connection.rollback();
