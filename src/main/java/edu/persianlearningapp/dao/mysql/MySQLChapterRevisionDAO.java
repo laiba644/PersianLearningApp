@@ -11,19 +11,35 @@ public final class MySQLChapterRevisionDAO {
     private static final String FIND_REVISION =
             "SELECT chapter_revision FROM chapters WHERE chapter_id = ?";
 
+    private static final String RENAME_IF_CURRENT =
+            "UPDATE chapters SET title = ?, chapter_revision = chapter_revision + 1 "
+            + "WHERE chapter_id = ? AND chapter_revision = ?";
+
     public String findRevision(int chapterId) {
         try {
             Connection connection = DatabaseConnection.open();
-
             try (PreparedStatement query = connection.prepareStatement(FIND_REVISION)) {
                 query.setInt(1, chapterId);
-
                 try (ResultSet result = query.executeQuery()) {
                     return result.next() ? Long.toString(result.getLong(1)) : null;
                 }
             }
         } catch (SQLException failure) {
             throw new DataAccessException("Could not load the chapter revision.", failure);
+        }
+    }
+
+    public boolean renameIfCurrent(int chapterId, String title, long expectedRevision) {
+        try {
+            Connection connection = DatabaseConnection.open();
+            try (PreparedStatement update = connection.prepareStatement(RENAME_IF_CURRENT)) {
+                update.setString(1, title);
+                update.setInt(2, chapterId);
+                update.setLong(3, expectedRevision);
+                return update.executeUpdate() == 1;
+            }
+        } catch (SQLException failure) {
+            throw new DataAccessException("Could not rename the chapter.", failure);
         }
     }
 }

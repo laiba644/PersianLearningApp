@@ -35,11 +35,13 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
     private static final Logger LOGGER = Logger.getLogger(RemoteBusinessFacadeAdapter.class.getName());
     private final IBusinessFacade business;
     private final IntFunction<String> chapterRevisionLookup;
+    private final ChapterRenamer chapterRenamer;
 
     RemoteBusinessFacadeAdapter(IBusinessFacade business,
-            IntFunction<String> chapterRevisionLookup) {
+            IntFunction<String> chapterRevisionLookup, ChapterRenamer chapterRenamer) {
         this.business = Objects.requireNonNull(business, "business");
         this.chapterRevisionLookup = Objects.requireNonNull(chapterRevisionLookup, "chapterRevisionLookup");
+        this.chapterRenamer = Objects.requireNonNull(chapterRenamer, "chapterRenamer");
     }
 
     @Override
@@ -100,7 +102,29 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
     @Override
     public void renameChapter(int chapterId, String title, String expectedRevision)
             throws RemoteBusinessException {
-        throw notAvailable();
+        if (chapterId <= 0 || title == null || title.trim().isEmpty()) {
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.VALIDATION,
+                    "A positive chapter ID and title are required.");
+        }
+        long revision = parseRevision(expectedRevision);
+
+        boolean renamed;
+        try {
+            renamed = chapterRenamer.rename(chapterId, title, revision);
+        } catch (BusinessException failure) {
+            LOGGER.log(Level.FINE, "Chapter rename rejected for ID " + chapterId, failure);
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.BUSINESS,
+                    "The chapter could not be renamed. Check the title and reload the chapter.");
+        } catch (RuntimeException failure) {
+            LOGGER.log(Level.SEVERE, "Chapter rename failed for ID " + chapterId, failure);
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.SERVER,
+                    "The server could not rename the chapter.");
+        }
+
+        if (!renamed) {
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.CONFLICT,
+                    "The chapter changed after it was loaded. Reload it and try again.");
+        }
     }
 
     @Override
@@ -483,6 +507,24 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
                     "The requested chapter is unavailable.");
         }
         return result;
+    }
+
+    private long parseRevision(String expectedRevision) throws RemoteBusinessException {
+        try {
+            long revision = Long.parseLong(expectedRevision);
+            if (revision > 0) {
+                return revision;
+            }
+        } catch (NumberFormatException ignored) {
+            // Invalid or missing revision.
+        }
+        throw new RemoteBusinessException(RemoteFailureTypeEnum.VALIDATION,
+                "A valid chapter revision is required.");
+    }
+
+    @FunctionalInterface
+    interface ChapterRenamer {
+        boolean rename(int chapterId, String title, long expectedRevision);
     }
 
     private RemoteBusinessException notAvailable() {
