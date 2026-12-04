@@ -344,15 +344,19 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
     }
 
     @Override
-    public List<UC5MultipleChoiceQuestionDTO> listMCQs(int chapterId)
+    public synchronized List<UC5MultipleChoiceQuestionDTO> listMCQs(int chapterId)
             throws RemoteBusinessException {
-        throw notAvailable();
+        return loadChapter(chapterId, () -> new ArrayList<>(business.listMCQs(chapterId)));
     }
 
     @Override
-    public UC5MultipleChoiceQuestionDTO getMCQ(int chapterId, int questionId)
+    public synchronized UC5MultipleChoiceQuestionDTO getMCQ(int chapterId, int questionId)
             throws RemoteBusinessException {
-        throw notAvailable();
+        if (questionId <= 0) {
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.VALIDATION,
+                    "A positive question ID is required.");
+        }
+        return loadChapter(chapterId, () -> business.getMCQ(chapterId, questionId));
     }
 
     @Override
