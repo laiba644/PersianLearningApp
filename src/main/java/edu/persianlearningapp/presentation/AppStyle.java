@@ -31,11 +31,11 @@ import javax.swing.JButton;
 import javax.swing.JTextArea;
 public final class AppStyle {
     private static final Color BACKGROUND = new Color(250, 246, 239);
-    private static final Color SURFACE = new Color(255, 253, 248);
+     static final Color SURFACE = new Color(255, 253, 248);
     private static final Color TEXT_COLOR = new Color(67, 47, 35);
-    private static final Color PRIMARY = new Color(112, 76, 52);
-    private static final Color SELECTION = new Color(237, 221, 200);
-    private static final Color BORDER_COLOR = new Color(204, 182, 158);
+    static final Color PRIMARY = new Color(112, 76, 52);
+    static final Color SELECTION = new Color(237, 221, 200);
+     static final Color BORDER_COLOR = new Color(204, 182, 158);
     private static final Color DISABLED_BACKGROUND = new Color(226, 216, 203);
     private static final Color DISABLED_TEXT = new Color(115, 103, 90);
     private static final Font TEXT_FONT = new Font("Dialog", Font.PLAIN, 28);
