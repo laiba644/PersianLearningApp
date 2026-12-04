@@ -3,6 +3,7 @@ package edu.persianlearningapp.server;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.IntFunction;
 import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -33,9 +34,12 @@ import edu.persianlearningapp.shared.DTO.UC9PersianTypingQuestionDTO;
 final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
     private static final Logger LOGGER = Logger.getLogger(RemoteBusinessFacadeAdapter.class.getName());
     private final IBusinessFacade business;
+    private final IntFunction<String> chapterRevisionLookup;
 
-    RemoteBusinessFacadeAdapter(IBusinessFacade business) {
+    RemoteBusinessFacadeAdapter(IBusinessFacade business,
+            IntFunction<String> chapterRevisionLookup) {
         this.business = Objects.requireNonNull(business, "business");
+        this.chapterRevisionLookup = Objects.requireNonNull(chapterRevisionLookup, "chapterRevisionLookup");
     }
 
     @Override
@@ -63,7 +67,7 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
     @Override
     public String getChapterRevision(int chapterId)
             throws RemoteBusinessException {
-        throw notAvailable();
+        return loadChapter(chapterId, () -> chapterRevisionLookup.apply(chapterId));
     }
 
     @Override

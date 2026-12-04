@@ -1,13 +1,14 @@
 package edu.persianlearningapp.server;
 
 import java.rmi.NoSuchObjectException;
+import java.rmi.Remote;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
-import java.rmi.Remote;
 
 import edu.persianlearningapp.business.BusinessFacade;
 import edu.persianlearningapp.dao.IDALFacade;
+import edu.persianlearningapp.dao.mysql.MySQLChapterRevisionDAO;
 import edu.persianlearningapp.dao.mysql.MySQLDAOFactory;
 import edu.persianlearningapp.observer.LearningEventSource;
 
@@ -23,8 +24,11 @@ public final class ServerMain {
         System.setProperty("java.rmi.server.hostname", host);
 
         IDALFacade dal = new MySQLDAOFactory().createDALFacade();
+        MySQLChapterRevisionDAO revisions = new MySQLChapterRevisionDAO();
         RemoteBusinessFacadeAdapter service = new RemoteBusinessFacadeAdapter(
-                new BusinessFacade(dal, new LearningEventSource()));
+                new BusinessFacade(dal, new LearningEventSource()),
+                revisions::findRevision);
+
         Registry registry = LocateRegistry.createRegistry(registryPort);
         try {
             Remote stub = UnicastRemoteObject.exportObject(service, servicePort);
@@ -55,6 +59,7 @@ public final class ServerMain {
         } catch (NumberFormatException failure) {
             throw new IllegalArgumentException(name + " must be a valid TCP port.", failure);
         }
+
         if (port < 1 || port > 65535) {
             throw new IllegalArgumentException(name + " must be between 1 and 65535.");
         }
