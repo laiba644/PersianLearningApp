@@ -164,7 +164,7 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
     @Override
     public List<UC2ChapterComponentDTO> getStructure(int chapterId)
             throws RemoteBusinessException {
-        throw notAvailable();
+        return loadChapter(chapterId, () -> new ArrayList<>(business.getStructure(chapterId)));
     }
 
     @Override
@@ -179,13 +179,19 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
     @Override
     public List<UC2ChapterComponentDTO> listConfiguredComponents(int chapterId)
             throws RemoteBusinessException {
-        throw notAvailable();
+        return loadChapter(chapterId,
+                () -> new ArrayList<>(business.listConfiguredComponents(chapterId)));
     }
 
     @Override
     public UC3ComponentContentDTO getContent(int chapterId, int componentId)
             throws RemoteBusinessException {
-        throw notAvailable();
+        if (componentId <= 0) {
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.VALIDATION,
+                    "The component ID must be positive.");
+        }
+        // A configured component can exist without any saved content.
+        return readChapterData(chapterId, () -> business.getContent(chapterId, componentId));
     }
 
     @Override
@@ -239,13 +245,17 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
     @Override
     public List<UC4GlossaryEntryDTO> listForAdmin(int chapterId)
             throws RemoteBusinessException {
-        throw notAvailable();
+        return loadChapter(chapterId, () -> new ArrayList<>(business.listForAdmin(chapterId)));
     }
 
     @Override
     public List<UC4GlossaryEntryDTO> listForLearner(int chapterId, LearningMode mode)
             throws RemoteBusinessException {
-        throw notAvailable();
+        if (mode == null) {
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.VALIDATION,
+                    "A learning mode is required.");
+        }
+        return loadChapter(chapterId, () -> new ArrayList<>(business.listForLearner(chapterId, mode)));
     }
 
     @Override
@@ -512,29 +522,32 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
 
     private <T> T loadChapter(int chapterId, Supplier<T> action)
             throws RemoteBusinessException {
-        if (chapterId <= 0) {
-            throw new RemoteBusinessException(RemoteFailureTypeEnum.VALIDATION,
-                    "The chapter ID must be positive.");
-        }
-
-        T result;
-        try {
-            result = action.get();
-        } catch (BusinessException failure) {
-            LOGGER.log(Level.FINE, "Chapter read rejected for ID " + chapterId, failure);
-            throw new RemoteBusinessException(RemoteFailureTypeEnum.BUSINESS,
-                    "The requested chapter is unavailable.");
-        } catch (RuntimeException failure) {
-            LOGGER.log(Level.SEVERE, "Chapter read failed for ID " + chapterId, failure);
-            throw new RemoteBusinessException(RemoteFailureTypeEnum.SERVER,
-                    "The server could not read the requested chapter.");
-        }
-
+        T result = readChapterData(chapterId, action);
         if (result == null) {
             throw new RemoteBusinessException(RemoteFailureTypeEnum.BUSINESS,
                     "The requested chapter is unavailable.");
         }
         return result;
+    }
+
+    private <T> T readChapterData(int chapterId, Supplier<T> action)
+            throws RemoteBusinessException {
+        if (chapterId <= 0) {
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.VALIDATION,
+                    "The chapter ID must be positive.");
+        }
+
+        try {
+            return action.get();
+        } catch (BusinessException failure) {
+            LOGGER.log(Level.FINE, "Chapter read rejected for ID " + chapterId, failure);
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.BUSINESS,
+                    "The requested chapter data is unavailable.");
+        } catch (RuntimeException failure) {
+            LOGGER.log(Level.SEVERE, "Chapter read failed for ID " + chapterId, failure);
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.SERVER,
+                    "The server could not read the requested chapter data.");
+        }
     }
 
     private long parseRevision(String expectedRevision) throws RemoteBusinessException {
