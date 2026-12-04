@@ -10,8 +10,8 @@ import edu.persianlearningapp.shared.RemoteFailureTypeEnum;
 import edu.persianlearningapp.shared.DTO.UC1ChapterDTO;
 import edu.persianlearningapp.shared.DTO.UC10ChapterReadingDTO;
 
-public final class ChapterListProbe {
-    private ChapterListProbe() {
+public final class ChapterListRmiCheck {
+    private ChapterListRmiCheck() {
     }
 
     public static void main(String[] args) throws Exception {

@@ -8,8 +8,8 @@ import edu.persianlearningapp.shared.RemoteBusinessFacade;
 import edu.persianlearningapp.shared.RemoteFailureTypeEnum;
 import edu.persianlearningapp.shared.DTO.UC4GlossaryEntryDTO;
 
-public final class GlossaryWriteProbe {
-    private GlossaryWriteProbe() {
+public final class GlossaryWriteRmiCheck {
+    private GlossaryWriteRmiCheck() {
     }
 
     public static void main(String[] args) throws Exception {

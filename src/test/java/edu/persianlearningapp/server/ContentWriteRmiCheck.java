@@ -9,8 +9,8 @@ import edu.persianlearningapp.shared.RemoteFailureTypeEnum;
 import edu.persianlearningapp.shared.DTO.UC2ChapterComponentDTO;
 import edu.persianlearningapp.shared.DTO.UC3ComponentContentDTO;
 
-public final class ContentWriteProbe {
-    private ContentWriteProbe() {
+public final class ContentWriteRmiCheck {
+    private ContentWriteRmiCheck() {
     }
 
     public static void main(String[] args) throws Exception {

@@ -7,7 +7,7 @@ import edu.persianlearningapp.shared.RemoteBusinessException;
 import edu.persianlearningapp.shared.RemoteBusinessFacade;
 import edu.persianlearningapp.shared.RemoteFailureTypeEnum;
 
-public final class ChapterRenameProbe {
+public final class ChapterRenameRmiCheck {
     public static void main(String[] args) throws Exception {
         Registry registry = LocateRegistry.getRegistry("127.0.0.1", 1099);
         RemoteBusinessFacade first =

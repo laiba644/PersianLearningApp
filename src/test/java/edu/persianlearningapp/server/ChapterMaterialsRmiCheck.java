@@ -6,8 +6,8 @@ import edu.persianlearningapp.shared.RemoteBusinessFacade;
 import edu.persianlearningapp.shared.RemoteFailureTypeEnum;
 import edu.persianlearningapp.shared.DTO.LearningMode;
 
-public final class ChapterMaterialsProbe {
-    private ChapterMaterialsProbe() {
+public final class ChapterMaterialsRmiCheck {
+    private ChapterMaterialsRmiCheck() {
     }
 
     public static void main(String[] args) throws Exception {

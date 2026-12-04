@@ -10,8 +10,8 @@ import edu.persianlearningapp.shared.RemoteBusinessFacade;
 import edu.persianlearningapp.shared.RemoteFailureTypeEnum;
 import edu.persianlearningapp.shared.DTO.UC2ChapterComponentDTO;
 
-public final class StructureSaveProbe {
-    private StructureSaveProbe() {
+public final class StructureSaveRmiCheck {
+    private StructureSaveRmiCheck() {
     }
 
     public static void main(String[] args) throws Exception {

@@ -5,8 +5,8 @@ import edu.persianlearningapp.shared.RemoteBusinessException;
 import edu.persianlearningapp.shared.RemoteBusinessFacade;
 import edu.persianlearningapp.shared.RemoteFailureTypeEnum;
 
-public final class ChapterDeleteProbe {
-    private ChapterDeleteProbe() {
+public final class ChapterDeleteRmiCheck {
+    private ChapterDeleteRmiCheck() {
     }
 
     public static void main(String[] args) throws Exception {
