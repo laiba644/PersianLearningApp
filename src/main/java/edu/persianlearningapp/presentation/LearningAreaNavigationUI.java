@@ -3,11 +3,8 @@ package edu.persianlearningapp.presentation;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.FlowLayout;
-
-import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComponent;
-import javax.swing.JLabel;
 import javax.swing.JPanel;
 
 public class LearningAreaNavigationUI extends JPanel {
@@ -19,31 +16,13 @@ public class LearningAreaNavigationUI extends JPanel {
 
     public LearningAreaNavigationUI(JComponent adminView, JComponent learnerView) {
         setLayout(cards);
-        add(createHome(), HOME);
         add(withHomeButton(adminView), ADMIN);
         add(withHomeButton(learnerView), LEARNER);
         AppStyle.apply(this);
+        add(new WelcomeRolePanel(
+                () -> cards.show(this, LEARNER),
+                () -> cards.show(this, ADMIN)), HOME);
         cards.show(this, HOME);
-    }
-
-    private JPanel createHome() {
-        JPanel home = new JPanel(new BorderLayout(10, 10));
-        home.setBorder(BorderFactory.createEmptyBorder(25, 25, 25, 25));
-
-        JLabel heading = new JLabel("فارسی سیکھنے کی ایپ", JLabel.CENTER);
-        AppStyle.heading(heading);
-        home.add(heading, BorderLayout.NORTH);
-
-        JButton adminButton = new JButton("منتظم");
-        adminButton.addActionListener(event -> cards.show(this, ADMIN));
-        JButton learnerButton = new JButton("طالب علم");
-        learnerButton.addActionListener(event -> cards.show(this, LEARNER));
-
-        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 15));
-        buttons.add(adminButton);
-        buttons.add(learnerButton);
-        home.add(buttons, BorderLayout.CENTER);
-        return home;
     }
 
     private JPanel withHomeButton(JComponent view) {
