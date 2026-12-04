@@ -224,34 +224,45 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
     }
 
     @Override
-    public int addEntry(
+    public synchronized int addEntry(
             int chapterId,
             String persianWord,
             String urduMeaning,
             String expectedRevision)
             throws RemoteBusinessException {
-        throw notAvailable();
+        requireGlossaryChapterId(chapterId);
+        int[] createdId = new int[1];
+        writeChapterChange(chapterId, expectedRevision, "glossary",
+                () -> createdId[0] = business.addEntry(chapterId, persianWord, urduMeaning));
+        return createdId[0];
     }
 
     @Override
-    public void editEntry(
+    public synchronized void editEntry(
             int chapterId,
             int entryId,
             String persianWord,
             String urduMeaning,
             String expectedRevision)
             throws RemoteBusinessException {
-        throw notAvailable();
+        requireGlossaryEntryIds(chapterId, entryId);
+        writeChapterChange(chapterId, expectedRevision, "glossary",
+                () -> business.editEntry(chapterId, entryId, persianWord, urduMeaning));
     }
 
     @Override
-    public void deleteEntry(
+    public synchronized void deleteEntry(
             int chapterId,
             int entryId,
             boolean confirmed,
             String expectedRevision)
             throws RemoteBusinessException {
-        throw notAvailable();
+        if (!confirmed) {
+            return;
+        }
+        requireGlossaryEntryIds(chapterId, entryId);
+        writeChapterChange(chapterId, expectedRevision, "glossary",
+                () -> business.deleteEntry(chapterId, entryId, true));
     }
 
     @Override
@@ -567,6 +578,22 @@ final class RemoteBusinessFacadeAdapter implements RemoteBusinessFacade {
         if (chapterId <= 0 || componentId <= 0) {
             throw new RemoteBusinessException(RemoteFailureTypeEnum.VALIDATION,
                     "Positive chapter and component IDs are required.");
+        }
+    }
+
+    private void requireGlossaryChapterId(int chapterId) throws RemoteBusinessException {
+        if (chapterId <= 0) {
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.VALIDATION,
+                    "A positive chapter ID is required.");
+        }
+    }
+
+    private void requireGlossaryEntryIds(int chapterId, int entryId)
+            throws RemoteBusinessException {
+        requireGlossaryChapterId(chapterId);
+        if (entryId <= 0) {
+            throw new RemoteBusinessException(RemoteFailureTypeEnum.VALIDATION,
+                    "A positive glossary entry ID is required.");
         }
     }
 
