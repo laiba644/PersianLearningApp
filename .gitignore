@@ -6,6 +6,7 @@
 # Compiled output
 bin/
 target/
+dist/
 *.class
 
 # Local secrets

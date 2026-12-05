@@ -779,10 +779,15 @@ The client artifact must not contain:
 Do not package the client using the combined Eclipse
 bin directory.
 
-### Planned Build Scripts
+### Build the JARs
+
+Run `./build.ps1` from PowerShell with a JDK that supports `javac --release 8`
+and the Connector/J file from the setup steps above. The build writes the
+three JARs to `dist/` and copies the server's JDBC driver into `dist/lib/`.
+
+### Planned Launch Scripts
 
 ```text
-build.bat
 start-server.bat
 start-client.bat
 ```
