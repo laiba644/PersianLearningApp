@@ -842,8 +842,8 @@ on the configured registry and RMI service ports.
 
 The MySQL database must remain inaccessible to clients.
 
-Detailed verified deployment instructions will be
-provided in `DEPLOYMENT_README.md`.
+The [deployment guide](DEPLOYMENT_README.md) has the full setup,
+connectivity checks, and troubleshooting steps.
 
 ---
 
@@ -1172,11 +1172,10 @@ Review and merge WP-01 before downstream integration.
 |---|---|
 | README.md | Overall project documentation |
 | WP01_INTEGRATION_README.md | Team implementation guide |
-| DEPLOYMENT_README.md | Build and deployment instructions |
+| [DEPLOYMENT_README.md](DEPLOYMENT_README.md) | Build and deployment instructions |
 | ITERATION4_TEST_REPORT.md | Distributed testing and acceptance results |
 
-Deployment documentation and the final test report
-will be completed under WP-04.
+The final test report will be completed under WP-04.
 
 ---
 
