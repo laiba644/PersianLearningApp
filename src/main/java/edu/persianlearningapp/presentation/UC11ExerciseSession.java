@@ -151,6 +151,11 @@ public class UC11ExerciseSession {
         this.confirmingSubmission = false;
     }
 
+    public void reopenAfterFailedSubmit() {
+        this.submitted = false;
+        this.confirmingSubmission = false;
+    }
+
     public ExerciseSubmissionDTO buildSubmission() {
         if (!confirmingSubmission) {
             throw new IllegalStateException("مشق جمع کرانے سے پہلے تصدیق ضروری ہے۔");
