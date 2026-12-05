@@ -670,15 +670,9 @@ Back up existing data before applying migrations.
 
 ### Database Configuration
 
-The existing database connection implementation is
-located in:
-
-```text
-edu.persianlearningapp.dao.mysql.DatabaseConnection
-```
-
-WP-02 must update the implementation to use
-server-side configuration and safe transaction handling.
+Set `db.url`, `db.user`, and `db.password` in `config/server.properties`.
+The server checks the MySQL connection before publishing its RMI service
+when launched with this file.
 
 Default development coordinates:
 
@@ -695,10 +689,8 @@ to GitHub or distributed with the client.
 
 ## 15. RMI Configuration
 
-The following is the planned configuration structure.
-
-Actual configuration loading must be finalized
-during WP-02 and WP-04 integration.
+Copy each `.properties.example` file to the matching `.properties` file,
+then edit the server's MySQL settings for your machine.
 
 ```text
 config/
@@ -711,27 +703,28 @@ config/
 ### Server Configuration
 
 ```properties
-rmi.host=localhost
+rmi.host=127.0.0.1
 rmi.registryPort=1099
 rmi.exportPort=1100
-rmi.serviceName=PersianLearningService
+rmi.serviceName=PersianLearning
 
 db.url=jdbc:mysql://localhost:3306/persian_learning_app_team?useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC
 db.user=YOUR_DB_USER
-db.password=YOUR_DB_PASSWORD
+db.password=
 ```
 
 ### Client Configuration
 
 ```properties
-rmi.host=localhost
+rmi.host=127.0.0.1
 rmi.registryPort=1099
-rmi.serviceName=PersianLearningService
+rmi.serviceName=PersianLearning
 ```
 
 For two-machine execution, configure the client's
 remote host and the server's advertised host using
-the server's reachable LAN address.
+the server's reachable LAN address. Both files must use the same registry
+port and service name.
 
 Example configuration files may be committed.
 
@@ -785,25 +778,17 @@ Run `./build.ps1` from PowerShell with a JDK that supports `javac --release 8`
 and the Connector/J file from the setup steps above. The build writes the
 three JARs to `dist/` and copies the server's JDBC driver into `dist/lib/`.
 
-### Planned Launch Scripts
+### Windows Launch Scripts
 
-```text
-start-server.bat
-start-client.bat
-```
-
-These scripts will be implemented and verified
-under WP-04.
+`start-server.bat` and `start-client.bat` launch the matching JAR with its
+configuration under `config/`. Either script also accepts a configuration
+file path as its first argument.
 
 ---
 
 ## 17. Running the Distributed Application
 
-The following launch commands are planned for the
-completed distributed implementation.
-
-They require WP-02, WP-03 and WP-04 integration
-before they can be used.
+Build the JARs and create the local configuration files before launching.
 
 ### Step 1: Start MySQL
 
@@ -811,8 +796,8 @@ Start MySQL on the server machine.
 
 ### Step 2: Start RMI Server
 
-```cmd
-java -cp "dist/server.jar;dist/shared-contract.jar;lib/mysql-connector-j-8.4.0.jar" edu.persianlearningapp.BusinessServer config/server.properties
+```powershell
+./start-server.bat
 ```
 
 The server must report successful initialization
@@ -822,12 +807,17 @@ and RMI registry binding.
 
 Open another terminal or use the client machine.
 
-```cmd
-java -cp "dist/client.jar;dist/shared-contract.jar" edu.persianlearningapp.ClientMain config/client.properties
+```powershell
+./start-client.bat
 ```
 
-On Linux and macOS, use a colon instead of a semicolon
-as the classpath separator.
+You can also launch the JARs directly in separate terminals, starting the
+server before the client.
+
+```sh
+java -jar dist/server.jar config/server.properties
+java -jar dist/client.jar config/client.properties
+```
 
 ### Local Machine Deployment
 
