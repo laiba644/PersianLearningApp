@@ -2,6 +2,7 @@ package edu.persianlearningapp.presentation;
 
 import edu.persianlearningapp.DTO.LearningEventDTO;
 import edu.persianlearningapp.client.IClientBusinessFacade;
+import edu.persianlearningapp.client.RemoteAccessException;
 import edu.persianlearningapp.observer.LearningEventSource;
 import edu.persianlearningapp.observer.Observable;
 import edu.persianlearningapp.observer.Observer;
@@ -17,6 +18,7 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 
@@ -314,41 +316,39 @@ public class UC2StructureUI extends JPanel implements Observer {
             }
         }
 
-        try {
-            // Fetch first, so a database error does not clear the list.
-            List<UC1ChapterDTO> chapters = businessFacade.listChapters();
-
-            loadingChapters = true;
-
-            chapterComboBox.removeAllItems();
-            chapterComboBox.addItem("باب منتخب کریں");
-
-            int selectedIndex = 0;
-
-            for (UC1ChapterDTO chapter : chapters) {
-                chapterComboBox.addItem(
-                        chapter.getTitle() + "  |  " + chapter.getId());
-
-                if (chapter.getId() == selectedChapterId) {
-                    selectedIndex = chapterComboBox.getItemCount() - 1;
-                }
-            }
-
-            chapterComboBox.setSelectedIndex(selectedIndex);
-
-            // The previously selected chapter no longer exists.
-            if (selectedChapterId > 0 && selectedIndex == 0) {
-                componentModel.clear();
-                componentList.clearSelection();
-                clearFields();
-            }
-
-        } catch (RuntimeException e) {
-            showError("ابواب کی فہرست نہیں کھل سکی۔");
-        } finally {
-            loadingChapters = false;
-            updateActionButtons();
-        }
+        final int prevChapterId = selectedChapterId;
+        RemoteTask.run(
+                this,
+                Arrays.asList(chapterComboBox, addButton, deleteButton, saveButton, refreshButton, updateButton),
+                () -> businessFacade.listChapters(),
+                chapters -> {
+                    loadingChapters = true;
+                    try {
+                        chapterComboBox.removeAllItems();
+                        chapterComboBox.addItem("باب منتخب کریں");
+                        int selectedIndex = 0;
+                        for (UC1ChapterDTO chapter : chapters) {
+                            chapterComboBox.addItem(chapter.getTitle() + "  |  " + chapter.getId());
+                            if (chapter.getId() == prevChapterId) {
+                                selectedIndex = chapterComboBox.getItemCount() - 1;
+                            }
+                        }
+                        chapterComboBox.setSelectedIndex(selectedIndex);
+                        if (prevChapterId > 0 && selectedIndex == 0) {
+                            componentModel.clear();
+                            componentList.clearSelection();
+                            clearFields();
+                        }
+                    } finally {
+                        loadingChapters = false;
+                        updateActionButtons();
+                    }
+                },
+                e -> {
+                    loadingChapters = false;
+                    updateActionButtons();
+                    RemoteFailurePresenter.handle(this, e, businessFacade, this::loadChapters);
+                });
     }
 
     /**
@@ -507,22 +507,21 @@ public class UC2StructureUI extends JPanel implements Observer {
             return;
         }
 
-        try {
-            int chapterId = getSelectedChapterId();
-
-            List<UC2ChapterComponentDTO> components =
-                    businessFacade.getStructure(chapterId);
-
-            for (UC2ChapterComponentDTO component : components) {
-                componentModel.addElement(component);
-            }
-
-        } catch (RuntimeException e) {
-            showError(
-                    "باب کی ساخت لوڈ نہیں ہو سکی: " + e.getMessage());
-        } finally {
-            updateActionButtons();
-        }
+        final int chapterId = getSelectedChapterId();
+        RemoteTask.run(
+                this,
+                Arrays.asList(chapterComboBox, addButton, deleteButton, saveButton, refreshButton, updateButton),
+                () -> businessFacade.getStructure(chapterId),
+                components -> {
+                    for (UC2ChapterComponentDTO component : components) {
+                        componentModel.addElement(component);
+                    }
+                    updateActionButtons();
+                },
+                e -> {
+                    updateActionButtons();
+                    RemoteFailurePresenter.handle(this, e, businessFacade, this::loadSelectedStructure);
+                });
     }
 
     private void addComponent() {
@@ -614,35 +613,39 @@ public class UC2StructureUI extends JPanel implements Observer {
     }
 
     private void saveStructure() {
+        final int chapterId;
         try {
-            int chapterId = getSelectedChapterId();
-
-            List<UC2ChapterComponentDTO> components =
-                    new ArrayList<UC2ChapterComponentDTO>();
-
-            for (int i = 0; i < componentModel.size(); i++) {
-                components.add(componentModel.get(i));
-            }
-
-            businessFacade.saveStructure(chapterId, components);
-            loadSelectedStructure();
-
-            eventSource.publish(
-                new LearningEventDTO("STRUCTURE_UPDATED", chapterId)
-            );
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    "باب کی ساخت کامیابی سے محفوظ ہو گئی۔",
-                    "کامیابی",
-                    JOptionPane.INFORMATION_MESSAGE);
-
+            chapterId = getSelectedChapterId();
         } catch (RuntimeException e) {
-            showError(
-                    "ساخت محفوظ نہیں ہو سکی: " + e.getMessage());
-        } finally {
-            updateActionButtons();
+            showError("ساخت محفوظ نہیں ہو سکی: " + e.getMessage());
+            return;
         }
+
+        final List<UC2ChapterComponentDTO> components = new ArrayList<UC2ChapterComponentDTO>();
+        for (int i = 0; i < componentModel.size(); i++) {
+            components.add(componentModel.get(i));
+        }
+
+        RemoteTask.run(
+                this,
+                Arrays.asList(chapterComboBox, addButton, deleteButton, saveButton, refreshButton, updateButton),
+                () -> {
+                    businessFacade.saveStructure(chapterId, components);
+                    return null;
+                },
+                ignored -> {
+                    eventSource.publish(new LearningEventDTO("STRUCTURE_UPDATED", chapterId));
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "باب کی ساخت کامیابی سے محفوظ ہو گئی۔",
+                            "کامیابی",
+                            JOptionPane.INFORMATION_MESSAGE);
+                    loadSelectedStructure();
+                },
+                e -> {
+                    updateActionButtons();
+                    RemoteFailurePresenter.handle(this, e, businessFacade, this::loadSelectedStructure);
+                });
     }
 
     private void clearFields() {
