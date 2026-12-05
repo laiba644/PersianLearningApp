@@ -10,6 +10,9 @@ import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import javax.swing.UIManager;
 
+import edu.persianlearningapp.observer.LearningEventSource;
+import edu.persianlearningapp.presentation.MainFrame;
+
 public class ClientMain {
 
     private static final String DEFAULT_CONFIG_PATH = "client.properties";
@@ -31,11 +34,12 @@ public class ClientMain {
     }
 
     private static void connectAndLaunch(RmiEndpointConfig config) {
+        LearningEventSource events = new LearningEventSource();
         SwingWorker<IClientBusinessFacade, Void> worker = new SwingWorker<IClientBusinessFacade, Void>() {
             @Override
             protected IClientBusinessFacade doInBackground() {
                 BusinessFacadeRmiClient client = new BusinessFacadeRmiClient(
-                        config.host, config.registryPort, config.serviceName);
+                        config.host, config.registryPort, config.serviceName, events);
                 client.reconnect();
                 return client;
             }
@@ -44,7 +48,7 @@ public class ClientMain {
             protected void done() {
                 try {
                     IClientBusinessFacade clientFacade = get();
-                    launchPresentation(clientFacade);
+                    launchPresentation(clientFacade, events);
                 } catch (Exception e) {
                     Throwable cause = e.getCause() != null ? e.getCause() : e;
                     int choice = JOptionPane.showConfirmDialog(
@@ -62,16 +66,15 @@ public class ClientMain {
         worker.execute();
     }
 
-    private static void launchPresentation(IClientBusinessFacade clientFacade) {
+    private static void launchPresentation(IClientBusinessFacade clientFacade,
+            LearningEventSource events) {
         SwingUtilities.invokeLater(() -> {
             if (UIManager.getFont("Label.font") != null) {
                 UIManager.put("OptionPane.messageFont",
                         UIManager.getFont("Label.font").deriveFont(22f));
             }
-            // Phase 2 will construct and show MainFrame(clientFacade).
-            if (clientFacade == null) {
-                showStartupError("کلائنٹ سروس دستیاب نہیں ہے۔");
-            }
+            MainFrame frame = new MainFrame(clientFacade, events);
+            frame.setVisible(true);
         });
     }
 
