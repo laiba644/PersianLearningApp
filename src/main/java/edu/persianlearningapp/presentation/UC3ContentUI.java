@@ -1,5 +1,5 @@
 package edu.persianlearningapp.presentation;
-import edu.persianlearningapp.business.IBusinessFacade;
+import edu.persianlearningapp.client.IClientBusinessFacade;
 import edu.persianlearningapp.DTO.LearningEventDTO;
 
 import java.awt.BorderLayout;
@@ -29,7 +29,7 @@ import edu.persianlearningapp.shared.DTO.UC3ComponentContentDTO;
 import javax.swing.SwingUtilities;
 public class UC3ContentUI extends JPanel implements Observer{
 	private boolean loadingComponents = false;
-    private final IBusinessFacade businessFacade;
+    private final IClientBusinessFacade businessFacade;
     private final JComboBox<String> chapterComboBox = new JComboBox<>();
     private final JComboBox<String> componentComboBox = new JComboBox<>();
     private final JTextArea persianArea = new JTextArea(5, 30);
@@ -42,7 +42,7 @@ public class UC3ContentUI extends JPanel implements Observer{
     private final List<UC2ChapterComponentDTO> components = new ArrayList<>();
     private boolean loadingChapters = false;
     
-    public UC3ContentUI(IBusinessFacade businessFacade, LearningEventSource eventSource) {
+    public UC3ContentUI(IClientBusinessFacade businessFacade, LearningEventSource eventSource) {
         this.businessFacade = businessFacade;
         setLayout(new BorderLayout(10, 10));
 
