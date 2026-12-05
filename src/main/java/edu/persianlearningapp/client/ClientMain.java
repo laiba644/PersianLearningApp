@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Properties;
 
+import javax.swing.JDialog;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
@@ -30,12 +31,26 @@ public class ClientMain {
             return;
         }
 
-        connectAndLaunch(config);
+        SwingUtilities.invokeLater(() -> connectAndLaunch(config));
     }
 
     private static void connectAndLaunch(RmiEndpointConfig config) {
         LearningEventSource events = new LearningEventSource();
-        SwingWorker<IClientBusinessFacade, Void> worker = new SwingWorker<IClientBusinessFacade, Void>() {
+
+        JOptionPane connectingMessage = new JOptionPane(
+                "سرور سے رابطہ ہو رہا ہے…",
+                JOptionPane.INFORMATION_MESSAGE,
+                JOptionPane.DEFAULT_OPTION,
+                null,
+                new Object[0]);
+
+        JDialog connecting = connectingMessage.createDialog(null, "سرور سے رابطہ");
+        connecting.setModal(false);
+        connecting.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
+        connecting.setVisible(true);
+
+        SwingWorker<IClientBusinessFacade, Void> worker =
+                new SwingWorker<IClientBusinessFacade, Void>() {
             @Override
             protected IClientBusinessFacade doInBackground() {
                 BusinessFacadeRmiClient client = new BusinessFacadeRmiClient(
@@ -46,6 +61,8 @@ public class ClientMain {
 
             @Override
             protected void done() {
+                connecting.dispose();
+
                 try {
                     IClientBusinessFacade clientFacade = get();
                     launchPresentation(clientFacade, events);
@@ -57,12 +74,14 @@ public class ClientMain {
                             "سرور سے رابطہ",
                             JOptionPane.YES_NO_OPTION,
                             JOptionPane.ERROR_MESSAGE);
+
                     if (choice == JOptionPane.YES_OPTION) {
                         connectAndLaunch(config);
                     }
                 }
             }
         };
+
         worker.execute();
     }
 
@@ -73,6 +92,7 @@ public class ClientMain {
                 UIManager.put("OptionPane.messageFont",
                         UIManager.getFont("Label.font").deriveFont(22f));
             }
+
             MainFrame frame = new MainFrame(clientFacade, events);
             frame.setVisible(true);
         });
@@ -88,6 +108,7 @@ public class ClientMain {
 
     static RmiEndpointConfig loadConfig(String path) {
         Properties props = new Properties();
+
         try (InputStream in = new FileInputStream(path)) {
             props.load(in);
         } catch (IOException e) {
@@ -104,9 +125,11 @@ public class ClientMain {
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException("rmi.registryPort ایک درست عدد ہونا چاہیے۔");
         }
+
         if (port < 1 || port > 65535) {
             throw new IllegalArgumentException("rmi.registryPort کی حد 1 سے 65535 ہونی چاہیے۔");
         }
+
         return new RmiEndpointConfig(host, port, serviceName);
     }
 
