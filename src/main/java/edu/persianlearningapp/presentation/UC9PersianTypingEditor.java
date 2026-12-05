@@ -115,7 +115,11 @@ final class UC9PersianTypingEditor extends JPanel implements Scrollable {
         answerScroll.setPreferredSize(promptScroll.getPreferredSize());
     }
 
-    void open(Component parent, String title, Consumer<UC9PersianTypingQuestionDTO> saveQuestion) {
+    interface AsyncSaveHandler {
+        void save(UC9PersianTypingQuestionDTO draft, Runnable onSuccess, Consumer<RemoteAccessException> onFailure);
+    }
+
+    void openAsync(Component parent, String title, AsyncSaveHandler saveHandler) {
         Window owner = SwingUtilities.getWindowAncestor(parent);
         JDialog dialog = new JDialog(owner, title, Dialog.ModalityType.APPLICATION_MODAL);
         dialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
@@ -135,12 +139,20 @@ final class UC9PersianTypingEditor extends JPanel implements Scrollable {
         content.add(footer, BorderLayout.SOUTH);
 
         save.addActionListener(event -> {
-            try {
-                saveQuestion.accept(buildDraft());
-                dialog.dispose();
-            } catch (RemoteAccessException ex) {
-                error.setText(ex.getMessage());
-            }
+            save.setEnabled(false);
+            cancel.setEnabled(false);
+            saveHandler.save(
+                    buildDraft(),
+                    () -> {
+                        save.setEnabled(true);
+                        cancel.setEnabled(true);
+                        dialog.dispose();
+                    },
+                    ex -> {
+                        save.setEnabled(true);
+                        cancel.setEnabled(true);
+                        error.setText(ex.getMessage());
+                    });
         });
         cancel.addActionListener(event -> dialog.dispose());
         dialog.setContentPane(content);
