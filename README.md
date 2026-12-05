@@ -662,6 +662,7 @@ database installation.
 | 2 | database/iteration2_migration.sql |
 | 3 | database/uc5_option_smallint_migration.sql |
 | 4 | database/uc9_persian_typing_migration.sql |
+| 5 | wp02_chapter_revision.sql |
 
 For an existing database, apply only pending migrations
 after inspecting the schema.
@@ -997,6 +998,21 @@ Build Path > Add Libraries > JUnit > JUnit 5
 
 All existing regression tests must also be executed
 after the distributed migration.
+
+### WP-04 Concurrent Client Testing
+
+Run `Wp04RmiConcurrencyIntegrationTest` as a JUnit 5 test while the RMI server
+is running against a temporary MySQL test database initialized with the scripts
+from section 14. The tests create their own chapters and delete them afterward.
+Add the following VM argument in the Eclipse test run configuration.
+
+```text
+-Dwp04.rmi.integration=true
+```
+
+For a custom RMI endpoint, set `persian.rmi.host`, `persian.rmi.registryPort`,
+and `persian.rmi.serviceName` as VM properties. The defaults are `127.0.0.1`,
+`1099`, and `PersianLearning`.
 
 ### UC-09 Database Integration Testing
 
