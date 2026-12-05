@@ -1,8 +1,7 @@
 package edu.persianlearningapp.presentation;
 
-import edu.persianlearningapp.business.BusinessException;
-import edu.persianlearningapp.business.IBusinessFacade;
-import edu.persianlearningapp.dao.DataAccessException;
+import edu.persianlearningapp.client.IClientBusinessFacade;
+import edu.persianlearningapp.client.RemoteAccessException;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableCellRenderer;
@@ -69,7 +68,7 @@ public class UC6VocabularyMatchingUI extends JPanel implements Observer {
     private static final String MSG_NO_GLOSSARY =
             "اس باب کی لغت میں کوئی اندراج موجود نہیں۔";
 
-    private final IBusinessFacade businessFacade;
+    private final IClientBusinessFacade businessFacade;
     private final LearningEventSource events;
     private final JComboBox<UC1ChapterDTO> chapterBox;
     private boolean loadingChapters = false;
@@ -89,7 +88,7 @@ public class UC6VocabularyMatchingUI extends JPanel implements Observer {
     private List<UC6VocabularyMatchingQuestionDTO> currentQuestions =
             new ArrayList<UC6VocabularyMatchingQuestionDTO>();
 
-    public UC6VocabularyMatchingUI(IBusinessFacade businessFacade,
+    public UC6VocabularyMatchingUI(IClientBusinessFacade businessFacade,
             LearningEventSource events) {
         this.businessFacade = businessFacade;
         this.events = events;
@@ -350,10 +349,8 @@ public class UC6VocabularyMatchingUI extends JPanel implements Observer {
                     break;
                 }
             }
-        } catch (BusinessException ex) {
+        } catch (RemoteAccessException ex) {
             showError(ex.getMessage());
-        } catch (DataAccessException ex) {
-            showError(MSG_DB_ERROR);
         } finally {
             loadingChapters = false;
         }
@@ -381,10 +378,8 @@ public class UC6VocabularyMatchingUI extends JPanel implements Observer {
                     q.getPairs().size()
                 });
             }
-        } catch (BusinessException ex) {
+        } catch (RemoteAccessException ex) {
             showError(ex.getMessage());
-        } catch (DataAccessException ex) {
-            showError(MSG_DB_ERROR);
         }
         updateButtons();
     }
@@ -475,10 +470,8 @@ public class UC6VocabularyMatchingUI extends JPanel implements Observer {
         try {
             businessFacade.deleteVocabularyMatchingQuestion(
                     chapterId, selected.getQuestionId(), true);
-        } catch (BusinessException ex) {
+        } catch (RemoteAccessException ex) {
             showError(ex.getMessage());
-        } catch (DataAccessException ex) {
-            showError(MSG_DB_ERROR);
         }
         refreshTable();
     }
@@ -558,11 +551,8 @@ public class UC6VocabularyMatchingUI extends JPanel implements Observer {
             order.set(movingIndex, neighbourId);
             order.set(neighbourIndex, movingId);
             businessFacade.saveQuestionOrder(chapterId, order);
-        } catch (BusinessException ex) {
+        } catch (RemoteAccessException ex) {
             showError(ex.getMessage());
-            return;
-        } catch (DataAccessException ex) {
-            showError(MSG_DB_ERROR);
             return;
         }
         refreshTable();
@@ -725,11 +715,9 @@ public class UC6VocabularyMatchingUI extends JPanel implements Observer {
                 }
                 dialog.dispose();
                 refreshTable();
-            } catch (BusinessException ex) {
+            } catch (RemoteAccessException ex) {
                 // dialog stays open so the admin's text is not lost
                 showError(dialog, ex.getMessage());
-            } catch (DataAccessException ex) {
-                showError(dialog, MSG_DB_ERROR);
             }
         });
 
@@ -766,11 +754,8 @@ public class UC6VocabularyMatchingUI extends JPanel implements Observer {
         List<UC4GlossaryEntryDTO> entries;
         try {
             entries = businessFacade.listForAdmin(chapterId);
-        } catch (BusinessException ex) {
+        } catch (RemoteAccessException ex) {
             showError(parent, ex.getMessage());
-            return;
-        } catch (DataAccessException ex) {
-            showError(parent, MSG_DB_ERROR);
             return;
         }
         if (entries == null || entries.isEmpty()) {
