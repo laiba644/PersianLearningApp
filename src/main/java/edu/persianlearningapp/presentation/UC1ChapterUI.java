@@ -14,6 +14,7 @@ import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.ComponentOrientation;
 import java.awt.FlowLayout;
+import java.util.Arrays;
 import java.util.List;
 import javax.swing.DefaultListCellRenderer;
 import javax.swing.DefaultListModel;
@@ -90,14 +91,15 @@ public class UC1ChapterUI extends JPanel implements Observer {
         chapterList.addListSelectionListener(event -> {
             if (!event.getValueIsAdjusting()) {
                 UC1ChapterDTO selected = chapterList.getSelectedValue();
-                if (selected != null) {
-                    try {
-                        businessFacade.getChapter(selected.getId());
-                    } catch (RemoteAccessException e) {
-                        showError(e.getMessage());
-                    }
-                }
                 updateActionButtons();
+                if (selected != null) {
+                    RemoteTask.run(
+                            this,
+                            Arrays.asList(viewButton, renameButton, deleteButton),
+                            () -> businessFacade.getChapter(selected.getId()),
+                            ignored -> updateActionButtons(),
+                            e -> RemoteFailurePresenter.handle(this, e, businessFacade, this::loadChapters));
+                }
             }
         });
 
@@ -159,14 +161,15 @@ public class UC1ChapterUI extends JPanel implements Observer {
             return;
         }
 
-        try {
-            int chapterId = businessFacade.createChapter(title);
-            showMessage("باب محفوظ ہوگیا۔ شناخت: " + chapterId);
-        } catch (RemoteAccessException e) {
-            showError(e.getMessage());
-        } catch (RuntimeException e) {
-            showError("باب محفوظ نہیں ہو سکا۔ ڈیٹا بیس کا کنکشن چیک کریں۔");
-        }
+        RemoteTask.run(
+                this,
+                Arrays.asList(chapterList, viewButton, renameButton, deleteButton),
+                () -> businessFacade.createChapter(title),
+                chapterId -> {
+                    showMessage("باب محفوظ ہوگیا۔ شناخت: " + chapterId);
+                    loadChapters();
+                },
+                e -> RemoteFailurePresenter.handle(this, e, businessFacade, this::loadChapters));
     }
 
     private void viewChapter() {
@@ -175,15 +178,15 @@ public class UC1ChapterUI extends JPanel implements Observer {
             return;
         }
 
-        UC1ChapterDTO chapter;
-        try {
-            chapter = businessFacade.getChapter(selected.getId());
-        } catch (RemoteAccessException e) {
-            showError(e.getMessage());
-            return;
-        }
-
-        showMessage("باب نمبر: " + chapter.getId()+ "\nعنوان: " + chapter.getTitle()+ "\nتخلیق کی تاریخ: " + chapter.getCreatedAt()+ "\nآخری ترمیم: " + chapter.getUpdatedAt());
+        RemoteTask.run(
+                this,
+                Arrays.asList(chapterList, viewButton, renameButton, deleteButton),
+                () -> businessFacade.getChapter(selected.getId()),
+                chapter -> showMessage("باب نمبر: " + chapter.getId()
+                        + "\nعنوان: " + chapter.getTitle()
+                        + "\nتخلیق کی تاریخ: " + chapter.getCreatedAt()
+                        + "\nآخری ترمیم: " + chapter.getUpdatedAt()),
+                e -> RemoteFailurePresenter.handle(this, e, businessFacade, this::loadChapters));
     }
 
     private void renameChapter() {
@@ -199,15 +202,28 @@ public class UC1ChapterUI extends JPanel implements Observer {
             return;
         }
 
-        try {
-            businessFacade.renameChapter(selected.getId(), title);
-            businessFacade.getChapter(selected.getId());
-            showMessage("باب کا عنوان تبدیل ہوگیا۔");
-        } catch (RemoteAccessException e) {
-            showError(e.getMessage());
-        } catch (RuntimeException e) {
-            showError("عنوان تبدیل نہیں ہو سکا۔");
-        }
+        final int chapterId = selected.getId();
+        RemoteTask.run(
+                this,
+                Arrays.asList(chapterList, viewButton, renameButton, deleteButton),
+                () -> {
+                    businessFacade.renameChapter(chapterId, title);
+                    return null;
+                },
+                ignored -> {
+                    showMessage("باب کا عنوان تبدیل ہوگیا۔");
+                    refreshChapterToken(chapterId);
+                },
+                e -> RemoteFailurePresenter.handle(this, e, businessFacade, () -> refreshChapterToken(chapterId)));
+    }
+
+    private void refreshChapterToken(int chapterId) {
+        RemoteTask.run(
+                this,
+                Arrays.asList(viewButton, renameButton, deleteButton),
+                () -> businessFacade.getChapter(chapterId),
+                ignored -> loadChapters(),
+                e -> RemoteFailurePresenter.handle(this, e, businessFacade, this::loadChapters));
     }
 
     private void deleteChapter() {
@@ -220,13 +236,19 @@ public class UC1ChapterUI extends JPanel implements Observer {
         if (choice != JOptionPane.YES_OPTION) {
             return;
         }
-        try {
-            businessFacade.deleteChapter(selected.getId(), true);
-        } catch (RemoteAccessException e) {
-            showError(e.getMessage());
-            return;
-        }
-        showMessage("باب حذف ہوگیا۔");
+        final int chapterId = selected.getId();
+        RemoteTask.run(
+                this,
+                Arrays.asList(chapterList, viewButton, renameButton, deleteButton),
+                () -> {
+                    businessFacade.deleteChapter(chapterId, true);
+                    return null;
+                },
+                ignored -> {
+                    showMessage("باب حذف ہوگیا۔");
+                    loadChapters();
+                },
+                e -> RemoteFailurePresenter.handle(this, e, businessFacade, this::loadChapters));
     }
     private UC1ChapterDTO selectedChapter() {
         UC1ChapterDTO selected = chapterList.getSelectedValue();
@@ -237,17 +259,18 @@ public class UC1ChapterUI extends JPanel implements Observer {
     }
 
     private void loadChapters() {
-        try {
-            List<UC1ChapterDTO> chapters = businessFacade.listChapters();
-            chapterModel.clear();
-            for (UC1ChapterDTO chapter : chapters) {
-                chapterModel.addElement(chapter);
-            }
-        } catch (RuntimeException e) {
-            showError("ابواب لوڈ نہیں ہو سکے۔\n"+ "XAMPP میں MySQL اور ڈیٹا بیس کی ترتیبات چیک کریں۔\n"+ "پھر ایپ دوبارہ چلائیں۔"
-            );
-            System.exit(0);
-        }
+        RemoteTask.run(
+                this,
+                Arrays.asList(chapterList, viewButton, renameButton, deleteButton),
+                () -> businessFacade.listChapters(),
+                chapters -> {
+                    chapterModel.clear();
+                    for (UC1ChapterDTO chapter : chapters) {
+                        chapterModel.addElement(chapter);
+                    }
+                    updateActionButtons();
+                },
+                e -> RemoteFailurePresenter.handle(this, e, businessFacade, this::loadChapters));
     }
 
     @Override
