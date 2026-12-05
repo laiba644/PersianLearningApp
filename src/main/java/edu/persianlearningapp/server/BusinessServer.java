@@ -1,22 +1,28 @@
 package edu.persianlearningapp.server;
 
 import java.rmi.NoSuchObjectException;
+import java.rmi.Remote;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
-import java.rmi.Remote;
+import java.sql.SQLException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import edu.persianlearningapp.business.BusinessFacade;
 import edu.persianlearningapp.business.ExerciseDTOMapper;
 import edu.persianlearningapp.business.UC1ChapterBO;
 import edu.persianlearningapp.business.UC12ResultsBO;
 import edu.persianlearningapp.dao.IDALFacade;
+import edu.persianlearningapp.dao.mysql.DatabaseConnection;
 import edu.persianlearningapp.dao.mysql.MySQLChapterRevisionDAO;
 import edu.persianlearningapp.dao.mysql.MySQLDAOFactory;
 import edu.persianlearningapp.observer.LearningEventSource;
 import edu.persianlearningapp.server.business.ExerciseSessionRegistry;
 
 public final class BusinessServer {
+    private static final Logger LOGGER = Logger.getLogger(BusinessServer.class.getName());
+
     private BusinessServer() {
     }
 
@@ -78,6 +84,12 @@ public final class BusinessServer {
     private static void stop(Remote service, Registry registry) {
         unexport(service);
         unexport(registry);
+        try {
+            DatabaseConnection.close();
+            System.out.println("RMI shutdown and JDBC cleanup complete.");
+        } catch (SQLException failure) {
+            LOGGER.log(Level.WARNING, "Could not close the JDBC connection during RMI shutdown.", failure);
+        }
     }
 
     private static void unexport(Remote remote) {
