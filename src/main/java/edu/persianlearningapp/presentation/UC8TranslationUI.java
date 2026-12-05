@@ -2,9 +2,12 @@ package edu.persianlearningapp.presentation;
 
 import java.awt.BorderLayout;
 import java.awt.ComponentOrientation;
+import java.awt.Dialog;
 import java.awt.FlowLayout;
+import java.awt.Window;
 import java.util.Collections;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -79,29 +82,35 @@ public class UC8TranslationUI extends JPanel implements Observer {
 
     void refreshChapters() {
         int index = chapters.getSelectedIndex();
-        int previousId = index < 0 ? -1 : chapterList.get(index).getId();
-        try {
-            chapterList = facade.listChapters();
-            DefaultComboBoxModel<String> titles = new DefaultComboBoxModel<>();
-            int selected = 0;
-            for (UC1ChapterDTO chapter : chapterList) {
-                if (chapter.getId() == previousId) {
-                    selected = titles.getSize();
-                }
-                titles.addElement(chapter.getTitle());
-            }
-            if (titles.getSize() > 0) {
-                titles.setSelectedItem(titles.getElementAt(selected));
-            }
-            chapters.setModel(titles);
-            loadQuestions();
-        } catch (RuntimeException ex) {
-            chapters.setModel(new DefaultComboBoxModel<String>());
-            addButton.setEnabled(false);
-            editButton.setEnabled(false);
-            rows.setRowCount(0);
-            status.setText("ابواب لوڈ نہیں ہو سکے۔");
-        }
+        final int previousId = index < 0 ? -1 : chapterList.get(index).getId();
+        RemoteTask.run(
+                this,
+                Arrays.asList(chapters, addButton, editButton, deleteButton, upButton, downButton),
+                () -> facade.listChapters(),
+                loadedChapters -> {
+                    chapterList = loadedChapters;
+                    DefaultComboBoxModel<String> titles = new DefaultComboBoxModel<>();
+                    int selected = 0;
+                    for (UC1ChapterDTO chapter : chapterList) {
+                        if (chapter.getId() == previousId) {
+                            selected = titles.getSize();
+                        }
+                        titles.addElement(chapter.getTitle());
+                    }
+                    if (titles.getSize() > 0) {
+                        titles.setSelectedItem(titles.getElementAt(selected));
+                    }
+                    chapters.setModel(titles);
+                    loadQuestions();
+                },
+                ex -> {
+                    chapters.setModel(new DefaultComboBoxModel<String>());
+                    addButton.setEnabled(false);
+                    editButton.setEnabled(false);
+                    rows.setRowCount(0);
+                    status.setText("ابواب لوڈ نہیں ہو سکے۔");
+                    RemoteFailurePresenter.handle(this, ex, facade, this::refreshChapters);
+                });
     }
 
     private void loadQuestions() {
@@ -113,24 +122,43 @@ public class UC8TranslationUI extends JPanel implements Observer {
             status.setText("کوئی باب موجود نہیں ہے۔");
             return;
         }
-        int chapterId = chapterList.get(index).getId();
-        try {
-            if (!facade.isTranslationEnabled(chapterId)) {
-                status.setText("اس باب کے لیے ترجمے کی مشق فعال نہیں ہے۔");
-                return;
-            }
-            questions = facade.listTranslationQuestions(chapterId);
-            chapterOrder = questions.isEmpty() ? Collections.emptyList() : facade.getQuestionOrder(chapterId);
-            for (UC8TranslationQuestionDTO question : questions) {
-                rows.addRow(new Object[]{question.getDisplayOrder(), question.getSourceText(),
-                        question.getModelTranslation()});
-            }
-            addButton.setEnabled(true);
-            status.setText(rows.getRowCount() == 0 ? "اس باب میں ترجمے کا کوئی سوال موجود نہیں ہے۔" : "");
-        } catch (RuntimeException ex) {
-            rows.setRowCount(0);
-            status.setText("ترجمے کے سوالات لوڈ نہیں ہو سکے۔");
-        }
+        final int chapterId = chapterList.get(index).getId();
+        RemoteTask.run(
+                this,
+                Arrays.asList(chapters, addButton, editButton, deleteButton, upButton, downButton),
+                () -> {
+                    if (!facade.isTranslationEnabled(chapterId)) {
+                        return null;
+                    }
+                    List<UC8TranslationQuestionDTO> loaded = facade.listTranslationQuestions(chapterId);
+                    List<Integer> order = loaded.isEmpty()
+                            ? Collections.emptyList()
+                            : facade.getQuestionOrder(chapterId);
+                    return new Object[] { loaded, order };
+                },
+                data -> {
+                    if (data == null) {
+                        status.setText("اس باب کے لیے ترجمے کی مشق فعال نہیں ہے۔");
+                        return;
+                    }
+                    @SuppressWarnings("unchecked")
+                    List<UC8TranslationQuestionDTO> loaded = (List<UC8TranslationQuestionDTO>) data[0];
+                    @SuppressWarnings("unchecked")
+                    List<Integer> order = (List<Integer>) data[1];
+                    questions = loaded;
+                    chapterOrder = order;
+                    for (UC8TranslationQuestionDTO question : questions) {
+                        rows.addRow(new Object[]{question.getDisplayOrder(), question.getSourceText(),
+                                question.getModelTranslation()});
+                    }
+                    addButton.setEnabled(true);
+                    status.setText(rows.getRowCount() == 0 ? "اس باب میں ترجمے کا کوئی سوال موجود نہیں ہے۔" : "");
+                },
+                ex -> {
+                    rows.setRowCount(0);
+                    status.setText("ترجمے کے سوالات لوڈ نہیں ہو سکے۔");
+                    RemoteFailurePresenter.handle(this, ex, facade, this::loadQuestions);
+                });
     }
 
     @Override
@@ -184,39 +212,44 @@ public class UC8TranslationUI extends JPanel implements Observer {
         int choice = JOptionPane.showOptionDialog(this, new JScrollPane(preview), "یہ سوال حذف کریں؟",
                 JOptionPane.DEFAULT_OPTION, JOptionPane.WARNING_MESSAGE, null, options, options[1]);
         if (choice == 0) {
-            try {
-                facade.deleteTranslationQuestion(question.getChapterId(), question.getQuestionId(), true);
-                loadQuestions();
-            } catch (RuntimeException ex) {
-                status.setText("سوال حذف نہیں ہو سکا۔");
-            }
+            RemoteTask.run(
+                    this,
+                    Arrays.asList(chapters, addButton, editButton, deleteButton, upButton, downButton),
+                    () -> {
+                        facade.deleteTranslationQuestion(question.getChapterId(), question.getQuestionId(), true);
+                        return null;
+                    },
+                    ignored -> loadQuestions(),
+                    ex -> {
+                        status.setText("سوال حذف نہیں ہو سکا۔");
+                        RemoteFailurePresenter.handle(this, ex, facade, this::loadQuestions);
+                    });
         }
     }
 
     private void moveSelectedQuestion(int offset) {
-        UC8TranslationQuestionDTO question = selectedQuestion();
+        final UC8TranslationQuestionDTO question = selectedQuestion();
         if (question == null) {
             return;
         }
-        try {
-            List<Integer> order = new ArrayList<>(facade.getQuestionOrder(question.getChapterId()));
-            int from = order.indexOf(question.getQuestionId());
-            int to = from + offset;
-            if (from >= 0 && to >= 0 && to < order.size()) {
-                Collections.swap(order, from, to);
-                facade.saveQuestionOrder(question.getChapterId(), order);
-            }
-            loadQuestions();
-            for (int i = 0; i < rows.getRowCount(); i++) {
-                if (questions.get(i).getQuestionId() == question.getQuestionId()) {
-                    int row = table.convertRowIndexToView(i);
-                    table.setRowSelectionInterval(row, row);
-                    break;
-                }
-            }
-        } catch (RuntimeException ex) {
-            status.setText("سوال کی ترتیب محفوظ نہیں ہو سکی۔");
-        }
+        RemoteTask.run(
+                this,
+                Arrays.asList(chapters, addButton, editButton, deleteButton, upButton, downButton),
+                () -> {
+                    List<Integer> order = new ArrayList<>(facade.getQuestionOrder(question.getChapterId()));
+                    int from = order.indexOf(question.getQuestionId());
+                    int to = from + offset;
+                    if (from >= 0 && to >= 0 && to < order.size()) {
+                        Collections.swap(order, from, to);
+                        facade.saveQuestionOrder(question.getChapterId(), order);
+                    }
+                    return null;
+                },
+                ignored -> loadQuestions(),
+                ex -> {
+                    status.setText("سوال کی ترتیب محفوظ نہیں ہو سکی۔");
+                    RemoteFailurePresenter.handle(this, ex, facade, this::loadQuestions);
+                });
     }
 
     private void showEditor(UC8TranslationQuestionDTO original) {
@@ -243,8 +276,24 @@ public class UC8TranslationUI extends JPanel implements Observer {
         form.add(message);
         form.applyComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
         String title = "ترجمے کا سوال — " + chapter.getTitle();
-        String[] options = {"محفوظ کریں", "منسوخ کریں"};
-        while (showEditorDialog(this, form, title, options)) {
+        Window owner = SwingUtilities.getWindowAncestor(this);
+        JDialog dialog = new JDialog(owner, title, Dialog.ModalityType.APPLICATION_MODAL);
+        dialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+
+        JButton save = new JButton("محفوظ کریں");
+        JButton cancel = new JButton("منسوخ کریں");
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.TRAILING, 8, 0));
+        actions.add(save);
+        actions.add(cancel);
+        actions.applyComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
+
+        JPanel content = new JPanel(new BorderLayout(0, 8));
+        content.setBorder(BorderFactory.createEmptyBorder(8, 10, 10, 10));
+        content.add(form, BorderLayout.CENTER);
+        content.add(actions, BorderLayout.SOUTH);
+        content.applyComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
+
+        save.addActionListener(event -> {
             try {
                 UC8TranslationQuestionDTO draft = new UC8TranslationQuestionDTO(
                         original == null ? 0 : original.getQuestionId(), chapter.getId(),
@@ -259,29 +308,48 @@ public class UC8TranslationUI extends JPanel implements Observer {
                     }
                     List<String> removed = new ArrayList<>(savedAnswers);
                     removed.removeAll(answers);
-                    if (!removed.isEmpty() && !showEditorDialog(this,
+                    if (!removed.isEmpty() && !showEditorDialog(form,
                             removalPreview(removed), "پرانے متبادل ہٹانے کی تصدیق",
                             new String[]{"تصدیق کریں", "واپس جائیں"})) {
-                        continue;
+                        return;
                     }
                 }
                 for (String answer : answers) {
                     draft.addAlternative(new UC7UC8AcceptedAlternative(0, draft.getQuestionId(),
                             answer, draft.getAlternatives().size() + 1));
                 }
-                if (original == null) {
-                    facade.addTranslationQuestion(draft);
-                } else {
-                    facade.updateTranslationQuestion(draft);
-                }
-                loadQuestions();
-                return;
-            } catch (IllegalArgumentException | RemoteAccessException ex) {
+                final UC8TranslationQuestionDTO finalDraft = draft;
+                RemoteTask.run(
+                        dialog,
+                        Arrays.asList(save, cancel),
+                        () -> {
+                            if (original == null) {
+                                facade.addTranslationQuestion(finalDraft);
+                            } else {
+                                facade.updateTranslationQuestion(finalDraft);
+                            }
+                            return null;
+                        },
+                        ignored -> {
+                            dialog.dispose();
+                            loadQuestions();
+                        },
+                        ex -> {
+                            message.setText(ex.getMessage());
+                            RemoteFailurePresenter.handle(dialog, ex, facade, this::loadQuestions);
+                        });
+            } catch (IllegalArgumentException ex) {
                 message.setText(ex.getMessage());
-            } catch (RuntimeException ex) {
-                message.setText("سوال محفوظ نہیں ہو سکا۔ دوبارہ کوشش کریں۔");
             }
-        }
+        });
+        cancel.addActionListener(event -> dialog.dispose());
+
+        dialog.setContentPane(content);
+        dialog.getRootPane().setDefaultButton(save);
+        AppStyle.apply(content);
+        dialog.pack();
+        dialog.setLocationRelativeTo(this);
+        dialog.setVisible(true);
     }
 
     private JPanel fieldHeading(String title) {
