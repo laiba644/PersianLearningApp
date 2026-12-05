@@ -4,8 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.rmi.ConnectException;
 import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
+import java.rmi.ServerException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -109,6 +111,25 @@ class BusinessFacadeRmiClientTest {
                 () -> client.submitExercise(submission));
         assertEquals(Category.UNKNOWN_OUTCOME, ex.getCategory());
         assertEquals(1, stub.submitCalls);
+    }
+
+    @Test
+    void submitDistinguishesARefusedConnectionFromAnErrorReturnedByTheServer() {
+        RemoteStub stub = new RemoteStub();
+        BusinessFacadeRmiClient client = new BusinessFacadeRmiClient(() -> stub);
+        ExerciseSubmissionDTO submission = new ExerciseSubmissionDTO(
+                "ex-1", 1, true, Collections.emptyList());
+
+        stub.submitRemoteError = new ConnectException("Connection refused before the call");
+        RemoteAccessException refused = assertThrows(RemoteAccessException.class,
+                () -> client.submitExercise(submission));
+        assertEquals(Category.TRANSPORT, refused.getCategory());
+
+        stub.submitRemoteError = new ServerException("Exception returned by the server", new ConnectException("Failed"));
+        RemoteAccessException uncertain = assertThrows(RemoteAccessException.class,
+                () -> client.submitExercise(submission));
+        assertEquals(Category.UNKNOWN_OUTCOME, uncertain.getCategory());
+        assertEquals(2, stub.submitCalls);
     }
 
     @Test

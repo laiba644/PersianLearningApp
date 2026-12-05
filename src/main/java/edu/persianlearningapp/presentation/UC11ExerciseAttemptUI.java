@@ -52,11 +52,12 @@ import edu.persianlearningapp.shared.DTO.UC12ResultsDTO;
 public class UC11ExerciseAttemptUI extends JPanel {
 
     private static final long serialVersionUID = 1L;
+    private static final String UNKNOWN_SUBMISSION_STATUS = "پچھلی کوشش کا نتیجہ معلوم نہیں ہو سکا۔";
 
     interface DialogPrompter {
         int confirm(Component parent, String message, String title, int optionType, int messageType);
         void showMessage(Component parent, String message, String title, int messageType);
-        int showOption(Component parent, String message, String title, Object[] options);
+        int showOption(Component parent, String message, String title, int messageType, Object[] options);
     }
 
     private static final DialogPrompter DEFAULT_PROMPTER = new DialogPrompter() {
@@ -71,9 +72,9 @@ public class UC11ExerciseAttemptUI extends JPanel {
         }
 
         @Override
-        public int showOption(Component parent, String message, String title, Object[] options) {
+        public int showOption(Component parent, String message, String title, int messageType, Object[] options) {
             return JOptionPane.showOptionDialog(parent, message, title,
-                    JOptionPane.YES_NO_OPTION, JOptionPane.ERROR_MESSAGE, null, options, options[0]);
+                    JOptionPane.YES_NO_OPTION, messageType, null, options, options[0]);
         }
     };
 
@@ -94,6 +95,7 @@ public class UC11ExerciseAttemptUI extends JPanel {
 
     private Supplier<Runnable> responseSaver;
     private boolean submitting;
+    private boolean submissionOutcomeUnknown;
     private boolean closed;
 
     public UC11ExerciseAttemptUI(ExercisePresentationDTO presentation,
@@ -424,7 +426,8 @@ public class UC11ExerciseAttemptUI extends JPanel {
         positionLabel.setText("سوال " + (index + 1) + " / " + count);
         unansweredLabel.setText(
                 "بغیر جواب سوالات: " + session.getUnansweredQuestionIds().size());
-        statusLabel.setText(submitting ? "مشق جمع کرائی جا رہی ہے..." : " ");
+        String idleStatus = submissionOutcomeUnknown ? UNKNOWN_SUBMISSION_STATUS : " ";
+        statusLabel.setText(submitting ? "مشق جمع کرائی جا رہی ہے..." : idleStatus);
 
         previousButton.setEnabled(active && index > 0);
         nextButton.setEnabled(active && index < count - 1);
@@ -453,7 +456,9 @@ public class UC11ExerciseAttemptUI extends JPanel {
         try {
             saveCurrentResponse();
             List<Integer> unanswered = session.requestSubmission();
-            String message = "کیا آپ مشق جمع کرنا چاہتے ہیں؟";
+            String message = submissionOutcomeUnknown
+                    ? UNKNOWN_SUBMISSION_STATUS + " کیا آپ مشق دوبارہ جمع کرنا چاہتے ہیں؟"
+                    : "کیا آپ مشق جمع کرنا چاہتے ہیں؟";
 
             if (!unanswered.isEmpty()) {
                 List<Integer> positions = new ArrayList<>();
@@ -505,6 +510,7 @@ public class UC11ExerciseAttemptUI extends JPanel {
                 try {
                     UC12ResultsDTO result = get();
                     submitting = false;
+                    submissionOutcomeUnknown = false;
                     disableEditor(questionPanel);
                     refreshNavigation();
                     resultHandler.accept(result);
@@ -529,23 +535,20 @@ public class UC11ExerciseAttemptUI extends JPanel {
     }
 
     private void handleSubmitFailure(RemoteAccessException ex) {
+        boolean unknown = ex.getCategory() == Category.UNKNOWN_OUTCOME;
+        submissionOutcomeUnknown = submissionOutcomeUnknown || unknown;
         session.reopenAfterFailedSubmit();
         setSubmittingState(false);
 
-        if (ex.getCategory() == Category.UNKNOWN_OUTCOME) {
-            prompter.showMessage(
-                    this,
-                    "مشق جمع کرانے کا نتیجہ معلوم نہیں ہو سکا۔ براہِ کرم کنکشن چیک کریں اور خود فیصلہ کریں کہ دوبارہ جمع کرانا ہے یا نہیں۔ آپ کے جوابات محفوظ ہیں۔",
-                    "غیر یقینی نتیجہ",
-                    JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        Object[] options = { "دوبارہ کوشش کریں", "بند کریں" };
+        String message = unknown
+                ? UNKNOWN_SUBMISSION_STATUS + " دوبارہ جڑنے کے بعد خود فیصلہ کریں کہ مشق دوبارہ جمع کرانی ہے یا نہیں۔"
+                : ex.getMessage();
+        Object[] options = { "دوبارہ جڑیں", "بند کریں" };
         int choice = prompter.showOption(
                 this,
-                ex.getMessage() + "\nآپ کے تمام جوابات محفوظ ہیں۔",
-                "خرابی",
+                message + "\nآپ کے تمام جوابات محفوظ ہیں۔",
+                unknown ? "غیر یقینی نتیجہ" : "خرابی",
+                unknown ? JOptionPane.WARNING_MESSAGE : JOptionPane.ERROR_MESSAGE,
                 options);
         if (choice == JOptionPane.YES_OPTION) {
             reconnectGateway();
@@ -570,7 +573,8 @@ public class UC11ExerciseAttemptUI extends JPanel {
                 setSubmittingState(false);
                 try {
                     get();
-                    statusLabel.setText("رابطہ بحال ہو گیا۔ اب آپ دوبارہ مشق جمع کرا سکتے ہیں۔");
+                    statusLabel.setText("رابطہ بحال ہو گیا۔ " + (submissionOutcomeUnknown
+                            ? UNKNOWN_SUBMISSION_STATUS : "اب آپ دوبارہ مشق جمع کرا سکتے ہیں۔"));
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                     showError("رابطہ بحال نہیں ہو سکا۔");

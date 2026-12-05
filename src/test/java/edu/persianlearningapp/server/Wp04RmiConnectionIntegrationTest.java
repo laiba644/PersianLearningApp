@@ -2,12 +2,14 @@ package edu.persianlearningapp.server;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.io.NotSerializableException;
 import java.io.Serializable;
+import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Proxy;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
@@ -25,6 +27,10 @@ import java.rmi.server.RMIClientSocketFactory;
 import java.rmi.server.RMIServerSocketFactory;
 import java.rmi.server.UnicastRemoteObject;
 import java.util.Collections;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
@@ -35,6 +41,13 @@ import edu.persianlearningapp.client.RemoteAccessException;
 import edu.persianlearningapp.client.RemoteAccessException.Category;
 import edu.persianlearningapp.shared.ContractVersion;
 import edu.persianlearningapp.shared.RemoteBusinessFacade;
+import edu.persianlearningapp.shared.DTO.ExerciseQuestionSubmissionDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseSubmissionDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseTypeEnum;
+import edu.persianlearningapp.shared.DTO.QuestionResultStatusEnum;
+import edu.persianlearningapp.shared.DTO.UC12QuestionFeedbackDTO;
+import edu.persianlearningapp.shared.DTO.UC12ResultsDTO;
+import edu.persianlearningapp.shared.DTO.UC12SimilarityTypeEnum;
 import edu.persianlearningapp.shared.DTO.UC1ChapterDTO;
 import edu.persianlearningapp.shared.DTO.UC4GlossaryEntryDTO;
 
@@ -136,6 +149,88 @@ class Wp04RmiConnectionIntegrationTest {
         }
     }
 
+    @Test
+    void missingServiceAllowsExplicitSubmissionAfterReconnect() throws Exception {
+        ExerciseSubmissionDTO submission = sampleSubmission();
+        AtomicReference<ExerciseSubmissionDTO> received = new AtomicReference<>();
+        AtomicInteger calls = new AtomicInteger();
+        try (TestRmiServer server = new TestRmiServer(0)) {
+            BusinessFacadeRmiClient client = new BusinessFacadeRmiClient(HOST, server.port, SERVICE_NAME);
+            assertTransportFailure(NotBoundException.class, () -> client.submitExercise(submission));
+
+            server.bind(submissionService(sent -> {
+                received.set(sent);
+                calls.incrementAndGet();
+                return sampleResult();
+            }));
+            client.reconnect();
+            assertNull(received.get());
+            assertEquals(0, calls.get());
+
+            assertEquals(100.0, client.submitExercise(submission).getOverallScore());
+            assertEquals(1, calls.get());
+            assertEquals(submission.getExerciseId(), received.get().getExerciseId());
+            assertEquals(Integer.valueOf(2), received.get().getResponses().get(0).getSelectedOptionId());
+        }
+    }
+
+    @Test
+    void lostReplyAfterSubmissionReportsUnknownOutcomeWithoutResending() throws Exception {
+        ExerciseSubmissionDTO submission = sampleSubmission();
+        AtomicInteger calls = new AtomicInteger();
+        AtomicReference<ExerciseSubmissionDTO> received = new AtomicReference<>();
+        try (TestRmiServer server = new TestRmiServer(0)) {
+            server.bind(submissionService(sent -> {
+                calls.incrementAndGet();
+                received.set(sent);
+                UC12ResultsDTO result = sampleResult();
+                server.serviceSockets.disconnectClients();
+                return result;
+            }));
+            BusinessFacadeRmiClient client = new BusinessFacadeRmiClient(HOST, server.port, SERVICE_NAME);
+            client.reconnect();
+
+            RemoteAccessException failure = assertThrows(RemoteAccessException.class,
+                    () -> client.submitExercise(submission));
+            assertEquals(Category.UNKNOWN_OUTCOME, failure.getCategory());
+            assertEquals(submission.getExerciseId(), received.get().getExerciseId());
+            assertEquals(Integer.valueOf(2), received.get().getResponses().get(0).getSelectedOptionId());
+            assertEquals(1, calls.get());
+
+            client.reconnect();
+            assertEquals(1, calls.get());
+        }
+    }
+
+    private static ExerciseSubmissionDTO sampleSubmission() {
+        return new ExerciseSubmissionDTO("exercise-1", 13, true,
+                Collections.singletonList(ExerciseQuestionSubmissionDTO.forMultipleChoice(1, 2)));
+    }
+
+    private static UC12ResultsDTO sampleResult() {
+        UC12QuestionFeedbackDTO feedback = UC12QuestionFeedbackDTO.builder()
+                .questionId(1).exerciseType(ExerciseTypeEnum.MULTIPLE_CHOICE)
+                .prompt("سوال").learnerAnswer("آب").modelAnswer("آب")
+                .score(100.0).status(QuestionResultStatusEnum.CORRECT)
+                .similarityType(UC12SimilarityTypeEnum.NONE).similarityLabel("").build();
+        return UC12ResultsDTO.builder().chapterId(13).overallScore(100.0).correctCount(1)
+                .questionFeedbacks(Collections.singletonList(feedback)).build();
+    }
+
+    @FunctionalInterface
+    private interface SubmissionHandler {
+        UC12ResultsDTO submit(ExerciseSubmissionDTO submission) throws IOException;
+    }
+
+    private static RemoteBusinessFacade submissionService(SubmissionHandler handler) {
+        return testService(ContractVersion.CURRENT, (proxy, method, args) -> {
+            if ("submitExercise".equals(method.getName())) {
+                return handler.submit((ExerciseSubmissionDTO) args[0]);
+            }
+            throw new AssertionError("Unexpected RMI call: " + method.getName());
+        });
+    }
+
     private static void assertTransportFailure(Class<? extends Throwable> expectedCause, Executable call) {
         RemoteAccessException failure = assertThrows(RemoteAccessException.class, call);
         assertEquals(Category.TRANSPORT, failure.getCategory());
@@ -148,21 +243,28 @@ class Wp04RmiConnectionIntegrationTest {
 
     // Hand-written responses keep database setup independent of the RMI connection tests.
     private static RemoteBusinessFacade chapterService(String version, UC1ChapterDTO chapter) {
+        return testService(version, (proxy, method, args) -> {
+            if ("listChapters".equals(method.getName())) {
+                return Collections.singletonList(chapter);
+            }
+            throw new AssertionError("Unexpected RMI call: " + method.getName());
+        });
+    }
+
+    private static RemoteBusinessFacade testService(String version, InvocationHandler operations) {
         return (RemoteBusinessFacade) Proxy.newProxyInstance(RemoteBusinessFacade.class.getClassLoader(),
                 new Class<?>[]{RemoteBusinessFacade.class}, (proxy, method, args) -> {
                     switch (method.getName()) {
                     case "getContractVersion":
                         return version;
-                    case "listChapters":
-                        return Collections.singletonList(chapter);
                     case "hashCode":
                         return System.identityHashCode(proxy);
                     case "equals":
                         return proxy == args[0];
                     case "toString":
-                        return "RMI chapter test service";
+                        return "RMI test service";
                     default:
-                        throw new AssertionError("Unexpected RMI call: " + method.getName());
+                        return operations.invoke(proxy, method, args);
                     }
                 });
     }
@@ -214,6 +316,7 @@ class Wp04RmiConnectionIntegrationTest {
             implements RMIClientSocketFactory, RMIServerSocketFactory, Serializable, AutoCloseable {
         private static final long serialVersionUID = 1L;
         private transient ServerSocket listener;
+        private final transient List<Socket> clients = new CopyOnWriteArrayList<>();
 
         @Override
         public Socket createSocket(String host, int port) throws IOException {
@@ -222,7 +325,14 @@ class Wp04RmiConnectionIntegrationTest {
 
         @Override
         public ServerSocket createServerSocket(int port) throws IOException {
-            ServerSocket socket = new ServerSocket();
+            ServerSocket socket = new ServerSocket() {
+                @Override
+                public Socket accept() throws IOException {
+                    Socket client = super.accept();
+                    clients.add(client);
+                    return client;
+                }
+            };
             try {
                 socket.setReuseAddress(true);
                 socket.bind(new InetSocketAddress(HOST, port));
@@ -234,10 +344,21 @@ class Wp04RmiConnectionIntegrationTest {
             }
         }
 
+        void disconnectClients() throws IOException {
+            for (Socket client : clients) {
+                client.close();
+                clients.remove(client);
+            }
+        }
+
         @Override
         public void close() throws IOException {
             if (listener != null) {
-                listener.close();
+                try {
+                    listener.close();
+                } finally {
+                    disconnectClients();
+                }
             }
         }
     }
