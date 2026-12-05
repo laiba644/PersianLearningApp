@@ -22,9 +22,8 @@ import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingUtilities;
 
-import edu.persianlearningapp.business.BusinessException;
-import edu.persianlearningapp.business.IBusinessFacade;
-import edu.persianlearningapp.dao.DataAccessException;
+import edu.persianlearningapp.client.IClientBusinessFacade;
+import edu.persianlearningapp.client.RemoteAccessException;
 import edu.persianlearningapp.observer.LearningEventSource;
 import edu.persianlearningapp.observer.Observable;
 import edu.persianlearningapp.observer.Observer;
@@ -39,7 +38,7 @@ import javax.swing.text.DocumentFilter;
 import javax.swing.text.JTextComponent;
 public class UC5MultipleChoiceUI extends JPanel implements Observer {
 private static final long serialVersionUID = 1L;
-private final IBusinessFacade businessFacade;
+private final IClientBusinessFacade businessFacade;
 private final LearningEventSource events;
 private final JComboBox<UC1ChapterDTO> chapterBox = new JComboBox<UC1ChapterDTO>();
 private final JTextArea promptArea = new JTextArea(4, 30);
@@ -51,7 +50,7 @@ private final JButton saveButton = new JButton("محفوظ کریں");
 private UC5MultipleChoiceQuestionDTO editingQuestion;
 private boolean loadingChapters;
 private boolean observing;
-public UC5MultipleChoiceUI(IBusinessFacade businessFacade, LearningEventSource events) {
+public UC5MultipleChoiceUI(IClientBusinessFacade businessFacade, LearningEventSource events) {
 this.businessFacade = businessFacade;
 this.events = events;
 setLayout(new BorderLayout(10, 10));
@@ -284,11 +283,8 @@ businessFacade.createMCQ(question);
 } else {
 businessFacade.updateMCQ(question);
 }
-} catch (BusinessException e) {
+} catch (RemoteAccessException e) {
 showError(e.getMessage());
-return;
-} catch (DataAccessException e) {
-showError("سوال محفوظ نہیں ہو سکا۔");
 return;
 }
 clearQuestionForm();
@@ -308,11 +304,8 @@ return;
 UC5MultipleChoiceQuestionDTO question;
 try {
 question = businessFacade.getMCQ(chapter.getId(), selected.getQuestionId());
-} catch (BusinessException e) {
+} catch (RemoteAccessException e) {
 showError(e.getMessage());
-return;
-} catch (DataAccessException e) {
-showError("سوال ترمیم کے لیے لوڈ نہیں ہو سکا۔");
 return;
 }
 removeAllOptionRows();
@@ -384,10 +377,8 @@ detailsArea.setCaretPosition(0);
 JScrollPane detailsScrollPane = new JScrollPane(detailsArea);
 AppStyle.apply(detailsScrollPane);
 JOptionPane.showMessageDialog(this, detailsScrollPane, "سوال کی تفصیل", JOptionPane.PLAIN_MESSAGE);
-} catch (BusinessException e) {
+} catch (RemoteAccessException e) {
 showError(e.getMessage());
-} catch (DataAccessException e) {
-showError("سوال کی تفصیل لوڈ نہیں ہو سکی۔");
 }
 }
 private void deleteQuestion() {
@@ -403,11 +394,8 @@ return;
 }
 try {
 businessFacade.deleteMCQ(chapter.getId(), selected.getQuestionId(), true);
-} catch (BusinessException e) {
+} catch (RemoteAccessException e) {
 showError(e.getMessage());
-return;
-} catch (DataAccessException e) {
-showError("سوال حذف نہیں ہو سکا۔ ڈیٹا بیس کا کنکشن چیک کریں۔");
 return;
 }
 if (editingQuestion != null && editingQuestion.getQuestionId() == selected.getQuestionId()) {
@@ -453,10 +441,8 @@ if (previous != null && previous.getQuestionId() == question.getQuestionId()) {
 questionList.setSelectedValue(question, true);
 }
 }
-} catch (BusinessException e) {
+} catch (RemoteAccessException e) {
 showError(e.getMessage());
-} catch (DataAccessException e) {
-showError("سوالات کی فہرست لوڈ نہیں ہو سکی۔");
 }
 }
 private void loadChapters() {
@@ -494,12 +480,9 @@ loadQuestions();
 if (previous != null && !foundPrevious) {
 JOptionPane.showMessageDialog(this, "منتخب باب اب موجود نہیں ہے۔ فارم کا متن برقرار ہے۔", "اطلاع", JOptionPane.INFORMATION_MESSAGE);
 }
-} catch (BusinessException e) {
+} catch (RemoteAccessException e) {
 saveButton.setEnabled(false);
 showError(e.getMessage());
-} catch (DataAccessException e) {
-saveButton.setEnabled(false);
-showError("ابواب لوڈ نہیں ہو سکے۔");
 }
 }
 private void showError(String message) {
