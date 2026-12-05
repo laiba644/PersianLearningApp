@@ -6,5 +6,5 @@ rmi.serviceName=PersianLearning
 
 db.url=jdbc:mysql://localhost:3306/persian_learning_app_team?useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC
 db.user=YOUR_DB_USER
-# Leave blank only if the local MySQL account has an empty password.
+
 db.password=
