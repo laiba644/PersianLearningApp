@@ -28,9 +28,8 @@ import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 
 import edu.persianlearningapp.DTO.LearningEventDTO;
-import edu.persianlearningapp.business.BusinessException;
-import edu.persianlearningapp.business.IBusinessFacade;
-import edu.persianlearningapp.dao.DataAccessException;
+import edu.persianlearningapp.client.IClientBusinessFacade;
+import edu.persianlearningapp.client.RemoteAccessException;
 import edu.persianlearningapp.observer.LearningEventSource;
 import edu.persianlearningapp.observer.Observable;
 import edu.persianlearningapp.observer.Observer;
@@ -41,7 +40,7 @@ import edu.persianlearningapp.shared.DTO.UC9PersianTypingQuestionDTO;
 public final class UC9PersianTypingUI extends JPanel implements Observer {
     private static final long serialVersionUID = 1L;
 
-    private final IBusinessFacade businessFacade;
+    private final IClientBusinessFacade businessFacade;
     private final LearningEventSource events;
     private final Confirmation confirmation;
     private final JComboBox<UC1ChapterDTO> chapters = new JComboBox<>();
@@ -67,11 +66,11 @@ public final class UC9PersianTypingUI extends JPanel implements Observer {
     private boolean loadingChapters;
     private boolean observing;
 
-    public UC9PersianTypingUI(IBusinessFacade businessFacade, LearningEventSource events) {
+    public UC9PersianTypingUI(IClientBusinessFacade businessFacade, LearningEventSource events) {
         this(businessFacade, events, UC9PersianTypingUI::confirmRemoval);
     }
 
-    UC9PersianTypingUI(IBusinessFacade businessFacade, LearningEventSource events, Confirmation confirmation) {
+    UC9PersianTypingUI(IClientBusinessFacade businessFacade, LearningEventSource events, Confirmation confirmation) {
         super(new BorderLayout(8, 8));
         this.businessFacade = businessFacade;
         this.events = events;
@@ -161,7 +160,7 @@ public final class UC9PersianTypingUI extends JPanel implements Observer {
             }
             setChapterModel(model);
             loadQuestions(previousQuestion == null ? -1 : previousQuestion.getQuestionId());
-        } catch (BusinessException | DataAccessException ex) {
+        } catch (RemoteAccessException ex) {
             setChapterModel(new DefaultComboBoxModel<>());
             clearQuestions();
             status.setText("ابواب لوڈ نہیں ہو سکے۔");
@@ -203,7 +202,7 @@ public final class UC9PersianTypingUI extends JPanel implements Observer {
             }
             selectQuestion(selectedQuestionId);
             status.setText(questions.isEmpty() ? "اس باب میں فارسی ٹائپنگ کا کوئی سوال موجود نہیں ہے۔" : " ");
-        } catch (BusinessException | DataAccessException ex) {
+        } catch (RemoteAccessException ex) {
             clearQuestions();
             status.setText("فارسی ٹائپنگ کے سوالات لوڈ نہیں ہو سکے۔");
         }
@@ -255,10 +254,8 @@ public final class UC9PersianTypingUI extends JPanel implements Observer {
         }
         try {
             action.accept(businessFacade.getPersianTypingQuestion(selected.getChapterId(), selected.getQuestionId()));
-        } catch (BusinessException ex) {
+        } catch (RemoteAccessException ex) {
             status.setText(ex.getMessage());
-        } catch (DataAccessException ex) {
-            status.setText("سوال پر کارروائی مکمل نہیں ہو سکی۔");
         }
     }
 
@@ -315,7 +312,7 @@ public final class UC9PersianTypingUI extends JPanel implements Observer {
             Collections.swap(order, from, to);
             businessFacade.saveQuestionOrder(chapterId, order);
             loadQuestions(selectedId);
-        } catch (BusinessException | DataAccessException ex) {
+        } catch (RemoteAccessException ex) {
             loadQuestions(selectedId);
             status.setText("سوال کی ترتیب محفوظ نہیں ہو سکی۔");
         }
