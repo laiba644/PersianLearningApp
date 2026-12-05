@@ -32,9 +32,6 @@ import javax.swing.Scrollable;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
-import edu.persianlearningapp.business.IUC12ResultsBO;
-import edu.persianlearningapp.business.UC12ResultsBO;
-import edu.persianlearningapp.shared.DTO.ExerciseResultDTO;
 import edu.persianlearningapp.shared.DTO.ExerciseTypeEnum;
 import edu.persianlearningapp.shared.DTO.QuestionResultStatusEnum;
 import edu.persianlearningapp.shared.DTO.UC12QuestionFeedbackDTO;
@@ -97,19 +94,13 @@ public class UC12ResultsUI extends JPanel {
         TYPE_LABELS.put(ExerciseTypeEnum.PERSIAN_TYPING, "فارسی ٹائپنگ");
     }
 
-    private final IUC12ResultsBO resultsBO;
-    private final ExerciseResultDTO rawResult;
+    private final UC12ResultsDTO rawResult;
     private final Runnable onReturn;
 
     private UC12ResultsDTO preparedResults;
     private UC12ViewState currentState;
 
-    public UC12ResultsUI(ExerciseResultDTO rawResult, Runnable onReturn) {
-        this(new UC12ResultsBO(), rawResult, onReturn);
-    }
-
-    public UC12ResultsUI(IUC12ResultsBO resultsBO, ExerciseResultDTO rawResult, Runnable onReturn) {
-        this.resultsBO = resultsBO;
+    public UC12ResultsUI(UC12ResultsDTO rawResult, Runnable onReturn) {
         this.rawResult = rawResult;
         this.onReturn = onReturn;
 
@@ -120,7 +111,7 @@ public class UC12ResultsUI extends JPanel {
         setState(new LoadingState());
     }
 
-    public static void show(Component parent, ExerciseResultDTO result, Runnable onReturn) {
+    public static void show(Component parent, UC12ResultsDTO result, Runnable onReturn) {
         if (!SwingUtilities.isEventDispatchThread()) {
             SwingUtilities.invokeLater(() -> show(parent, result, onReturn));
             return;
@@ -414,15 +405,14 @@ public class UC12ResultsUI extends JPanel {
     private class LoadingState implements UC12ViewState {
         @Override
         public void enter() {
-            try {
-                preparedResults = resultsBO.prepareResults(rawResult);
-                setState(new SummaryState());
-            } catch (RuntimeException e) {
-                String message = e.getMessage() == null || e.getMessage().trim().isEmpty()
-                        ? "نتائج لوڈ کرنے میں خرابی پیش آئی۔"
-                        : e.getMessage();
-                setState(new ErrorState(message));
+            if (rawResult == null
+                    || rawResult.getQuestionFeedbacks() == null
+                    || rawResult.getQuestionFeedbacks().isEmpty()) {
+                setState(new ErrorState("نتائج کی معلومات دستیاب نہیں ہیں۔"));
+                return;
             }
+            preparedResults = rawResult;
+            setState(new SummaryState());
         }
 
         @Override

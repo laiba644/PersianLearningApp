@@ -1,5 +1,5 @@
 package edu.persianlearningapp.presentation;
-import edu.persianlearningapp.business.IBusinessFacade;
+import edu.persianlearningapp.client.IClientBusinessFacade;
 import edu.persianlearningapp.DTO.LearningEventDTO;
 
 import java.awt.BorderLayout;
@@ -15,6 +15,7 @@ import javax.swing.JTextArea;
 
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Arrays;
 import javax.swing.JOptionPane;
 
 import javax.swing.event.DocumentEvent;
@@ -29,7 +30,7 @@ import edu.persianlearningapp.shared.DTO.UC3ComponentContentDTO;
 import javax.swing.SwingUtilities;
 public class UC3ContentUI extends JPanel implements Observer{
 	private boolean loadingComponents = false;
-    private final IBusinessFacade businessFacade;
+    private final IClientBusinessFacade businessFacade;
     private final JComboBox<String> chapterComboBox = new JComboBox<>();
     private final JComboBox<String> componentComboBox = new JComboBox<>();
     private final JTextArea persianArea = new JTextArea(5, 30);
@@ -42,7 +43,7 @@ public class UC3ContentUI extends JPanel implements Observer{
     private final List<UC2ChapterComponentDTO> components = new ArrayList<>();
     private boolean loadingChapters = false;
     
-    public UC3ContentUI(IBusinessFacade businessFacade, LearningEventSource eventSource) {
+    public UC3ContentUI(IClientBusinessFacade businessFacade, LearningEventSource eventSource) {
         this.businessFacade = businessFacade;
         setLayout(new BorderLayout(10, 10));
 
@@ -148,31 +149,29 @@ public class UC3ContentUI extends JPanel implements Observer{
 	    chapters.clear();
 	    persianArea.setText("");
 	    urduArea.setText("");
-	    try {
-	        List<UC1ChapterDTO> loadedChapters = businessFacade.listChapters();
-	
-	        for (UC1ChapterDTO chapter : loadedChapters) {
-	
-	            chapters.add(chapter);
-	
-	            chapterComboBox.addItem(
-	                chapter.getId() + " - " + chapter.getTitle()
-	            );
-	        }
-	
-	    } catch (RuntimeException e) {
-	        JOptionPane.showMessageDialog(
+	    RemoteTask.run(
 	            this,
-	            "Could not load chapters. Check database connection.",
-	            "Error",
-	            JOptionPane.ERROR_MESSAGE
-	        );
-	    }
-	    loadingChapters = false;
-	    loadComponents();
+	            Arrays.asList(chapterComboBox, componentComboBox, saveButton, deleteButton, refreshButton),
+	            () -> businessFacade.listChapters(),
+	            loadedChapters -> {
+	                loadingChapters = true;
+	                try {
+	                    for (UC1ChapterDTO chapter : loadedChapters) {
+	                        chapters.add(chapter);
+	                        chapterComboBox.addItem(chapter.getId() + " - " + chapter.getTitle());
+	                    }
+	                } finally {
+	                    loadingChapters = false;
+	                }
+	                loadComponents();
+	            },
+	            e -> {
+	                loadingChapters = false;
+	                RemoteFailurePresenter.handle(this, e, businessFacade, this::loadChapters);
+	            });
 	}
 
-	private void loadComponents() {	
+	private void loadComponents() {
 	    componentComboBox.removeAllItems();
 	    components.clear();
 	    persianArea.setText("");
@@ -181,25 +180,21 @@ public class UC3ContentUI extends JPanel implements Observer{
 	    if (index < 0 || index >= chapters.size()) {
 	        return;
 	    }
-	    int chapterId = chapters.get(index).getId();
-	    try {
-	        List<UC2ChapterComponentDTO> loadedComponents =
-	                businessFacade.listConfiguredComponents(chapterId);
-	        for (UC2ChapterComponentDTO component : loadedComponents) {
-	            components.add(component);
-	            componentComboBox.addItem(
-	                component.getDisplayOrder() + " - "
-	                + componentNameInUrdu(component.getComponentType())
-	            );
-	        }
-	    } catch (RuntimeException e) {
-	        JOptionPane.showMessageDialog(
+	    final int chapterId = chapters.get(index).getId();
+	    RemoteTask.run(
 	            this,
-	            "Could not load components: " + e.getMessage(),
-	            "Error",
-	            JOptionPane.ERROR_MESSAGE
-	        );
-	    }
+	            Arrays.asList(chapterComboBox, componentComboBox, saveButton, deleteButton, refreshButton),
+	            () -> businessFacade.listConfiguredComponents(chapterId),
+	            loadedComponents -> {
+	                for (UC2ChapterComponentDTO component : loadedComponents) {
+	                    components.add(component);
+	                    componentComboBox.addItem(
+	                            component.getDisplayOrder() + " - "
+	                            + componentNameInUrdu(component.getComponentType()));
+	                }
+	                loadContent();
+	            },
+	            e -> RemoteFailurePresenter.handle(this, e, businessFacade, this::loadComponents));
 	}
 
 	private void loadContent() {
@@ -215,87 +210,83 @@ public class UC3ContentUI extends JPanel implements Observer{
 	        componentIndex >= components.size()) {
 	        return;
 	    }
-	    int chapterId = chapters.get(chapterIndex).getId();
-	    int componentId = components.get(componentIndex).getId();
-	    try {
-	        UC3ComponentContentDTO content =
-	                businessFacade.getContent(chapterId, componentId);
-	
-	        if (content != null) {
-	        	contentExists = true;
-	            persianArea.setText(content.getPersianContent());
-	            
-	            urduArea.setText(content.getUrduContent());
-	        }	
-	    } catch (RuntimeException e) {
-	
-	        JOptionPane.showMessageDialog(
-	            this,"	مواد لوڈ نہیں ہو سک" + e.getMessage(),"Error",JOptionPane.ERROR_MESSAGE
-	        );
-	        updateActionButtons();
-	    }
+	    final int chapterId = chapters.get(chapterIndex).getId();
+	    final int componentId = components.get(componentIndex).getId();
+	    RemoteTask.run(
+	            this,
+	            Arrays.asList(chapterComboBox, componentComboBox, persianArea, urduArea, saveButton, deleteButton, refreshButton),
+	            () -> businessFacade.getContent(chapterId, componentId),
+	            content -> {
+	                if (content != null) {
+	                    contentExists = true;
+	                    persianArea.setText(content.getPersianContent());
+	                    urduArea.setText(content.getUrduContent());
+	                }
+	                updateActionButtons();
+	            },
+	            e -> {
+	                updateActionButtons();
+	                RemoteFailurePresenter.handle(this, e, businessFacade, this::loadContent);
+	            });
 	}
 
 
 	private void saveContent() {
-	
+
 	    int chapterIndex = chapterComboBox.getSelectedIndex();
 	    int componentIndex = componentComboBox.getSelectedIndex();
-	
+
 	    if (chapterIndex < 0 || componentIndex < 0) {
 	        JOptionPane.showMessageDialog(this, "برائے مہربانی ایک باب اور جزو منتخب کریں۔");
 	        return;
 	    }
-	
-	    int chapterId = chapters.get(chapterIndex).getId();
-	    int componentId = components.get(componentIndex).getId();
-	
-	    String persian = persianArea.getText();
-	    String urdu = urduArea.getText();
-	
-	    try {
-	        businessFacade.saveContent(chapterId, componentId, persian, urdu);
-	
-	        JOptionPane.showMessageDialog(this, "مواد کامیابی سے محفوظ ہو گیا۔");
-	
-	        loadContent();
-	
-	    } catch (RuntimeException e) {
-	        JOptionPane.showMessageDialog(
+
+	    final int chapterId = chapters.get(chapterIndex).getId();
+	    final int componentId = components.get(componentIndex).getId();
+
+	    final String persian = persianArea.getText();
+	    final String urdu = urduArea.getText();
+
+	    RemoteTask.run(
 	            this,
-	            "مواد محفوظ نہیں ہو سکا" + e.getMessage(),
-	            "Error",
-	            JOptionPane.ERROR_MESSAGE
-	        );
-	    }
+	            Arrays.asList(chapterComboBox, componentComboBox, persianArea, urduArea, saveButton, deleteButton, refreshButton),
+	            () -> {
+	                businessFacade.saveContent(chapterId, componentId, persian, urdu);
+	                return null;
+	            },
+	            ignored -> {
+	                JOptionPane.showMessageDialog(this, "مواد کامیابی سے محفوظ ہو گیا۔");
+	                loadContent();
+	            },
+	            e -> RemoteFailurePresenter.handle(this, e, businessFacade, this::loadContent));
 	}
 
-	private void deleteContent() {	
+	private void deleteContent() {
 	    int chapterIndex = chapterComboBox.getSelectedIndex();
 	    int componentIndex = componentComboBox.getSelectedIndex();
 	    if (chapterIndex < 0 || componentIndex < 0) {
 	        JOptionPane.showMessageDialog(this, "	برائے مہربانی ایک باب اور جزو منتخب کریں۔");
 	        return;
 	    }
-	    int chapterId = chapters.get(chapterIndex).getId();
-	    int componentId = components.get(componentIndex).getId();
+	    final int chapterId = chapters.get(chapterIndex).getId();
+	    final int componentId = components.get(componentIndex).getId();
 	    int choice = JOptionPane.showConfirmDialog(
 	        this,"Are you sure you want to delete this content?","	ڈیلیٹ کرنے کی تصدیق کریں",JOptionPane.YES_NO_OPTION);
 	    if (choice != JOptionPane.YES_OPTION) {
 	        return;
 	    }
-	    try {
-	        businessFacade.removeContent(chapterId, componentId);
-	        JOptionPane.showMessageDialog(this, "مواد کامیابی سے ڈیلیٹ ہو گیا۔");
-	        loadContent();
-	    } catch (RuntimeException e) {
-	        JOptionPane.showMessageDialog(
+	    RemoteTask.run(
 	            this,
-	            "مواد ڈیلیٹ نہیں ہو سک" + e.getMessage(),
-	            "Error",
-	            JOptionPane.ERROR_MESSAGE
-	        );
-	    }
+	            Arrays.asList(chapterComboBox, componentComboBox, persianArea, urduArea, saveButton, deleteButton, refreshButton),
+	            () -> {
+	                businessFacade.removeContent(chapterId, componentId);
+	                return null;
+	            },
+	            ignored -> {
+	                JOptionPane.showMessageDialog(this, "مواد کامیابی سے ڈیلیٹ ہو گیا۔");
+	                loadContent();
+	            },
+	            e -> RemoteFailurePresenter.handle(this, e, businessFacade, this::loadContent));
 	}
     private String componentNameInUrdu(String type) {
 
@@ -395,120 +386,82 @@ public class UC3ContentUI extends JPanel implements Observer{
 	    String oldUrdu = urduArea.getText();
 	    boolean oldContentExists = contentExists;
 	
-	    try {
-	        int chapterId = chapters.get(chapterIndex).getId();
-	
-	        List<UC2ChapterComponentDTO> latestComponents =
-	                businessFacade.listConfiguredComponents(chapterId);
-	
-	        int newSelectedIndex = -1;
-	
-	        loadingComponents = true;
-	
-	        try {
-	            componentComboBox.removeAllItems();
-	            components.clear();
-	
-	            for (UC2ChapterComponentDTO component : latestComponents) {
-	
-	                if (component.getId() == oldComponentId) {
-	                    newSelectedIndex = components.size();
-	                }
-	
-	                components.add(component);
-	
-	                componentComboBox.addItem(
-	                    component.getDisplayOrder() + " - "
-	                    + componentNameInUrdu(component.getComponentType())
-	                );
-	            }
-	
-	            componentComboBox.setSelectedIndex(newSelectedIndex);
-	
-	        } finally {
-	            loadingComponents = false;
-	        }
-	
-	        if (newSelectedIndex >= 0) {
-	            persianArea.setText(oldPersian);
-	            urduArea.setText(oldUrdu);
-	            contentExists = oldContentExists;
-	
-	        } else {
-
-	            persianArea.setText("");
-	            urduArea.setText("");
-	            contentExists = false;
-	        }
-	
-	        updateActionButtons();
-	
-	    } catch (RuntimeException e) {
-	
-	        JOptionPane.showMessageDialog(
+	    final int chapterId = chapters.get(chapterIndex).getId();
+	    final int targetOldComponentId = oldComponentId;
+	    RemoteTask.run(
 	            this,
-	            "اجزاء دوبارہ لوڈ نہیں ہو سکے: " + e.getMessage(),
-	            "خرابی",
-	            JOptionPane.ERROR_MESSAGE
-	        );
-	    }
+	            Arrays.asList(chapterComboBox, componentComboBox, saveButton, deleteButton, refreshButton),
+	            () -> businessFacade.listConfiguredComponents(chapterId),
+	            latestComponents -> {
+	                int newSelectedIndex = -1;
+	                loadingComponents = true;
+	                try {
+	                    componentComboBox.removeAllItems();
+	                    components.clear();
+	                    for (UC2ChapterComponentDTO component : latestComponents) {
+	                        if (component.getId() == targetOldComponentId) {
+	                            newSelectedIndex = components.size();
+	                        }
+	                        components.add(component);
+	                        componentComboBox.addItem(
+	                                component.getDisplayOrder() + " - "
+	                                + componentNameInUrdu(component.getComponentType()));
+	                    }
+	                    componentComboBox.setSelectedIndex(newSelectedIndex);
+	                } finally {
+	                    loadingComponents = false;
+	                }
+	                if (newSelectedIndex >= 0) {
+	                    persianArea.setText(oldPersian);
+	                    urduArea.setText(oldUrdu);
+	                    contentExists = oldContentExists;
+	                } else {
+	                    persianArea.setText("");
+	                    urduArea.setText("");
+	                    contentExists = false;
+	                }
+	                updateActionButtons();
+	            },
+	            e -> RemoteFailurePresenter.handle(this, e, businessFacade, this::refreshComponentsFromEvent));
 	}
 
 	private void refreshChaptersFromEvent() {
-	
+
 	    int oldIndex = chapterComboBox.getSelectedIndex();
-	    int oldChapterId = -1;
-	
+	    int oldChapterIdTmp = -1;
+
 	    if (oldIndex >= 0 && oldIndex < chapters.size()) {
-	        oldChapterId = chapters.get(oldIndex).getId();
+	        oldChapterIdTmp = chapters.get(oldIndex).getId();
 	    }
-	
-	    try {
-	        List<UC1ChapterDTO> latestChapters = businessFacade.listChapters();
-	
-	        loadingChapters = true;
-	
-	        chapterComboBox.removeAllItems();
-	        chapters.clear();
-	
-	        int newIndex = -1;
-	
-	        for (UC1ChapterDTO chapter : latestChapters) {
-	
-	            if (chapter.getId() == oldChapterId) {
-	                newIndex = chapters.size();
-	            }
-	
-	            chapters.add(chapter);
-	
-	            chapterComboBox.addItem(
-	                chapter.getId() + " - " + chapter.getTitle()
-	            );
-	        }
-	
-	        chapterComboBox.setSelectedIndex(newIndex);
-	
-	    } catch (RuntimeException e) {
-	
-	        JOptionPane.showMessageDialog(
+	    final int oldChapterId = oldChapterIdTmp;
+
+	    RemoteTask.run(
 	            this,
-	            "ابواب دوبارہ لوڈ نہیں ہو سکے: " + e.getMessage(),
-	            "خرابی",
-	            JOptionPane.ERROR_MESSAGE
-	        );
-	
-	        return;
-	
-	    } finally {
-	        loadingChapters = false;
-	    }
-	    if (oldChapterId > 0 &&
-	        chapterComboBox.getSelectedIndex() == -1) {
-	
-	        loadComponents();
-	    }
-	
-	    updateActionButtons();
+	            Arrays.asList(chapterComboBox, componentComboBox, saveButton, deleteButton, refreshButton),
+	            () -> businessFacade.listChapters(),
+	            latestChapters -> {
+	                loadingChapters = true;
+	                try {
+	                    chapterComboBox.removeAllItems();
+	                    chapters.clear();
+	                    int newIndex = -1;
+	                    for (UC1ChapterDTO chapter : latestChapters) {
+	                        if (chapter.getId() == oldChapterId) {
+	                            newIndex = chapters.size();
+	                        }
+	                        chapters.add(chapter);
+	                        chapterComboBox.addItem(chapter.getId() + " - " + chapter.getTitle());
+	                    }
+	                    chapterComboBox.setSelectedIndex(newIndex);
+	                } finally {
+	                    loadingChapters = false;
+	                }
+	                if (oldChapterId > 0 && chapterComboBox.getSelectedIndex() == -1) {
+	                    loadComponents();
+	                }
+	                updateActionButtons();
+	            },
+	            e -> RemoteFailurePresenter.handle(this, e, businessFacade, this::refreshChaptersFromEvent));
 	}
 
 

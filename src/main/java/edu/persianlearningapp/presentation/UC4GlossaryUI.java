@@ -1,19 +1,19 @@
 package edu.persianlearningapp.presentation;
 
-import edu.persianlearningapp.business.BusinessException;
-import edu.persianlearningapp.business.IBusinessFacade;
+import edu.persianlearningapp.client.IClientBusinessFacade;
+import edu.persianlearningapp.client.RemoteAccessException;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.util.Arrays;
 import java.util.List;
 import javax.swing.text.AbstractDocument;
 import javax.swing.text.AttributeSet;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.DocumentFilter;
-import edu.persianlearningapp.dao.DataAccessException;
 
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.event.DocumentEvent;
@@ -79,7 +79,7 @@ public class UC4GlossaryUI extends JPanel implements Observer {
         "ڈیٹا بیس میں خرابی ہے۔ "
         + "براہ کرم دوبارہ کوشش کریں۔";
     
-    private final IBusinessFacade businessFacade;
+    private final IClientBusinessFacade businessFacade;
     private final LearningEventSource events;
     private final JComboBox<UC1ChapterDTO> chapterBox;
 
@@ -97,7 +97,7 @@ public class UC4GlossaryUI extends JPanel implements Observer {
     private JButton addBtn;
     private JButton editBtn;     
     private JButton deleteBtn;   
-    public UC4GlossaryUI(IBusinessFacade businessFacade, LearningEventSource events) {
+    public UC4GlossaryUI(IClientBusinessFacade businessFacade, LearningEventSource events) {
         this.businessFacade = businessFacade;
         this.events = events;
         this.rtlFont    = resolveRtlFont();
@@ -123,8 +123,7 @@ public class UC4GlossaryUI extends JPanel implements Observer {
         add(buildSouthPanel(), BorderLayout.SOUTH);
         updateButtons();
         loadChapters();
-        businessFacade.addObserver(this);   // glossary entry events
-        events.addObserver(this);           // shared events (chapter changes etc.)
+        events.addObserver(this);           // shared & glossary events
     
     }
     
@@ -287,27 +286,33 @@ public class UC4GlossaryUI extends JPanel implements Observer {
     }
 
     private void loadChapters() {
-        int keepId = currentChapterId();
+        final int keepId = currentChapterId();
         loadingChapters = true;
-        try {
-            chapterBox.removeAllItems();
-            for (UC1ChapterDTO c : businessFacade.listChapters()) {
-                chapterBox.addItem(c);
-            }
-            for (int i = 0; i < chapterBox.getItemCount(); i++) {
-                if (chapterBox.getItemAt(i).getId() == keepId) {
-                    chapterBox.setSelectedIndex(i);
-                    break;
-                }
-            }
-        } catch (BusinessException ex) {
-            showError(ex.getMessage());
-        } catch (DataAccessException ex) {
-            showError(MSG_DB_ERROR);
-        } finally {
-            loadingChapters = false;
-        }
-        refreshTable();
+        RemoteTask.run(
+                this,
+                Arrays.asList(chapterBox, addBtn, editBtn, deleteBtn),
+                () -> businessFacade.listChapters(),
+                chapters -> {
+                    try {
+                        chapterBox.removeAllItems();
+                        for (UC1ChapterDTO c : chapters) {
+                            chapterBox.addItem(c);
+                        }
+                        for (int i = 0; i < chapterBox.getItemCount(); i++) {
+                            if (chapterBox.getItemAt(i).getId() == keepId) {
+                                chapterBox.setSelectedIndex(i);
+                                break;
+                            }
+                        }
+                    } finally {
+                        loadingChapters = false;
+                    }
+                    refreshTable();
+                },
+                ex -> {
+                    loadingChapters = false;
+                    RemoteFailurePresenter.handle(this, ex, businessFacade, this::loadChapters);
+                });
     }
 
     private JTextField buildRtlTextField(int columns) {
@@ -319,18 +324,18 @@ public class UC4GlossaryUI extends JPanel implements Observer {
         return field;
     }
     private void handleAdd() {
-        int chapterId = currentChapterId();
-        try {
-            businessFacade.addEntry(chapterId,
-                                persianField.getText(),
-                                urduField.getText());
-            
-            clearFields();
-        } catch (BusinessException ex) {
-            showError(ex.getMessage());
-        } catch (DataAccessException ex) {
-            showError(MSG_DB_ERROR);
-        }
+        final int chapterId = currentChapterId();
+        final String persian = persianField.getText();
+        final String urdu = urduField.getText();
+        RemoteTask.run(
+                this,
+                Arrays.asList(chapterBox, persianField, urduField, addBtn, editBtn, deleteBtn),
+                () -> businessFacade.addEntry(chapterId, persian, urdu),
+                ignored -> {
+                    clearFields();
+                    refreshTable();
+                },
+                ex -> RemoteFailurePresenter.handle(this, ex, businessFacade, this::refreshTable));
     }
     private void handleEdit() {
         int selectedRow = entryTable.getSelectedRow();
@@ -339,20 +344,23 @@ public class UC4GlossaryUI extends JPanel implements Observer {
             return;
         }
 
-        int chapterId = currentChapterId();
-        int entryId   = (Integer) tableModel.getValueAt(selectedRow, COL_ENTRY_ID);
+        final int chapterId = currentChapterId();
+        final int entryId   = (Integer) tableModel.getValueAt(selectedRow, COL_ENTRY_ID);
+        final String persian = persianField.getText();
+        final String urdu = urduField.getText();
 
-        try {
-            businessFacade.editEntry(chapterId, entryId,
-                                 persianField.getText(),
-                                 urduField.getText());
-           
-            clearFields();
-        } catch (BusinessException ex) {
-            showError(ex.getMessage());
-        } catch (DataAccessException ex) {
-            showError(MSG_DB_ERROR);
-        }
+        RemoteTask.run(
+                this,
+                Arrays.asList(chapterBox, persianField, urduField, addBtn, editBtn, deleteBtn),
+                () -> {
+                    businessFacade.editEntry(chapterId, entryId, persian, urdu);
+                    return null;
+                },
+                ignored -> {
+                    clearFields();
+                    refreshTable();
+                },
+                ex -> RemoteFailurePresenter.handle(this, ex, businessFacade, this::refreshTable));
     }
     private void handleDelete() {
         int selectedRow = entryTable.getSelectedRow();
@@ -361,8 +369,8 @@ public class UC4GlossaryUI extends JPanel implements Observer {
             return;
         }
 
-        int chapterId = currentChapterId();
-        int entryId   = (Integer) tableModel.getValueAt(selectedRow, COL_ENTRY_ID);
+        final int chapterId = currentChapterId();
+        final int entryId   = (Integer) tableModel.getValueAt(selectedRow, COL_ENTRY_ID);
 
         Object[] options = {LBL_DELETE, LBL_CANCEL};
         int choice = JOptionPane.showOptionDialog(
@@ -375,40 +383,44 @@ public class UC4GlossaryUI extends JPanel implements Observer {
                 options,
                 options[1]);
 
-        boolean confirmed = (choice == 0);
-        try {
-            businessFacade.deleteEntry(chapterId, entryId, confirmed);
-            if (confirmed) {
-               
-                clearFields();
-            }
-        } catch (BusinessException ex) {
-            showError(ex.getMessage());
-            refreshTable();
-        } catch (DataAccessException ex) {
-            showError(MSG_DB_ERROR);
-        }
+        final boolean confirmed = (choice == 0);
+        RemoteTask.run(
+                this,
+                Arrays.asList(chapterBox, persianField, urduField, addBtn, editBtn, deleteBtn),
+                () -> {
+                    businessFacade.deleteEntry(chapterId, entryId, confirmed);
+                    return null;
+                },
+                ignored -> {
+                    if (confirmed) {
+                        clearFields();
+                    }
+                    refreshTable();
+                },
+                ex -> RemoteFailurePresenter.handle(this, ex, businessFacade, this::refreshTable));
     }
     private void refreshTable() {
-        int chapterId = currentChapterId();
-
+        final int chapterId = currentChapterId();
         tableModel.setRowCount(0);
 
-        try {
-            List<UC4GlossaryEntryDTO> entries = businessFacade.listForAdmin(chapterId);
-            for (UC4GlossaryEntryDTO entry : entries) {
-                tableModel.addRow(new Object[]{
-                    entry.getId(),
-                    entry.getPersianWord(),
-                    entry.getUrduMeaning()
+        RemoteTask.run(
+                this,
+                Arrays.asList(chapterBox, addBtn, editBtn, deleteBtn),
+                () -> businessFacade.listForAdmin(chapterId),
+                entries -> {
+                    for (UC4GlossaryEntryDTO entry : entries) {
+                        tableModel.addRow(new Object[]{
+                            entry.getId(),
+                            entry.getPersianWord(),
+                            entry.getUrduMeaning()
+                        });
+                    }
+                    updateButtons();
+                },
+                ex -> {
+                    updateButtons();
+                    RemoteFailurePresenter.handle(this, ex, businessFacade, this::refreshTable);
                 });
-            }
-        } catch (BusinessException ex) {
-            showError(ex.getMessage());
-        } catch (DataAccessException ex) {
-            showError(MSG_DB_ERROR);
-        }
-        updateButtons();
     }
     private void prefillFieldsFromSelection() {
         int row = entryTable.getSelectedRow();

@@ -1,8 +1,7 @@
 package edu.persianlearningapp.presentation;
 
-import edu.persianlearningapp.business.BusinessException;
-import edu.persianlearningapp.business.IBusinessFacade;
-import edu.persianlearningapp.dao.DataAccessException;
+import edu.persianlearningapp.client.IClientBusinessFacade;
+import edu.persianlearningapp.client.RemoteAccessException;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableCellRenderer;
@@ -11,6 +10,7 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import javax.swing.text.AbstractDocument;
 import javax.swing.text.AttributeSet;
@@ -69,7 +69,7 @@ public class UC6VocabularyMatchingUI extends JPanel implements Observer {
     private static final String MSG_NO_GLOSSARY =
             "اس باب کی لغت میں کوئی اندراج موجود نہیں۔";
 
-    private final IBusinessFacade businessFacade;
+    private final IClientBusinessFacade businessFacade;
     private final LearningEventSource events;
     private final JComboBox<UC1ChapterDTO> chapterBox;
     private boolean loadingChapters = false;
@@ -89,7 +89,7 @@ public class UC6VocabularyMatchingUI extends JPanel implements Observer {
     private List<UC6VocabularyMatchingQuestionDTO> currentQuestions =
             new ArrayList<UC6VocabularyMatchingQuestionDTO>();
 
-    public UC6VocabularyMatchingUI(IBusinessFacade businessFacade,
+    public UC6VocabularyMatchingUI(IClientBusinessFacade businessFacade,
             LearningEventSource events) {
         this.businessFacade = businessFacade;
         this.events = events;
@@ -337,31 +337,37 @@ public class UC6VocabularyMatchingUI extends JPanel implements Observer {
     // ------------------------------------------------------------------
 
     private void loadChapters() {
-        int keepId = currentChapterId();
+        final int keepId = currentChapterId();
         loadingChapters = true;
-        try {
-            chapterBox.removeAllItems();
-            for (UC1ChapterDTO c : businessFacade.listChapters()) {
-                chapterBox.addItem(c);
-            }
-            for (int i = 0; i < chapterBox.getItemCount(); i++) {
-                if (chapterBox.getItemAt(i).getId() == keepId) {
-                    chapterBox.setSelectedIndex(i);
-                    break;
-                }
-            }
-        } catch (BusinessException ex) {
-            showError(ex.getMessage());
-        } catch (DataAccessException ex) {
-            showError(MSG_DB_ERROR);
-        } finally {
-            loadingChapters = false;
-        }
-        refreshTable();
+        RemoteTask.run(
+                this,
+                Arrays.asList(chapterBox, addBtn, editBtn, deleteBtn, questionUpBtn, questionDownBtn),
+                () -> businessFacade.listChapters(),
+                chapters -> {
+                    try {
+                        chapterBox.removeAllItems();
+                        for (UC1ChapterDTO c : chapters) {
+                            chapterBox.addItem(c);
+                        }
+                        for (int i = 0; i < chapterBox.getItemCount(); i++) {
+                            if (chapterBox.getItemAt(i).getId() == keepId) {
+                                chapterBox.setSelectedIndex(i);
+                                break;
+                            }
+                        }
+                    } finally {
+                        loadingChapters = false;
+                    }
+                    refreshTable();
+                },
+                ex -> {
+                    loadingChapters = false;
+                    RemoteFailurePresenter.handle(this, ex, businessFacade, this::loadChapters);
+                });
     }
 
     private void refreshTable() {
-        int chapterId = currentChapterId();
+        final int chapterId = currentChapterId();
 
         questionModel.setRowCount(0);
         pairModel.setRowCount(0);
@@ -371,22 +377,26 @@ public class UC6VocabularyMatchingUI extends JPanel implements Observer {
             return;
         }
 
-        try {
-            currentQuestions = businessFacade.listVocabularyMatchingQuestions(chapterId);
-            for (UC6VocabularyMatchingQuestionDTO q : currentQuestions) {
-                questionModel.addRow(new Object[]{
-                    q.getQuestionId(),
-                    q.getDisplayOrder(),
-                    q.getPrompt(),
-                    q.getPairs().size()
+        RemoteTask.run(
+                this,
+                Arrays.asList(chapterBox, addBtn, editBtn, deleteBtn, questionUpBtn, questionDownBtn),
+                () -> businessFacade.listVocabularyMatchingQuestions(chapterId),
+                loaded -> {
+                    currentQuestions = loaded;
+                    for (UC6VocabularyMatchingQuestionDTO q : currentQuestions) {
+                        questionModel.addRow(new Object[]{
+                            q.getQuestionId(),
+                            q.getDisplayOrder(),
+                            q.getPrompt(),
+                            q.getPairs().size()
+                        });
+                    }
+                    updateButtons();
+                },
+                ex -> {
+                    updateButtons();
+                    RemoteFailurePresenter.handle(this, ex, businessFacade, this::refreshTable);
                 });
-            }
-        } catch (BusinessException ex) {
-            showError(ex.getMessage());
-        } catch (DataAccessException ex) {
-            showError(MSG_DB_ERROR);
-        }
-        updateButtons();
     }
 
     private void showPairsOfSelection() {
@@ -472,15 +482,17 @@ public class UC6VocabularyMatchingUI extends JPanel implements Observer {
             return;
         }
 
-        try {
-            businessFacade.deleteVocabularyMatchingQuestion(
-                    chapterId, selected.getQuestionId(), true);
-        } catch (BusinessException ex) {
-            showError(ex.getMessage());
-        } catch (DataAccessException ex) {
-            showError(MSG_DB_ERROR);
-        }
-        refreshTable();
+        final int questionId = selected.getQuestionId();
+        RemoteTask.run(
+                this,
+                Arrays.asList(chapterBox, addBtn, editBtn, deleteBtn, questionUpBtn, questionDownBtn),
+                () -> {
+                    businessFacade.deleteVocabularyMatchingQuestion(
+                            chapterId, questionId, true);
+                    return null;
+                },
+                ignored -> refreshTable(),
+                ex -> RemoteFailurePresenter.handle(this, ex, businessFacade, this::refreshTable));
     }
     private void applyArabicOnlyFilter(JTextField field) {
 
@@ -536,39 +548,33 @@ public class UC6VocabularyMatchingUI extends JPanel implements Observer {
      * is read first and only the two neighbours swap places.
      */
     private void handleMove(int direction) {
-        int chapterId = currentChapterId();
+        final int chapterId = currentChapterId();
         int row = questionTable.getSelectedRow();
-        int targetRow = row + direction;
+        final int targetRow = row + direction;
         if (row < 0 || row >= currentQuestions.size()
                 || targetRow < 0 || targetRow >= currentQuestions.size()) {
             return;
         }
-        int movingId = currentQuestions.get(row).getQuestionId();
-        int neighbourId = currentQuestions.get(targetRow).getQuestionId();
+        final int movingId = currentQuestions.get(row).getQuestionId();
+        final int neighbourId = currentQuestions.get(targetRow).getQuestionId();
 
-        try {
-            List<Integer> order =
-                    new ArrayList<Integer>(businessFacade.getQuestionOrder(chapterId));
-            int movingIndex = order.indexOf(movingId);
-            int neighbourIndex = order.indexOf(neighbourId);
-            if (movingIndex < 0 || neighbourIndex < 0) {
-                refreshTable();
-                return;
-            }
-            order.set(movingIndex, neighbourId);
-            order.set(neighbourIndex, movingId);
-            businessFacade.saveQuestionOrder(chapterId, order);
-        } catch (BusinessException ex) {
-            showError(ex.getMessage());
-            return;
-        } catch (DataAccessException ex) {
-            showError(MSG_DB_ERROR);
-            return;
-        }
-        refreshTable();
-        if (targetRow < questionTable.getRowCount()) {
-            questionTable.setRowSelectionInterval(targetRow, targetRow);
-        }
+        RemoteTask.run(
+                this,
+                Arrays.asList(chapterBox, addBtn, editBtn, deleteBtn, questionUpBtn, questionDownBtn),
+                () -> {
+                    List<Integer> order = new ArrayList<Integer>(businessFacade.getQuestionOrder(chapterId));
+                    int movingIndex = order.indexOf(movingId);
+                    int neighbourIndex = order.indexOf(neighbourId);
+                    if (movingIndex < 0 || neighbourIndex < 0) {
+                        return Boolean.FALSE;
+                    }
+                    order.set(movingIndex, neighbourId);
+                    order.set(neighbourIndex, movingId);
+                    businessFacade.saveQuestionOrder(chapterId, order);
+                    return Boolean.TRUE;
+                },
+                saved -> refreshTable(),
+                ex -> RemoteFailurePresenter.handle(this, ex, businessFacade, this::refreshTable));
     }
 
     // ------------------------------------------------------------------
@@ -714,23 +720,27 @@ public class UC6VocabularyMatchingUI extends JPanel implements Observer {
                         cellText(formModel, i, 1),
                         i + 1));
             }
-            try {
-                if (existing == null) {
-                    businessFacade.addVocabularyMatchingQuestion(
-                            chapterId, promptField.getText(), pairs);
-                } else {
-                    businessFacade.editVocabularyMatchingQuestion(
-                            chapterId, existing.getQuestionId(),
-                            promptField.getText(), pairs);
-                }
-                dialog.dispose();
-                refreshTable();
-            } catch (BusinessException ex) {
-                // dialog stays open so the admin's text is not lost
-                showError(dialog, ex.getMessage());
-            } catch (DataAccessException ex) {
-                showError(dialog, MSG_DB_ERROR);
-            }
+            final String promptText = promptField.getText();
+            RemoteTask.run(
+                    dialog,
+                    Arrays.asList(saveBtn, cancelBtn, addPairBtn, removePairBtn, upBtn, downBtn, glossaryBtn),
+                    () -> {
+                        if (existing == null) {
+                            businessFacade.addVocabularyMatchingQuestion(chapterId, promptText, pairs);
+                        } else {
+                            businessFacade.editVocabularyMatchingQuestion(
+                                    chapterId, existing.getQuestionId(), promptText, pairs);
+                        }
+                        return null;
+                    },
+                    ignored -> {
+                        dialog.dispose();
+                        refreshTable();
+                    },
+                    ex -> RemoteFailurePresenter.handle(dialog, ex, businessFacade, () -> {
+                        dialog.dispose();
+                        refreshTable();
+                    }));
         });
 
         cancelBtn.addActionListener(e -> dialog.dispose());
@@ -763,16 +773,17 @@ public class UC6VocabularyMatchingUI extends JPanel implements Observer {
      */
     private void pickFromGlossary(Component parent, int chapterId,
             DefaultTableModel formModel) {
-        List<UC4GlossaryEntryDTO> entries;
-        try {
-            entries = businessFacade.listForAdmin(chapterId);
-        } catch (BusinessException ex) {
-            showError(parent, ex.getMessage());
-            return;
-        } catch (DataAccessException ex) {
-            showError(parent, MSG_DB_ERROR);
-            return;
-        }
+        RemoteTask.run(
+                parent,
+                null,
+                () -> businessFacade.listForAdmin(chapterId),
+                entries -> showGlossaryPickerDialog(parent, formModel, entries),
+                ex -> RemoteFailurePresenter.handle(parent, ex, businessFacade,
+                        () -> pickFromGlossary(parent, chapterId, formModel)));
+    }
+
+    private void showGlossaryPickerDialog(Component parent,
+            DefaultTableModel formModel, List<UC4GlossaryEntryDTO> entries) {
         if (entries == null || entries.isEmpty()) {
             showError(parent, MSG_NO_GLOSSARY);
             return;

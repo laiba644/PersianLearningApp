@@ -1,8 +1,9 @@
-
 package edu.persianlearningapp.presentation;
 
 import java.awt.ComponentOrientation;
+import java.awt.Cursor;
 import java.util.Objects;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
@@ -10,126 +11,123 @@ import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
+import javax.swing.SwingWorker;
 
-import edu.persianlearningapp.business.BusinessException;
-import edu.persianlearningapp.business.IBusinessFacade;
-import edu.persianlearningapp.business.IUC11ExerciseAttemptBO;
-import edu.persianlearningapp.business.IUC11ExerciseLoadingBO;
-import edu.persianlearningapp.dao.DataAccessException;
-import edu.persianlearningapp.shared.DTO.ExerciseResultDTO;
-import edu.persianlearningapp.shared.DTO.UC1ChapterDTO;
+import edu.persianlearningapp.client.IClientBusinessFacade;
+import edu.persianlearningapp.client.RemoteAccessException;
+import edu.persianlearningapp.shared.DTO.ExercisePresentationDTO;
+import edu.persianlearningapp.shared.DTO.UC12ResultsDTO;
 
 public class UC11ExerciseNavigationUI {
 
     private final JFrame owner;
-
-    private final IBusinessFacade businessFacade;
-
-    private final IUC11ExerciseLoadingBO exerciseLoadingBO;
-
-    private final Consumer<ExerciseResultDTO> resultHandler;
+    private final IClientBusinessFacade businessFacade;
+    private final Consumer<UC12ResultsDTO> resultHandler;
+    private boolean loading;
 
     public UC11ExerciseNavigationUI(JFrame owner,
-            IBusinessFacade businessFacade,
-            IUC11ExerciseLoadingBO exerciseLoadingBO,
-            Consumer<ExerciseResultDTO> resultHandler) {
+            IClientBusinessFacade businessFacade,
+            Consumer<UC12ResultsDTO> resultHandler) {
 
         this.owner = Objects.requireNonNull(owner);
-
-        this.businessFacade =
-                Objects.requireNonNull(businessFacade);
-
-        this.exerciseLoadingBO =
-                Objects.requireNonNull(exerciseLoadingBO);
-
-        this.resultHandler =
-                Objects.requireNonNull(resultHandler);
+        this.businessFacade = Objects.requireNonNull(businessFacade);
+        this.resultHandler = Objects.requireNonNull(resultHandler);
     }
 
     public void openExercise(int chapterId) {
+        openExercise(chapterId, false);
+    }
 
+    private void openExercise(int chapterId, boolean reconnectFirst) {
         if (!SwingUtilities.isEventDispatchThread()) {
-
-            SwingUtilities.invokeLater(
-                    () -> openExercise(chapterId));
-
+            SwingUtilities.invokeLater(() -> openExercise(chapterId, reconnectFirst));
             return;
         }
-
-        IUC11ExerciseAttemptBO attempt;
-
-        UC1ChapterDTO chapter;
-
-        try {
-
-            attempt = exerciseLoadingBO.startExercise(chapterId);
-
-            chapter = businessFacade.getChapter(chapterId);
-
-        } catch (BusinessException e) {
-
-            showError(e.getMessage());
-
-            return;
-
-        } catch (DataAccessException e) {
-
-            showError(
-                    "باب یا مشق کی معلومات لوڈ نہیں ہو سکیں۔");
-
+        if (loading) {
             return;
         }
+        loading = true;
+        owner.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
 
-        AtomicReference<ExerciseResultDTO> completedResult =
-                new AtomicReference<>();
+        SwingWorker<ExercisePresentationDTO, Void> worker =
+                new SwingWorker<ExercisePresentationDTO, Void>() {
+            @Override
+            protected ExercisePresentationDTO doInBackground() {
+                if (reconnectFirst) {
+                    businessFacade.reconnect();
+                }
+                return businessFacade.startExercise(chapterId);
+            }
 
-        JDialog dialog = new JDialog(
-                owner, "باب کی مشق", true);
+            @Override
+            protected void done() {
+                loading = false;
+                owner.setCursor(Cursor.getDefaultCursor());
+                if (!owner.isDisplayable()) {
+                    return;
+                }
+                ExercisePresentationDTO presentation;
+                try {
+                    presentation = get();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    showRetryableError(chapterId, "مشق لوڈ کرنے کا عمل منقطع ہو گیا۔");
+                    return;
+                } catch (ExecutionException e) {
+                    Throwable cause = e.getCause();
+                    String message = cause instanceof RemoteAccessException
+                            ? cause.getMessage()
+                            : "باب یا مشق کی معلومات لوڈ نہیں ہو سکیں۔";
+                    showRetryableError(chapterId, message);
+                    return;
+                }
+                showExerciseDialog(presentation);
+            }
+        };
+        worker.execute();
+    }
+
+    private void showExerciseDialog(ExercisePresentationDTO presentation) {
+        AtomicReference<UC12ResultsDTO> completedResult = new AtomicReference<>();
+        JDialog dialog = new JDialog(owner, "باب کی مشق", true);
+        UC11ExerciseAttemptUI exerciseUI = new UC11ExerciseAttemptUI(
+                presentation,
+                businessFacade,
+                result -> {
+                    completedResult.set(result);
+                    dialog.dispose();
+                });
 
         try {
-
-            UC11ExerciseAttemptUI exerciseUI =
-                    new UC11ExerciseAttemptUI(
-                            chapter.getTitle(),
-                            attempt,
-                            result -> {
-
-                                completedResult.set(result);
-
-                                dialog.dispose();
-                            });
-
-            dialog.setDefaultCloseOperation(
-                    JDialog.DISPOSE_ON_CLOSE);
-
+            dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
             dialog.setContentPane(exerciseUI);
-
-            dialog.applyComponentOrientation(
-                    ComponentOrientation.RIGHT_TO_LEFT);
-
+            dialog.applyComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
             dialog.setSize(850, 550);
-
             dialog.setLocationRelativeTo(owner);
-
             dialog.setVisible(true);
-
         } finally {
-
+            exerciseUI.markClosed();
             dialog.dispose();
         }
 
         if (completedResult.get() != null) {
-
             resultHandler.accept(completedResult.get());
         }
     }
 
-    private void showError(String message) {
-
-        JOptionPane.showMessageDialog(
+    private void showRetryableError(int chapterId, String message) {
+        Object[] options = { "دوبارہ کوشش کریں", "بند کریں" };
+        int choice = JOptionPane.showOptionDialog(
                 owner,
                 message,
                 "مشق",
-                JOptionPane.ERROR_MESSAGE);
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.ERROR_MESSAGE,
+                null,
+                options,
+                options[0]);
+        if (choice == JOptionPane.YES_OPTION) {
+            openExercise(chapterId, true);
+        }
     }
 }

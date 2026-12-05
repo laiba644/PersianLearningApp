@@ -3,6 +3,7 @@ import java.awt.BorderLayout;
 import javax.swing.JDialog;
 import java.awt.Component;
 import java.awt.ComponentOrientation;
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.IntConsumer;
 import javax.swing.BorderFactory;
@@ -17,9 +18,8 @@ import javax.swing.JScrollPane;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingUtilities;
 
-import edu.persianlearningapp.business.BusinessException;
-import edu.persianlearningapp.business.IBusinessFacade;
-import edu.persianlearningapp.dao.DataAccessException;
+import edu.persianlearningapp.client.IClientBusinessFacade;
+import edu.persianlearningapp.client.RemoteAccessException;
 import edu.persianlearningapp.observer.LearningEventSource;
 import edu.persianlearningapp.observer.Observable;
 import edu.persianlearningapp.observer.Observer;
@@ -27,7 +27,7 @@ import edu.persianlearningapp.shared.DTO.UC10ChapterReadingDTO;
 import edu.persianlearningapp.shared.DTO.UC1ChapterDTO;
 public class UC10ChapterReadingUI extends JPanel implements Observer {
     private static final long serialVersionUID = 1L;
-    private final IBusinessFacade businessFacade;
+    private final IClientBusinessFacade businessFacade;
     private final LearningEventSource events;
     private final IntConsumer exerciseStarter;
     private final DefaultListModel<UC1ChapterDTO> chapterModel = new DefaultListModel<>();
@@ -35,10 +35,10 @@ public class UC10ChapterReadingUI extends JPanel implements Observer {
     private final JLabel statusLabel = new JLabel(" ", JLabel.RIGHT);
     private final JButton openButton = new JButton("باب کھولیں");
     private ChapterSelectionState selectionState = new NoChapterSelectedState();
-    public UC10ChapterReadingUI(IBusinessFacade businessFacade, LearningEventSource events) {
+    public UC10ChapterReadingUI(IClientBusinessFacade businessFacade, LearningEventSource events) {
         this(businessFacade, events, null);
     }
-    public UC10ChapterReadingUI(IBusinessFacade businessFacade, LearningEventSource events,
+    public UC10ChapterReadingUI(IClientBusinessFacade businessFacade, LearningEventSource events,
             IntConsumer exerciseStarter) {
         this.businessFacade = businessFacade;
         this.events = events;
@@ -102,21 +102,28 @@ public class UC10ChapterReadingUI extends JPanel implements Observer {
         });
     }
     private void loadChapters() {
-        UC1ChapterDTO selected = chapterList.getSelectedValue();
-        try {
-            List<UC1ChapterDTO> chapters = businessFacade.listChapters();
-            chapterModel.clear();
-            for (UC1ChapterDTO chapter : chapters) {
-                chapterModel.addElement(chapter);
-                if (selected != null && selected.getId() == chapter.getId()) {
-                    chapterList.setSelectedIndex(chapterModel.getSize() - 1);
-                }
-            }
-            statusLabel.setText(chapters.isEmpty() ? "ابھی کوئی باب موجود نہیں ہے۔" : " ");
-            updateSelectionState();
-        } catch (DataAccessException e) {
-            statusLabel.setText("ابواب کی فہرست لوڈ نہیں ہو سکی۔");
-        }
+        final UC1ChapterDTO selected = chapterList.getSelectedValue();
+        RemoteTask.run(
+                this,
+                Arrays.asList(chapterList, openButton),
+                statusLabel,
+                "ابواب لوڈ ہو رہے ہیں...",
+                () -> businessFacade.listChapters(),
+                chapters -> {
+                    chapterModel.clear();
+                    for (UC1ChapterDTO chapter : chapters) {
+                        chapterModel.addElement(chapter);
+                        if (selected != null && selected.getId() == chapter.getId()) {
+                            chapterList.setSelectedIndex(chapterModel.getSize() - 1);
+                        }
+                    }
+                    statusLabel.setText(chapters.isEmpty() ? "ابھی کوئی باب موجود نہیں ہے۔" : " ");
+                    updateSelectionState();
+                },
+                e -> {
+                    statusLabel.setText("ابواب کی فہرست لوڈ نہیں ہو سکی۔");
+                    RemoteFailurePresenter.handle(this, e, businessFacade, this::loadChapters);
+                });
     }
     private void updateSelectionState() {
         UC1ChapterDTO selected = chapterList.getSelectedValue();
@@ -126,33 +133,38 @@ public class UC10ChapterReadingUI extends JPanel implements Observer {
         openButton.setEnabled(selectionState.canOpenChapter());
     }
     private void showChapter(int chapterId) {
-        try {
-            UC10ChapterReadingDTO reading = businessFacade.readChapter(chapterId);
-            UC10ChapterContentUI content = new UC10ChapterContentUI(reading);
-            Object[] buttons = exerciseStarter == null
-                    ? new Object[] {"بند کریں"}
-                    : new Object[] {"مشق شروع کریں", "بند کریں"};
-            JOptionPane pane = new JOptionPane(content, JOptionPane.PLAIN_MESSAGE,
-                    JOptionPane.DEFAULT_OPTION, null, buttons, buttons[buttons.length - 1]);
-            JDialog dialog = pane.createDialog(this, "باب پڑھیں");
-            try {
-                AppStyle.apply(dialog.getContentPane());
-                pane.setBackground(content.getBackground());
-                dialog.applyComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
-                dialog.pack();
-                dialog.setLocationRelativeTo(this);
-                dialog.setVisible(true);
-            } finally {
-                dialog.dispose();
-            }
-            if (exerciseStarter != null && buttons[0].equals(pane.getValue())) {
-                handleReadingDialogChoice(0, reading, exerciseStarter);
-            }
-        } catch (BusinessException e) {
-            statusLabel.setText(e.getMessage());
-        } catch (DataAccessException e) {
-            statusLabel.setText("منتخب باب لوڈ نہیں ہو سکا۔");
-        }
+        RemoteTask.run(
+                this,
+                Arrays.asList(chapterList, openButton),
+                statusLabel,
+                "باب لوڈ ہو رہا ہے...",
+                () -> businessFacade.readChapter(chapterId),
+                reading -> {
+                    UC10ChapterContentUI content = new UC10ChapterContentUI(reading);
+                    Object[] buttons = exerciseStarter == null
+                            ? new Object[] {"بند کریں"}
+                            : new Object[] {"مشق شروع کریں", "بند کریں"};
+                    JOptionPane pane = new JOptionPane(content, JOptionPane.PLAIN_MESSAGE,
+                            JOptionPane.DEFAULT_OPTION, null, buttons, buttons[buttons.length - 1]);
+                    JDialog dialog = pane.createDialog(this, "باب پڑھیں");
+                    try {
+                        AppStyle.apply(dialog.getContentPane());
+                        pane.setBackground(content.getBackground());
+                        dialog.applyComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
+                        dialog.pack();
+                        dialog.setLocationRelativeTo(this);
+                        dialog.setVisible(true);
+                    } finally {
+                        dialog.dispose();
+                    }
+                    if (exerciseStarter != null && buttons[0].equals(pane.getValue())) {
+                        handleReadingDialogChoice(0, reading, exerciseStarter);
+                    }
+                },
+                e -> {
+                    statusLabel.setText(e.getMessage());
+                    RemoteFailurePresenter.handle(this, e, businessFacade, () -> showChapter(chapterId));
+                });
     }
     static void handleReadingDialogChoice(int choice, UC10ChapterReadingDTO reading,
             IntConsumer exerciseStarter) {

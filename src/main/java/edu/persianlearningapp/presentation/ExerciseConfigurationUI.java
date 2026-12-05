@@ -1,8 +1,7 @@
 package edu.persianlearningapp.presentation;
 
-import edu.persianlearningapp.business.BusinessException;
-import edu.persianlearningapp.business.IBusinessFacade;
-import edu.persianlearningapp.dao.DataAccessException;
+import edu.persianlearningapp.client.IClientBusinessFacade;
+import edu.persianlearningapp.client.RemoteAccessException;
 import edu.persianlearningapp.observer.LearningEventSource;
 import edu.persianlearningapp.observer.Observable;
 import edu.persianlearningapp.observer.Observer;
@@ -15,6 +14,7 @@ import java.awt.Component;
 import java.awt.ComponentOrientation;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -34,7 +34,7 @@ public class ExerciseConfigurationUI extends JPanel implements Observer {
 
     private static final long serialVersionUID = 1L;
 
-    private final IBusinessFacade businessFacade;
+    private final IClientBusinessFacade businessFacade;
     private final LearningEventSource events;
 
     private final JComboBox<UC1ChapterDTO> chapterBox = new JComboBox<UC1ChapterDTO>();
@@ -44,7 +44,7 @@ public class ExerciseConfigurationUI extends JPanel implements Observer {
     private boolean loadingChapters;
     private boolean observing;
 
-    public ExerciseConfigurationUI(IBusinessFacade businessFacade, LearningEventSource events) {
+    public ExerciseConfigurationUI(IClientBusinessFacade businessFacade, LearningEventSource events) {
         this.businessFacade = businessFacade;
         this.events = events;
 
@@ -143,45 +143,41 @@ public class ExerciseConfigurationUI extends JPanel implements Observer {
     }
 
     private void loadChapters(boolean preserveSelection) {
-        UC1ChapterDTO previous = (UC1ChapterDTO) chapterBox.getSelectedItem();
-        boolean configurationLoaded = saveButton.isEnabled();
+        final UC1ChapterDTO previous = (UC1ChapterDTO) chapterBox.getSelectedItem();
+        final boolean configurationLoaded = saveButton.isEnabled();
 
-        try {
-            List<UC1ChapterDTO> chapters = businessFacade.listChapters();
-            loadingChapters = true;
-
-            try {
-                chapterBox.removeAllItems();
-
-                for (UC1ChapterDTO chapter : chapters) {
-                    chapterBox.addItem(chapter);
-                }
-
-                if (previous != null) {
-                    for (UC1ChapterDTO chapter : chapters) {
-                        if (chapter.getId() == previous.getId()) {
-                            chapterBox.setSelectedItem(chapter);
-                            break;
+        RemoteTask.run(
+                this,
+                Arrays.asList(chapterBox, saveButton),
+                () -> businessFacade.listChapters(),
+                chapters -> {
+                    loadingChapters = true;
+                    try {
+                        chapterBox.removeAllItems();
+                        for (UC1ChapterDTO chapter : chapters) {
+                            chapterBox.addItem(chapter);
                         }
+                        if (previous != null) {
+                            for (UC1ChapterDTO chapter : chapters) {
+                                if (chapter.getId() == previous.getId()) {
+                                    chapterBox.setSelectedItem(chapter);
+                                    break;
+                                }
+                            }
+                        }
+                    } finally {
+                        loadingChapters = false;
                     }
-                }
-            } finally {
-                loadingChapters = false;
-            }
-
-            UC1ChapterDTO selected = (UC1ChapterDTO) chapterBox.getSelectedItem();
-            boolean sameChapter = previous != null && selected != null && previous.getId() == selected.getId();
-
-            if (!preserveSelection || !sameChapter || !configurationLoaded) {
-                loadConfiguration();
-            }
-        } catch (BusinessException e) {
-            setChoicesEnabled(false);
-            showError(e.getMessage());
-        } catch (DataAccessException e) {
-            setChoicesEnabled(false);
-            showError("ابواب لوڈ نہیں ہو سکے۔ ڈیٹا بیس کا کنکشن چیک کریں۔");
-        }
+                    UC1ChapterDTO selected = (UC1ChapterDTO) chapterBox.getSelectedItem();
+                    boolean sameChapter = previous != null && selected != null && previous.getId() == selected.getId();
+                    if (!preserveSelection || !sameChapter || !configurationLoaded) {
+                        loadConfiguration();
+                    }
+                },
+                e -> {
+                    setChoicesEnabled(false);
+                    RemoteFailurePresenter.handle(this, e, businessFacade, () -> loadChapters(preserveSelection));
+                });
     }
 
     private void loadConfiguration() {
@@ -189,29 +185,26 @@ public class ExerciseConfigurationUI extends JPanel implements Observer {
         clearChoices();
 
         UC1ChapterDTO chapter = (UC1ChapterDTO) chapterBox.getSelectedItem();
-
         if (chapter == null) {
             return;
         }
 
-        try {
-            ExerciseConfigurationDTO configuration = businessFacade.getExerciseConfiguration(chapter.getId());
-
-            if (configuration == null) {
-                showError("مشقوں کا انتخاب لوڈ نہیں ہو سکا۔");
-                return;
-            }
-
-            for (Map.Entry<ExerciseTypeEnum, JCheckBox> choice : choices.entrySet()) {
-                choice.getValue().setSelected(configuration.hasExerciseType(choice.getKey()));
-            }
-
-            setChoicesEnabled(true);
-        } catch (BusinessException e) {
-            showError(e.getMessage());
-        } catch (DataAccessException e) {
-            showError("مشقوں کا انتخاب لوڈ نہیں ہو سکا۔ ڈیٹا بیس چیک کریں۔");
-        }
+        final int chapterId = chapter.getId();
+        RemoteTask.run(
+                this,
+                Arrays.asList(chapterBox, saveButton),
+                () -> businessFacade.getExerciseConfiguration(chapterId),
+                configuration -> {
+                    if (configuration == null) {
+                        showError("مشقوں کا انتخاب لوڈ نہیں ہو سکا۔");
+                        return;
+                    }
+                    for (Map.Entry<ExerciseTypeEnum, JCheckBox> choice : choices.entrySet()) {
+                        choice.getValue().setSelected(configuration.hasExerciseType(choice.getKey()));
+                    }
+                    setChoicesEnabled(true);
+                },
+                e -> RemoteFailurePresenter.handle(this, e, businessFacade, this::loadConfiguration));
     }
 
     private void saveConfiguration() {
@@ -230,14 +223,18 @@ public class ExerciseConfigurationUI extends JPanel implements Observer {
             }
         }
 
-        try {
-            businessFacade.saveExerciseConfiguration(configuration);
-            JOptionPane.showMessageDialog(this, "مشقوں کا انتخاب محفوظ ہو گیا۔", "محفوظ", JOptionPane.INFORMATION_MESSAGE);
-        } catch (BusinessException e) {
-            showError(e.getMessage());
-        } catch (DataAccessException e) {
-            showError("انتخاب محفوظ نہیں ہو سکا۔ ڈیٹا بیس چیک کریں۔");
-        }
+        RemoteTask.run(
+                this,
+                Arrays.asList(chapterBox, saveButton),
+                () -> {
+                    businessFacade.saveExerciseConfiguration(configuration);
+                    return null;
+                },
+                ignored -> {
+                    JOptionPane.showMessageDialog(this, "مشقوں کا انتخاب محفوظ ہو گیا۔", "محفوظ", JOptionPane.INFORMATION_MESSAGE);
+                    loadConfiguration();
+                },
+                e -> RemoteFailurePresenter.handle(this, e, businessFacade, this::loadConfiguration));
     }
 
     @Override
