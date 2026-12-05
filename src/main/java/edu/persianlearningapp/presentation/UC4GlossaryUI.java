@@ -1,7 +1,7 @@
 package edu.persianlearningapp.presentation;
 
-import edu.persianlearningapp.business.BusinessException;
-import edu.persianlearningapp.business.IBusinessFacade;
+import edu.persianlearningapp.client.IClientBusinessFacade;
+import edu.persianlearningapp.client.RemoteAccessException;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -13,7 +13,6 @@ import javax.swing.text.AbstractDocument;
 import javax.swing.text.AttributeSet;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.DocumentFilter;
-import edu.persianlearningapp.dao.DataAccessException;
 
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.event.DocumentEvent;
@@ -79,7 +78,7 @@ public class UC4GlossaryUI extends JPanel implements Observer {
         "ڈیٹا بیس میں خرابی ہے۔ "
         + "براہ کرم دوبارہ کوشش کریں۔";
     
-    private final IBusinessFacade businessFacade;
+    private final IClientBusinessFacade businessFacade;
     private final LearningEventSource events;
     private final JComboBox<UC1ChapterDTO> chapterBox;
 
@@ -97,7 +96,7 @@ public class UC4GlossaryUI extends JPanel implements Observer {
     private JButton addBtn;
     private JButton editBtn;     
     private JButton deleteBtn;   
-    public UC4GlossaryUI(IBusinessFacade businessFacade, LearningEventSource events) {
+    public UC4GlossaryUI(IClientBusinessFacade businessFacade, LearningEventSource events) {
         this.businessFacade = businessFacade;
         this.events = events;
         this.rtlFont    = resolveRtlFont();
@@ -123,8 +122,7 @@ public class UC4GlossaryUI extends JPanel implements Observer {
         add(buildSouthPanel(), BorderLayout.SOUTH);
         updateButtons();
         loadChapters();
-        businessFacade.addObserver(this);   // glossary entry events
-        events.addObserver(this);           // shared events (chapter changes etc.)
+        events.addObserver(this);           // shared & glossary events
     
     }
     
@@ -300,10 +298,8 @@ public class UC4GlossaryUI extends JPanel implements Observer {
                     break;
                 }
             }
-        } catch (BusinessException ex) {
+        } catch (RemoteAccessException ex) {
             showError(ex.getMessage());
-        } catch (DataAccessException ex) {
-            showError(MSG_DB_ERROR);
         } finally {
             loadingChapters = false;
         }
@@ -326,10 +322,8 @@ public class UC4GlossaryUI extends JPanel implements Observer {
                                 urduField.getText());
             
             clearFields();
-        } catch (BusinessException ex) {
+        } catch (RemoteAccessException ex) {
             showError(ex.getMessage());
-        } catch (DataAccessException ex) {
-            showError(MSG_DB_ERROR);
         }
     }
     private void handleEdit() {
@@ -348,10 +342,8 @@ public class UC4GlossaryUI extends JPanel implements Observer {
                                  urduField.getText());
            
             clearFields();
-        } catch (BusinessException ex) {
+        } catch (RemoteAccessException ex) {
             showError(ex.getMessage());
-        } catch (DataAccessException ex) {
-            showError(MSG_DB_ERROR);
         }
     }
     private void handleDelete() {
@@ -382,11 +374,9 @@ public class UC4GlossaryUI extends JPanel implements Observer {
                
                 clearFields();
             }
-        } catch (BusinessException ex) {
+        } catch (RemoteAccessException ex) {
             showError(ex.getMessage());
             refreshTable();
-        } catch (DataAccessException ex) {
-            showError(MSG_DB_ERROR);
         }
     }
     private void refreshTable() {
@@ -403,10 +393,8 @@ public class UC4GlossaryUI extends JPanel implements Observer {
                     entry.getUrduMeaning()
                 });
             }
-        } catch (BusinessException ex) {
+        } catch (RemoteAccessException ex) {
             showError(ex.getMessage());
-        } catch (DataAccessException ex) {
-            showError(MSG_DB_ERROR);
         }
         updateButtons();
     }
