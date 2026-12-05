@@ -34,9 +34,8 @@ import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableModel;
 
-import edu.persianlearningapp.business.BusinessException;
-import edu.persianlearningapp.business.IBusinessFacade;
-import edu.persianlearningapp.dao.DataAccessException;
+import edu.persianlearningapp.client.IClientBusinessFacade;
+import edu.persianlearningapp.client.RemoteAccessException;
 
 public class UC7SentenceCompletionUI extends JPanel implements Observer{
 
@@ -45,7 +44,7 @@ public class UC7SentenceCompletionUI extends JPanel implements Observer{
     private static final int COL_MODEL = 2;
     private static final int COL_ALTERNATIVES = 3;
     
-    private final IBusinessFacade businessFacade;
+    private final IClientBusinessFacade businessFacade;
     private UC1ChapterDTO lastSelectedChapter;
     private final JComboBox<UC1ChapterDTO> chapterBox;
 
@@ -73,7 +72,7 @@ public class UC7SentenceCompletionUI extends JPanel implements Observer{
     private boolean sentenceCompletionEnabled = false;
 
     public UC7SentenceCompletionUI(
-            IBusinessFacade businessFacade,
+            IClientBusinessFacade businessFacade,
             LearningEventSource eventSource) {
 
         this.businessFacade = businessFacade;
@@ -921,8 +920,7 @@ public class UC7SentenceCompletionUI extends JPanel implements Observer{
 
         String message;
 
-        if (ex instanceof BusinessException
-                || ex instanceof DataAccessException) {
+        if (ex instanceof RemoteAccessException) {
 
             message = ex.getMessage();
 
