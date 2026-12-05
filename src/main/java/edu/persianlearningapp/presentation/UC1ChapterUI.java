@@ -1,13 +1,12 @@
 package edu.persianlearningapp.presentation;
 import javax.swing.ListSelectionModel;
 
-import edu.persianlearningapp.business.BusinessException;
-import edu.persianlearningapp.business.IBusinessFacade;
+import edu.persianlearningapp.client.IClientBusinessFacade;
+import edu.persianlearningapp.client.RemoteAccessException;
 import edu.persianlearningapp.observer.LearningEventSource;
 import edu.persianlearningapp.observer.Observable;
 import edu.persianlearningapp.observer.Observer;
 import edu.persianlearningapp.shared.DTO.UC1ChapterDTO;
-import edu.persianlearningapp.dao.DataAccessException;
 import java.awt.Color;
 import java.awt.Insets;
 import javax.swing.BorderFactory;
@@ -27,13 +26,13 @@ import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
 public class UC1ChapterUI extends JPanel implements Observer {
 
-    private final IBusinessFacade businessFacade;
+    private final IClientBusinessFacade businessFacade;
     private final DefaultListModel<UC1ChapterDTO> chapterModel = new DefaultListModel<UC1ChapterDTO>();
     private final JList<UC1ChapterDTO> chapterList = new JList<UC1ChapterDTO>(chapterModel);
     private final JButton viewButton = new JButton("باب دیکھیں");
     private final JButton renameButton = new JButton("عنوان تبدیل کریں");
     private final JButton deleteButton = new JButton("حذف کریں");
-    public UC1ChapterUI(IBusinessFacade businessFacade, LearningEventSource eventSource) {
+    public UC1ChapterUI(IClientBusinessFacade businessFacade, LearningEventSource eventSource) {
         this.businessFacade = businessFacade;
         setLayout(new BorderLayout(16, 16));
         setBackground(new Color(245, 247, 250));
@@ -155,7 +154,7 @@ public class UC1ChapterUI extends JPanel implements Observer {
         try {
             int chapterId = businessFacade.createChapter(title);
             showMessage("باب محفوظ ہوگیا۔ شناخت: " + chapterId);
-        } catch (BusinessException e) {
+        } catch (RemoteAccessException e) {
             showError(e.getMessage());
         } catch (RuntimeException e) {
             showError("باب محفوظ نہیں ہو سکا۔ ڈیٹا بیس کا کنکشن چیک کریں۔");
@@ -171,11 +170,8 @@ public class UC1ChapterUI extends JPanel implements Observer {
         UC1ChapterDTO chapter;
         try {
             chapter = businessFacade.getChapter(selected.getId());
-        } catch (BusinessException e) {
+        } catch (RemoteAccessException e) {
             showError(e.getMessage());
-            return;
-        } catch (DataAccessException e) {
-            showError("باب کی تفصیل نہیں کھل سکی۔");
             return;
         }
 
@@ -198,7 +194,7 @@ public class UC1ChapterUI extends JPanel implements Observer {
         try {
             businessFacade.renameChapter(selected.getId(), title);
             showMessage("باب کا عنوان تبدیل ہوگیا۔");
-        } catch (BusinessException e) {
+        } catch (RemoteAccessException e) {
             showError(e.getMessage());
         } catch (RuntimeException e) {
             showError("عنوان تبدیل نہیں ہو سکا۔");
@@ -217,11 +213,8 @@ public class UC1ChapterUI extends JPanel implements Observer {
         }
         try {
             businessFacade.deleteChapter(selected.getId(), true);
-        } catch (BusinessException e) {
+        } catch (RemoteAccessException e) {
             showError(e.getMessage());
-            return;
-        } catch (DataAccessException e) {
-            showError("باب حذف نہیں ہو سکا۔");
             return;
         }
         showMessage("باب حذف ہوگیا۔");
