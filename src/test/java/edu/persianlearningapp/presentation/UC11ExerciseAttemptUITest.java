@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 import javax.swing.JButton;
@@ -26,6 +27,8 @@ import javax.swing.JTextArea;
 import javax.swing.SwingUtilities;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import edu.persianlearningapp.client.IClientBusinessFacade;
 import edu.persianlearningapp.client.RemoteAccessException;
@@ -277,15 +280,14 @@ class UC11ExerciseAttemptUITest {
                         }
 
                         @Override
-                        public void showMessage(Component p, String m, String t, int mt) {
+                        public void showMessage(Component p, String m, String t, int mt) {}
+
+                        @Override
+                        public int showOption(Component p, String m, String t, int mt, Object[] opts) {
                             if (mt == JOptionPane.WARNING_MESSAGE) {
                                 warningShown.countDown();
                             }
-                        }
-
-                        @Override
-                        public int showOption(Component p, String m, String t, Object[] opts) {
-                            return 1;
+                            return JOptionPane.NO_OPTION;
                         }
                     });
             uiRef.set(ui);
@@ -297,10 +299,53 @@ class UC11ExerciseAttemptUITest {
         assertFalse(resultDelivered.get());
         assertEquals(1, stub.submitCalls);
         assertEquals(Integer.valueOf(1), sessionRef.get().getResponse(1).getSelectedOptionId());
-        SwingUtilities.invokeAndWait(() -> assertTrue(button(uiRef.get(), "مشق جمع کریں").isEnabled()));
+        SwingUtilities.invokeAndWait(() -> {
+            UC11ExerciseAttemptUI ui = uiRef.get();
+            assertTrue(button(ui, "مشق جمع کریں").isEnabled());
+            button(ui, "اگلا سوال").doClick();
+            assertTrue(hasLabel(ui, "پچھلی کوشش کا نتیجہ معلوم نہیں ہو سکا۔"));
+        });
     }
 
-    private static final class ConfirmYesPrompter implements UC11ExerciseAttemptUI.DialogPrompter {
+    @ParameterizedTest
+    @EnumSource(value = Category.class, names = {"TRANSPORT", "UNKNOWN_OUTCOME"})
+    void reconnectPreservesTheAnswerAndDoesNotSubmitAgain(Category category) throws Exception {
+        ClientFacadeStub stub = new ClientFacadeStub();
+        stub.submitException = new RemoteAccessException(category, "رابطہ منقطع ہو گیا۔");
+        CountDownLatch readyAfterReconnect = new CountDownLatch(1);
+        AtomicBoolean resultDelivered = new AtomicBoolean();
+        AtomicReference<UC11ExerciseSession> sessionRef = new AtomicReference<>();
+
+        SwingUtilities.invokeAndWait(() -> {
+            UC11ExerciseSession session = new UC11ExerciseSession(presentation());
+            sessionRef.set(session);
+            UC11ExerciseAttemptUI ui = new UC11ExerciseAttemptUI(session, stub,
+                    result -> resultDelivered.set(true), new ConfirmYesPrompter() {
+                        @Override
+                        public int showOption(Component parent, String message, String title, int messageType,
+                                Object[] options) {
+                            assertEquals("دوبارہ جڑیں", options[0]);
+                            return JOptionPane.YES_OPTION;
+                        }
+                    });
+            JButton submit = button(ui, "مشق جمع کریں");
+            submit.addPropertyChangeListener("enabled", event -> {
+                if (Boolean.TRUE.equals(event.getNewValue()) && stub.reconnectCalls.get() == 1) {
+                    readyAfterReconnect.countDown();
+                }
+            });
+            components(ui, JRadioButton.class).get(0).doClick();
+            submit.doClick();
+        });
+
+        assertTrue(readyAfterReconnect.await(3, TimeUnit.SECONDS));
+        assertEquals(1, stub.reconnectCalls.get());
+        assertEquals(1, stub.submitCalls);
+        assertFalse(resultDelivered.get());
+        assertEquals(Integer.valueOf(1), sessionRef.get().getResponse(1).getSelectedOptionId());
+    }
+
+    private static class ConfirmYesPrompter implements UC11ExerciseAttemptUI.DialogPrompter {
         @Override
         public int confirm(Component parent, String message, String title, int optionType, int messageType) {
             return JOptionPane.YES_OPTION;
@@ -311,8 +356,8 @@ class UC11ExerciseAttemptUITest {
         }
 
         @Override
-        public int showOption(Component parent, String message, String title, Object[] options) {
-            return 1;
+        public int showOption(Component parent, String message, String title, int messageType, Object[] options) {
+            return JOptionPane.NO_OPTION;
         }
     }
 
@@ -322,6 +367,7 @@ class UC11ExerciseAttemptUITest {
         RemoteAccessException submitException;
         int submitCalls;
         ExerciseSubmissionDTO lastSubmission;
+        final AtomicInteger reconnectCalls = new AtomicInteger();
 
         @Override
         public UC12ResultsDTO submitExercise(ExerciseSubmissionDTO submission) {
@@ -340,7 +386,7 @@ class UC11ExerciseAttemptUITest {
             return submitResult;
         }
 
-        @Override public void reconnect() {}
+        @Override public void reconnect() { reconnectCalls.incrementAndGet(); }
         @Override public int createChapter(String title) { return 0; }
         @Override public List<UC1ChapterDTO> listChapters() { return Collections.emptyList(); }
         @Override public UC1ChapterDTO getChapter(int chapterId) { return null; }

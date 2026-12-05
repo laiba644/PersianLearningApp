@@ -1,7 +1,9 @@
 package edu.persianlearningapp.server;
 
+import java.rmi.AlreadyBoundException;
 import java.rmi.NoSuchObjectException;
 import java.rmi.Remote;
+import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
@@ -26,12 +28,25 @@ public final class BusinessServer {
     private BusinessServer() {
     }
 
-    public static void main(String[] args) throws Exception {
-        String host = requiredProperty("java.rmi.server.hostname", "127.0.0.1");
-        int registryPort = readPort("persian.rmi.registryPort", "1099");
-        int servicePort = readPort("persian.rmi.servicePort", "1100");
-        String serviceName = requiredProperty("persian.rmi.serviceName", "PersianLearning");
-        System.setProperty("java.rmi.server.hostname", host);
+    public static void main(String[] args) {
+        try {
+            start(ServerConfig.load(args));
+        } catch (IllegalArgumentException failure) {
+            System.err.println("Server configuration error: " + failure.getMessage());
+            System.exit(1);
+        } catch (SQLException failure) {
+            System.err.println("Could not connect to MySQL. Check that MySQL is running and verify "
+                    + "db.url, db.user, and db.password. SQL state: " + failure.getSQLState());
+            System.exit(1);
+        } catch (RemoteException | AlreadyBoundException failure) {
+            System.err.println("Could not start RMI (" + failure.getClass().getSimpleName()
+                    + "). Check that the configured registry and service ports are available.");
+            System.exit(1);
+        }
+    }
+
+    private static void start(ServerConfig config) throws SQLException, RemoteException, AlreadyBoundException {
+        System.setProperty("java.rmi.server.hostname", config.host);
 
         IDALFacade dal = new MySQLDAOFactory().createDALFacade();
         LearningEventSource events = new LearningEventSource();
@@ -45,45 +60,33 @@ public final class BusinessServer {
                         () -> revisions.deleteIfCurrent(chapterId, revision)),
                 revisions::writeIfCurrent, new ExerciseDTOMapper(), new ExerciseSessionRegistry(),
                 new UC12ResultsBO());
-        Registry registry = LocateRegistry.createRegistry(registryPort);
+        if (config.databaseUrl != null) {
+            DatabaseConnection.configure(config.databaseUrl, config.databaseUser, config.databasePassword);
+            DatabaseConnection.open();
+        }
+
+        Registry registry = null;
         try {
-            Remote stub = UnicastRemoteObject.exportObject(service, servicePort);
-            registry.bind(serviceName, stub);
+            registry = LocateRegistry.createRegistry(config.registryPort);
+            Remote stub = UnicastRemoteObject.exportObject(service, config.servicePort);
+            registry.bind(config.serviceName, stub);
+            Registry boundRegistry = registry;
             Runtime.getRuntime().addShutdownHook(new Thread(
-                    () -> stop(service, registry), "persian-rmi-shutdown"));
-        } catch (Exception failure) {
+                    () -> stop(service, boundRegistry), "persian-rmi-shutdown"));
+        } catch (RemoteException | AlreadyBoundException | RuntimeException failure) {
             stop(service, registry);
             throw failure;
         }
 
         System.out.printf("RMI ready: %s:%d/%s (service port %d)%n",
-                host, registryPort, serviceName, servicePort);
-    }
-
-    private static String requiredProperty(String name, String fallback) {
-        String value = System.getProperty(name, fallback).trim();
-        if (value.isEmpty()) {
-            throw new IllegalArgumentException(name + " must not be blank.");
-        }
-        return value;
-    }
-
-    private static int readPort(String name, String fallback) {
-        int port;
-        try {
-            port = Integer.parseInt(requiredProperty(name, fallback));
-        } catch (NumberFormatException failure) {
-            throw new IllegalArgumentException(name + " must be a valid TCP port.", failure);
-        }
-        if (port < 1 || port > 65535) {
-            throw new IllegalArgumentException(name + " must be between 1 and 65535.");
-        }
-        return port;
+                config.host, config.registryPort, config.serviceName, config.servicePort);
     }
 
     private static void stop(Remote service, Registry registry) {
         unexport(service);
-        unexport(registry);
+        if (registry != null) {
+            unexport(registry);
+        }
         try {
             DatabaseConnection.close();
             System.out.println("RMI shutdown and JDBC cleanup complete.");

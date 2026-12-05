@@ -662,6 +662,7 @@ database installation.
 | 2 | database/iteration2_migration.sql |
 | 3 | database/uc5_option_smallint_migration.sql |
 | 4 | database/uc9_persian_typing_migration.sql |
+| 5 | wp02_chapter_revision.sql |
 
 For an existing database, apply only pending migrations
 after inspecting the schema.
@@ -670,15 +671,9 @@ Back up existing data before applying migrations.
 
 ### Database Configuration
 
-The existing database connection implementation is
-located in:
-
-```text
-edu.persianlearningapp.dao.mysql.DatabaseConnection
-```
-
-WP-02 must update the implementation to use
-server-side configuration and safe transaction handling.
+Set `db.url`, `db.user`, and `db.password` in `config/server.properties`.
+The server checks the MySQL connection before publishing its RMI service
+when launched with this file.
 
 Default development coordinates:
 
@@ -695,10 +690,8 @@ to GitHub or distributed with the client.
 
 ## 15. RMI Configuration
 
-The following is the planned configuration structure.
-
-Actual configuration loading must be finalized
-during WP-02 and WP-04 integration.
+Copy each `.properties.example` file to the matching `.properties` file,
+then edit the server's MySQL settings for your machine.
 
 ```text
 config/
@@ -711,27 +704,28 @@ config/
 ### Server Configuration
 
 ```properties
-rmi.host=localhost
+rmi.host=127.0.0.1
 rmi.registryPort=1099
 rmi.exportPort=1100
-rmi.serviceName=PersianLearningService
+rmi.serviceName=PersianLearning
 
 db.url=jdbc:mysql://localhost:3306/persian_learning_app_team?useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC
 db.user=YOUR_DB_USER
-db.password=YOUR_DB_PASSWORD
+db.password=
 ```
 
 ### Client Configuration
 
 ```properties
-rmi.host=localhost
+rmi.host=127.0.0.1
 rmi.registryPort=1099
-rmi.serviceName=PersianLearningService
+rmi.serviceName=PersianLearning
 ```
 
 For two-machine execution, configure the client's
 remote host and the server's advertised host using
-the server's reachable LAN address.
+the server's reachable LAN address. Both files must use the same registry
+port and service name.
 
 Example configuration files may be committed.
 
@@ -779,26 +773,23 @@ The client artifact must not contain:
 Do not package the client using the combined Eclipse
 bin directory.
 
-### Planned Build Scripts
+### Build the JARs
 
-```text
-build.bat
-start-server.bat
-start-client.bat
-```
+Run `./build.ps1` from PowerShell with a JDK that supports `javac --release 8`
+and the Connector/J file from the setup steps above. The build writes the
+three JARs to `dist/` and copies the server's JDBC driver into `dist/lib/`.
 
-These scripts will be implemented and verified
-under WP-04.
+### Windows Launch Scripts
+
+`start-server.bat` and `start-client.bat` launch the matching JAR with its
+configuration under `config/`. Either script also accepts a configuration
+file path as its first argument.
 
 ---
 
 ## 17. Running the Distributed Application
 
-The following launch commands are planned for the
-completed distributed implementation.
-
-They require WP-02, WP-03 and WP-04 integration
-before they can be used.
+Build the JARs and create the local configuration files before launching.
 
 ### Step 1: Start MySQL
 
@@ -806,8 +797,8 @@ Start MySQL on the server machine.
 
 ### Step 2: Start RMI Server
 
-```cmd
-java -cp "dist/server.jar;dist/shared-contract.jar;lib/mysql-connector-j-8.4.0.jar" edu.persianlearningapp.BusinessServer config/server.properties
+```powershell
+./start-server.bat
 ```
 
 The server must report successful initialization
@@ -817,12 +808,17 @@ and RMI registry binding.
 
 Open another terminal or use the client machine.
 
-```cmd
-java -cp "dist/client.jar;dist/shared-contract.jar" edu.persianlearningapp.ClientMain config/client.properties
+```powershell
+./start-client.bat
 ```
 
-On Linux and macOS, use a colon instead of a semicolon
-as the classpath separator.
+You can also launch the JARs directly in separate terminals, starting the
+server before the client.
+
+```sh
+java -jar dist/server.jar config/server.properties
+java -jar dist/client.jar config/client.properties
+```
 
 ### Local Machine Deployment
 
@@ -846,8 +842,8 @@ on the configured registry and RMI service ports.
 
 The MySQL database must remain inaccessible to clients.
 
-Detailed verified deployment instructions will be
-provided in `DEPLOYMENT_README.md`.
+The [deployment guide](DEPLOYMENT_README.md) has the full setup,
+connectivity checks, and troubleshooting steps.
 
 ---
 
@@ -1003,6 +999,37 @@ Build Path > Add Libraries > JUnit > JUnit 5
 All existing regression tests must also be executed
 after the distributed migration.
 
+### WP-04 Concurrent Client Testing
+
+Run `Wp04RmiConcurrencyIntegrationTest` as a JUnit 5 test while the RMI server
+is running against a temporary MySQL test database initialized with the scripts
+from section 14. The tests create their own chapters and delete them afterward.
+Add the following VM argument in the Eclipse test run configuration.
+
+```text
+-Dwp04.rmi.integration=true
+```
+
+For a custom RMI endpoint, set `persian.rmi.host`, `persian.rmi.registryPort`,
+and `persian.rmi.serviceName` as VM properties. The defaults are `127.0.0.1`,
+`1099`, and `PersianLearning`.
+
+### WP-04 Functional and Score Parity Testing
+
+Run `Wp04RmiParityIntegrationTest` as a JUnit 5 test on the server machine
+with the RMI server running against a temporary database. Use the same test
+server configuration for the server and the JUnit run. The configuration lets
+JUnit read the same questions directly through the local business layer for
+comparison with the RMI results.
+
+```text
+-Dwp04.parity.serverConfig=config/server.properties
+```
+
+The suite exercises UC-01 through UC-12 over RMI. It compares overall scores,
+per-question scores and corrective feedback for complete, mixed, nearly
+correct and unanswered submissions.
+
 ### UC-09 Database Integration Testing
 
 Run:
@@ -1088,7 +1115,7 @@ Review and merge WP-01 before downstream integration.
 | WP-01 Remote Contracts and DTOs | Implemented; final repository verification pending |
 | WP-02 RMI Server Implementation | Integration pending |
 | WP-03 RMI Client Implementation | Integration pending |
-| WP-04 Deployment and Testing | Integration pending |
+| WP-04 Deployment and Testing | Local verification passed. Two-PC classroom acceptance pending. |
 
 ### WP-01 Deliverables
 
@@ -1111,30 +1138,30 @@ Review and merge WP-01 before downstream integration.
 
 ## 24. Iteration 4 Acceptance Checklist
 
-- [ ] Shared contract compiles independently.
-- [ ] Server compiles independently.
-- [ ] Client compiles without server dependencies.
-- [ ] Client contains no JDBC dependency.
-- [ ] RMI server starts successfully.
-- [ ] Client connects successfully.
-- [ ] Contract version compatibility is verified.
-- [ ] All 12 use cases work remotely.
-- [ ] All five evaluation types execute on the server.
-- [ ] Existing scoring algorithms are preserved.
-- [ ] Correct answers remain hidden before submission.
-- [ ] Invalid submissions are rejected.
-- [ ] Failed requests do not corrupt persistent data.
-- [ ] Concurrent updates are handled safely.
-- [ ] Four simultaneous clients are supported.
-- [ ] Separate learner attempts remain independent.
-- [ ] Client handles server unavailability.
-- [ ] Client preserves responses during failures.
-- [ ] Swing UI remains responsive.
-- [ ] SRS response-time requirements are verified.
-- [ ] Local-machine deployment is verified.
+- [x] Shared contract compiles independently.
+- [x] Server compiles independently.
+- [x] Client compiles without server dependencies.
+- [x] Client JAR excludes the JDBC driver and database-access code.
+- [x] RMI server starts successfully.
+- [x] Client connects successfully.
+- [x] Contract version compatibility is verified.
+- [x] All 12 use cases work remotely.
+- [x] All five evaluation types execute on the server.
+- [x] Existing scoring algorithms are preserved.
+- [x] Correct answers remain hidden before submission.
+- [x] Invalid submissions are rejected.
+- [x] Failed requests do not corrupt persistent data.
+- [x] Concurrent updates are handled safely.
+- [x] Four simultaneous clients are supported.
+- [x] Separate learner attempts remain independent.
+- [x] Client handles server unavailability.
+- [x] Client preserves responses during failures.
+- [x] Swing UI remains responsive.
+- [ ] SRS response-time targets are verified on the classroom LAN.
+- [x] Local-machine deployment is verified.
 - [ ] Two-machine deployment is verified.
-- [ ] All JUnit regression tests pass.
-- [ ] Deployment documentation is complete.
+- [x] All JUnit regression tests pass.
+- [x] Deployment documentation is complete.
 - [ ] Final SRS requirements are verified.
 
 ---
@@ -1145,11 +1172,8 @@ Review and merge WP-01 before downstream integration.
 |---|---|
 | README.md | Overall project documentation |
 | WP01_INTEGRATION_README.md | Team implementation guide |
-| DEPLOYMENT_README.md | Build and deployment instructions |
-| ITERATION4_TEST_REPORT.md | Distributed testing and acceptance results |
-
-Deployment documentation and the final test report
-will be completed under WP-04.
+| [DEPLOYMENT_README.md](DEPLOYMENT_README.md) | Build and deployment instructions |
+| [ITERATION4_TEST_REPORT.md](ITERATION4_TEST_REPORT.md) | Distributed testing and acceptance results |
 
 ---
 

@@ -1,8 +1,11 @@
 package edu.persianlearningapp.client;
 
+import java.rmi.ConnectException;
+import java.rmi.NoSuchObjectException;
 import java.rmi.NotBoundException;
 import java.rmi.Remote;
 import java.rmi.RemoteException;
+import java.rmi.UnknownHostException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.util.List;
@@ -795,10 +798,14 @@ public class BusinessFacadeRmiClient implements IClientBusinessFacade {
 
     @Override
     public UC12ResultsDTO submitExercise(ExerciseSubmissionDTO submission) {
+        RemoteBusinessFacade remote = ensureConnected();
         try {
-            return ensureConnected().submitExercise(submission);
+            return remote.submitExercise(submission);
         } catch (RemoteBusinessException e) {
             throw translateBusinessException(e);
+        } catch (ConnectException | UnknownHostException | NoSuchObjectException e) {
+            throw new RemoteAccessException(Category.TRANSPORT,
+                    "مشق سرور تک نہیں پہنچی۔ دوبارہ جڑ کر خود جمع کرائیں۔", e);
         } catch (RemoteException e) {
             throw new RemoteAccessException(
                     Category.UNKNOWN_OUTCOME,

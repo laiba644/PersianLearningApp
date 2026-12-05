@@ -6,11 +6,14 @@
 # Compiled output
 bin/
 target/
+dist/
 *.class
 
 # Local secrets
 .env
 config/db.properties
+config/client.properties
+config/server.properties
 
 # Connector/J binary is installed locally by each teammate
 lib/*.jar
