@@ -89,6 +89,14 @@ public class UC1ChapterUI extends JPanel implements Observer {
 
         chapterList.addListSelectionListener(event -> {
             if (!event.getValueIsAdjusting()) {
+                UC1ChapterDTO selected = chapterList.getSelectedValue();
+                if (selected != null) {
+                    try {
+                        businessFacade.getChapter(selected.getId());
+                    } catch (RemoteAccessException e) {
+                        showError(e.getMessage());
+                    }
+                }
                 updateActionButtons();
             }
         });
@@ -193,6 +201,7 @@ public class UC1ChapterUI extends JPanel implements Observer {
 
         try {
             businessFacade.renameChapter(selected.getId(), title);
+            businessFacade.getChapter(selected.getId());
             showMessage("باب کا عنوان تبدیل ہوگیا۔");
         } catch (RemoteAccessException e) {
             showError(e.getMessage());
