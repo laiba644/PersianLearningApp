@@ -17,9 +17,8 @@ import javax.swing.JScrollPane;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingUtilities;
 
-import edu.persianlearningapp.business.BusinessException;
-import edu.persianlearningapp.business.IBusinessFacade;
-import edu.persianlearningapp.dao.DataAccessException;
+import edu.persianlearningapp.client.IClientBusinessFacade;
+import edu.persianlearningapp.client.RemoteAccessException;
 import edu.persianlearningapp.observer.LearningEventSource;
 import edu.persianlearningapp.observer.Observable;
 import edu.persianlearningapp.observer.Observer;
@@ -27,7 +26,7 @@ import edu.persianlearningapp.shared.DTO.UC10ChapterReadingDTO;
 import edu.persianlearningapp.shared.DTO.UC1ChapterDTO;
 public class UC10ChapterReadingUI extends JPanel implements Observer {
     private static final long serialVersionUID = 1L;
-    private final IBusinessFacade businessFacade;
+    private final IClientBusinessFacade businessFacade;
     private final LearningEventSource events;
     private final IntConsumer exerciseStarter;
     private final DefaultListModel<UC1ChapterDTO> chapterModel = new DefaultListModel<>();
@@ -35,10 +34,10 @@ public class UC10ChapterReadingUI extends JPanel implements Observer {
     private final JLabel statusLabel = new JLabel(" ", JLabel.RIGHT);
     private final JButton openButton = new JButton("باب کھولیں");
     private ChapterSelectionState selectionState = new NoChapterSelectedState();
-    public UC10ChapterReadingUI(IBusinessFacade businessFacade, LearningEventSource events) {
+    public UC10ChapterReadingUI(IClientBusinessFacade businessFacade, LearningEventSource events) {
         this(businessFacade, events, null);
     }
-    public UC10ChapterReadingUI(IBusinessFacade businessFacade, LearningEventSource events,
+    public UC10ChapterReadingUI(IClientBusinessFacade businessFacade, LearningEventSource events,
             IntConsumer exerciseStarter) {
         this.businessFacade = businessFacade;
         this.events = events;
@@ -114,7 +113,7 @@ public class UC10ChapterReadingUI extends JPanel implements Observer {
             }
             statusLabel.setText(chapters.isEmpty() ? "ابھی کوئی باب موجود نہیں ہے۔" : " ");
             updateSelectionState();
-        } catch (DataAccessException e) {
+        } catch (RemoteAccessException e) {
             statusLabel.setText("ابواب کی فہرست لوڈ نہیں ہو سکی۔");
         }
     }
@@ -148,10 +147,8 @@ public class UC10ChapterReadingUI extends JPanel implements Observer {
             if (exerciseStarter != null && buttons[0].equals(pane.getValue())) {
                 handleReadingDialogChoice(0, reading, exerciseStarter);
             }
-        } catch (BusinessException e) {
+        } catch (RemoteAccessException e) {
             statusLabel.setText(e.getMessage());
-        } catch (DataAccessException e) {
-            statusLabel.setText("منتخب باب لوڈ نہیں ہو سکا۔");
         }
     }
     static void handleReadingDialogChoice(int choice, UC10ChapterReadingDTO reading,
