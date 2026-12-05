@@ -85,7 +85,7 @@ class RemoteAdminFailurePreservationTest {
             ui.addNotify();
         });
 
-        waitUntil(() -> stub.listMcqCalls >= 1);
+        waitUntil(() -> stub.listMcqCalls >= 1 && button(uiRef.get(), "محفوظ کریں").isEnabled());
         int initialListCalls = stub.listMcqCalls;
 
         SwingUtilities.invokeAndWait(() -> {
@@ -97,8 +97,11 @@ class RemoteAdminFailurePreservationTest {
             components(ui, JRadioButton.class).get(0).setSelected(true);
             button(ui, "محفوظ کریں").doClick();
         });
-
         waitUntil(() -> stub.createMcqCalls == 1 && stub.listMcqCalls > initialListCalls);
+        waitUntil(() -> {
+            disposeShowingDialogs();
+            return button(uiRef.get(), "محفوظ کریں").isEnabled();
+        });
 
         stub.createMcqException = new RemoteAccessException(Category.BUSINESS, "سوال محفوظ نہ ہو سکا");
         SwingUtilities.invokeAndWait(() -> {
@@ -112,8 +115,16 @@ class RemoteAdminFailurePreservationTest {
         });
 
         waitUntil(() -> stub.createMcqCalls == 2);
+        SwingUtilities.invokeAndWait(() -> disposeShowingDialogs());
         assertEquals("محفوظ نہ ہونے والا سوال",
                 components(uiRef.get(), JTextArea.class).get(0).getText());
+        SwingUtilities.invokeLater(() -> {
+            for (Window w : Window.getWindows()) {
+                if (w instanceof JDialog && w.isShowing()) {
+                    w.dispose();
+                }
+            }
+        });
     }
 
     @Test
@@ -196,6 +207,14 @@ class RemoteAdminFailurePreservationTest {
             }
         }
         return null;
+    }
+
+    private static void disposeShowingDialogs() {
+        for (Window w : Window.getWindows()) {
+            if (w instanceof JDialog && w.isShowing()) {
+                w.dispose();
+            }
+        }
     }
 
     private static void waitUntil(BooleanSupplier condition) throws Exception {
