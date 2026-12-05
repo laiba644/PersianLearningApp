@@ -1,11 +1,4 @@
-
 package edu.persianlearningapp.presentation;
-
-import javax.swing.text.AbstractDocument;
-import javax.swing.text.AttributeSet;
-import javax.swing.text.BadLocationException;
-import javax.swing.text.DocumentFilter;
-import edu.persianlearningapp.business.UC11ExerciseAttemptBO;
 
 import java.awt.BorderLayout;
 import java.awt.Component;
@@ -18,117 +11,152 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.concurrent.ExecutionException;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-import javax.swing.*;
+import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
+import javax.swing.ButtonGroup;
+import javax.swing.DefaultListCellRenderer;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
+import javax.swing.JList;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JRadioButton;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
+import javax.swing.SwingUtilities;
+import javax.swing.SwingWorker;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
+import javax.swing.text.AbstractDocument;
+import javax.swing.text.AttributeSet;
+import javax.swing.text.BadLocationException;
+import javax.swing.text.DocumentFilter;
 
-import edu.persianlearningapp.business.BusinessException;
-import edu.persianlearningapp.business.IUC11ExerciseAttemptBO;
-import edu.persianlearningapp.business.UC11ExerciseAttemptBO.Phase;
-import edu.persianlearningapp.shared.DTO.ExerciseQuestionDTO;
-import edu.persianlearningapp.shared.DTO.ExerciseResponseDTO;
-import edu.persianlearningapp.shared.DTO.ExerciseResultDTO;
+import edu.persianlearningapp.client.IClientBusinessFacade;
+import edu.persianlearningapp.client.RemoteAccessException;
+import edu.persianlearningapp.client.RemoteAccessException.Category;
+import edu.persianlearningapp.shared.DTO.ExerciseChoiceDTO;
+import edu.persianlearningapp.shared.DTO.ExercisePresentationDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseQuestionPresentationDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseQuestionSubmissionDTO;
+import edu.persianlearningapp.shared.DTO.ExerciseSubmissionDTO;
 import edu.persianlearningapp.shared.DTO.ExerciseTypeEnum;
-import edu.persianlearningapp.shared.DTO.UC5AnswerOptionDTO;
-import edu.persianlearningapp.shared.DTO.UC5MultipleChoiceQuestionDTO;
-import edu.persianlearningapp.shared.DTO.UC6MatchingPairDTO;
-import edu.persianlearningapp.shared.DTO.UC6VocabularyMatchingQuestionDTO;
+import edu.persianlearningapp.shared.DTO.UC12ResultsDTO;
 
 public class UC11ExerciseAttemptUI extends JPanel {
 
     private static final long serialVersionUID = 1L;
 
-    private final IUC11ExerciseAttemptBO attemptBO;
-    private final Consumer<ExerciseResultDTO> resultHandler;
+    interface DialogPrompter {
+        int confirm(Component parent, String message, String title, int optionType, int messageType);
+        void showMessage(Component parent, String message, String title, int messageType);
+        int showOption(Component parent, String message, String title, Object[] options);
+    }
 
-    private final JLabel positionLabel =
-            new JLabel("", JLabel.CENTER);
+    private static final DialogPrompter DEFAULT_PROMPTER = new DialogPrompter() {
+        @Override
+        public int confirm(Component parent, String message, String title, int optionType, int messageType) {
+            return JOptionPane.showConfirmDialog(parent, message, title, optionType, messageType);
+        }
 
-    private final JLabel unansweredLabel =
-            new JLabel("", JLabel.RIGHT);
+        @Override
+        public void showMessage(Component parent, String message, String title, int messageType) {
+            JOptionPane.showMessageDialog(parent, message, title, messageType);
+        }
 
-    private final JPanel questionPanel =
-            new JPanel(new BorderLayout(8, 8));
+        @Override
+        public int showOption(Component parent, String message, String title, Object[] options) {
+            return JOptionPane.showOptionDialog(parent, message, title,
+                    JOptionPane.YES_NO_OPTION, JOptionPane.ERROR_MESSAGE, null, options, options[0]);
+        }
+    };
 
-    private final JButton previousButton =
-            new JButton("پچھلا سوال");
+    private final UC11ExerciseSession session;
+    private final IClientBusinessFacade businessFacade;
+    private final Consumer<UC12ResultsDTO> resultHandler;
+    private final DialogPrompter prompter;
 
-    private final JButton nextButton =
-            new JButton("اگلا سوال");
+    private final JLabel positionLabel = new JLabel("", JLabel.CENTER);
+    private final JLabel unansweredLabel = new JLabel("", JLabel.RIGHT);
+    private final JLabel statusLabel = new JLabel(" ", JLabel.CENTER);
+    private final JPanel questionPanel = new JPanel(new BorderLayout(8, 8));
+    private final JButton previousButton = new JButton("پچھلا سوال");
+    private final JButton nextButton = new JButton("اگلا سوال");
+    private final JButton submitButton = new JButton("مشق جمع کریں");
 
-    private final JButton submitButton =
-            new JButton("مشق جمع کریں");
+    private final Map<Integer, List<ExerciseChoiceDTO>> matchingChoices = new HashMap<>();
 
-    private final Map<Integer, List<String>> matchingChoices =
-            new HashMap<>();
+    private Supplier<Runnable> responseSaver;
+    private boolean submitting;
+    private boolean closed;
 
-    private Supplier<ExerciseResponseDTO> responseReader;
+    public UC11ExerciseAttemptUI(ExercisePresentationDTO presentation,
+            IClientBusinessFacade businessFacade,
+            Consumer<UC12ResultsDTO> resultHandler) {
+        this(new UC11ExerciseSession(presentation), businessFacade, resultHandler);
+    }
 
-    public UC11ExerciseAttemptUI(String chapterTitle,
-            IUC11ExerciseAttemptBO attemptBO,
-            Consumer<ExerciseResultDTO> resultHandler) {
+    UC11ExerciseAttemptUI(UC11ExerciseSession session,
+            IClientBusinessFacade businessFacade,
+            Consumer<UC12ResultsDTO> resultHandler) {
+        this(session, businessFacade, resultHandler, DEFAULT_PROMPTER);
+    }
 
-        this.attemptBO = attemptBO;
-        this.resultHandler = resultHandler;
+    UC11ExerciseAttemptUI(UC11ExerciseSession session,
+            IClientBusinessFacade businessFacade,
+            Consumer<UC12ResultsDTO> resultHandler,
+            DialogPrompter prompter) {
+
+        this.session = Objects.requireNonNull(session, "session");
+        this.businessFacade = Objects.requireNonNull(businessFacade, "businessFacade");
+        this.resultHandler = Objects.requireNonNull(resultHandler, "resultHandler");
+        this.prompter = Objects.requireNonNull(prompter, "prompter");
 
         setLayout(new BorderLayout(10, 10));
+        setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
 
-        setBorder(BorderFactory.createEmptyBorder(
-                15, 15, 15, 15));
-
-        JLabel heading = new JLabel(
-                chapterTitle, JLabel.CENTER);
-
+        JLabel heading = new JLabel(session.getChapterTitle(), JLabel.CENTER);
         AppStyle.heading(heading);
 
-        JPanel header = new JPanel(
-                new GridLayout(3, 1, 0, 5));
-
+        JPanel header = new JPanel(new GridLayout(4, 1, 0, 5));
         header.add(heading);
         header.add(positionLabel);
         header.add(unansweredLabel);
-
+        header.add(statusLabel);
         add(header, BorderLayout.NORTH);
 
-        add(new JScrollPane(questionPanel),
-                BorderLayout.CENTER);
+        add(new JScrollPane(questionPanel), BorderLayout.CENTER);
 
         JPanel buttons = new JPanel();
-
         buttons.add(previousButton);
         buttons.add(nextButton);
         buttons.add(submitButton);
-
         add(buttons, BorderLayout.SOUTH);
 
-        previousButton.addActionListener(
-                e -> navigate(-1));
-
-        nextButton.addActionListener(
-                e -> navigate(1));
-
-        submitButton.addActionListener(
-                e -> submitExercise());
+        previousButton.addActionListener(e -> navigate(-1));
+        nextButton.addActionListener(e -> navigate(1));
+        submitButton.addActionListener(e -> submitExercise());
 
         renderQuestion();
     }
 
-    private void renderQuestion() {
+    public void markClosed() {
+        this.closed = true;
+    }
 
+    private void renderQuestion() {
         questionPanel.removeAll();
 
-        ExerciseQuestionDTO question =
-                attemptBO.getCurrentQuestion();
+        ExerciseQuestionPresentationDTO question = session.getCurrentQuestion();
+        ExerciseQuestionSubmissionDTO response = session.getResponse(question.getQuestionId());
 
-        ExerciseResponseDTO response =
-                attemptBO.getResponse(question.getQuestionId());
-
-        JTextArea prompt = new JTextArea(
-                question.getPrompt(), 3, 25);
-
+        JTextArea prompt = new JTextArea(question.getPrompt(), 3, 25);
         prompt.setEditable(false);
         prompt.setLineWrap(true);
         prompt.setWrapStyleWord(true);
@@ -138,454 +166,309 @@ public class UC11ExerciseAttemptUI extends JPanel {
                 JLabel.RIGHT);
 
         JPanel promptPanel = new JPanel(new BorderLayout(0, 8));
-
         promptPanel.add(instructionLabel, BorderLayout.NORTH);
         promptPanel.add(prompt, BorderLayout.CENTER);
-
         questionPanel.add(promptPanel, BorderLayout.NORTH);
 
         switch (question.getExerciseType()) {
-
         case MULTIPLE_CHOICE:
-
-            renderMultipleChoice(
-                    (UC5MultipleChoiceQuestionDTO) question,
-                    response);
-
+            renderMultipleChoice(question, response);
             break;
-
         case VOCABULARY_MATCHING:
-
-            renderMatching(
-                    (UC6VocabularyMatchingQuestionDTO) question,
-                    response);
-
+            renderMatching(question, response);
             break;
-
         case SENTENCE_COMPLETION:
         case TRANSLATION:
         case PERSIAN_TYPING:
-
-            renderTypedAnswer(response);
-
+            renderTypedAnswer(question, response);
             break;
-
         default:
-
-            throw new BusinessException(
-                    "سوال کی قسم درست نہیں ہے۔");
+            throw new IllegalArgumentException("سوال کی قسم درست نہیں ہے۔");
         }
 
         AppStyle.apply(this);
-
         refreshNavigation();
-
         questionPanel.revalidate();
         questionPanel.repaint();
     }
-    
 
-private String getQuestionInstruction(ExerciseTypeEnum type) {
-
-    switch (type) {
-
-    case MULTIPLE_CHOICE:
-        return "درست جواب منتخب کریں۔";
-
-    case VOCABULARY_MATCHING:
-        return "ہر لفظ کو اس کے درست معنی سے ملائیں۔";
-
-    case SENTENCE_COMPLETION:
-        return "خالی جگہ پُر کرکے جملہ مکمل کریں۔";
-
-    case TRANSLATION:
-        return "دیے گئے متن کا ترجمہ لکھیں۔";
-
-    case PERSIAN_TYPING:
-        return "سوال کے مطابق فارسی میں جواب لکھیں۔";
-
-    default:
-        throw new BusinessException(
-                "سوال کی قسم درست نہیں ہے۔");
+    private String getQuestionInstruction(ExerciseTypeEnum type) {
+        switch (type) {
+        case MULTIPLE_CHOICE:
+            return "درست جواب منتخب کریں۔";
+        case VOCABULARY_MATCHING:
+            return "ہر لفظ کو اس کے درست معنی سے ملائیں۔";
+        case SENTENCE_COMPLETION:
+            return "خالی جگہ پُر کرکے جملہ مکمل کریں۔";
+        case TRANSLATION:
+            return "دیے گئے متن کا ترجمہ لکھیں۔";
+        case PERSIAN_TYPING:
+            return "سوال کے مطابق فارسی میں جواب لکھیں۔";
+        default:
+            throw new IllegalArgumentException("سوال کی قسم درست نہیں ہے۔");
+        }
     }
-}
-
 
     private void renderMultipleChoice(
-            UC5MultipleChoiceQuestionDTO question,
-            ExerciseResponseDTO response) {
+            ExerciseQuestionPresentationDTO question,
+            ExerciseQuestionSubmissionDTO response) {
 
         JPanel optionsPanel = new JPanel();
-
-        optionsPanel.setLayout(
-                new BoxLayout(optionsPanel, BoxLayout.Y_AXIS));
+        optionsPanel.setLayout(new BoxLayout(optionsPanel, BoxLayout.Y_AXIS));
 
         ButtonGroup group = new ButtonGroup();
+        Map<Integer, JRadioButton> buttons = new LinkedHashMap<>();
 
-        Map<Integer, JRadioButton> buttons =
-                new LinkedHashMap<>();
+        List<ExerciseChoiceDTO> options = new ArrayList<>(question.getOptions());
+        options.sort(Comparator.comparingInt(ExerciseChoiceDTO::getChoiceId));
 
-        List<UC5AnswerOptionDTO> options =
-                new ArrayList<>(question.getOptions());
-
-        options.sort(Comparator.comparingInt(
-                UC5AnswerOptionDTO::getDisplayOrder));
-
-        for (UC5AnswerOptionDTO option : options) {
-
-            JRadioButton button =
-                    new JRadioButton(option.getOptionText());
-
-            int id = option.getOptionId();
-
+        for (ExerciseChoiceDTO option : options) {
+            JRadioButton button = new JRadioButton(option.getText());
+            int id = option.getChoiceId();
             buttons.put(id, button);
-
             group.add(button);
             optionsPanel.add(button);
 
-            if (Integer.valueOf(id).equals(
-                    response.getSelectedOptionId())) {
-
+            if (Integer.valueOf(id).equals(response.getSelectedOptionId())) {
                 button.setSelected(true);
             }
-
-            button.addActionListener(
-                    e -> responseChanged());
+            button.addActionListener(e -> responseChanged());
         }
 
-        JRadioButton unanswered =
-                new JRadioButton("کوئی جواب منتخب نہیں");
-
+        JRadioButton unanswered = new JRadioButton("کوئی جواب منتخب نہیں");
         group.add(unanswered);
         optionsPanel.add(unanswered);
+        unanswered.setSelected(group.getSelection() == null);
+        unanswered.addActionListener(e -> responseChanged());
 
-        unanswered.setSelected(
-                group.getSelection() == null);
-
-        unanswered.addActionListener(
-                e -> responseChanged());
-
-        responseReader = () -> {
-
-            for (Map.Entry<Integer, JRadioButton> entry
-                    : buttons.entrySet()) {
-
+        int questionId = question.getQuestionId();
+        responseSaver = () -> () -> {
+            for (Map.Entry<Integer, JRadioButton> entry : buttons.entrySet()) {
                 if (entry.getValue().isSelected()) {
-
-                    return ExerciseResponseDTO
-                            .forMultipleChoice(entry.getKey());
+                    session.saveMultipleChoiceResponse(questionId, entry.getKey());
+                    return;
                 }
             }
-
-            return ExerciseResponseDTO.unanswered();
+            session.clearResponse(questionId);
         };
 
-        questionPanel.add(
-                optionsPanel, BorderLayout.CENTER);
+        questionPanel.add(optionsPanel, BorderLayout.CENTER);
     }
 
     private void renderMatching(
-            UC6VocabularyMatchingQuestionDTO question,
-            ExerciseResponseDTO response) {
+            ExerciseQuestionPresentationDTO question,
+            ExerciseQuestionSubmissionDTO response) {
 
-        List<UC6MatchingPairDTO> pairs =
-                new ArrayList<>(question.getPairs());
-
-        pairs.sort(Comparator.comparingInt(
-                UC6MatchingPairDTO::getDisplayOrder));
-
-        List<String> choices =
-                matchingChoices.get(question.getQuestionId());
-
+        List<ExerciseChoiceDTO> leftChoices = question.getLeftChoices();
+        List<ExerciseChoiceDTO> choices = matchingChoices.get(question.getQuestionId());
         if (choices == null) {
-
-            choices = new ArrayList<>();
-
-            for (UC6MatchingPairDTO pair : pairs) {
-
-                choices.add(pair.getRightText());
-            }
-
+            choices = new ArrayList<>(question.getRightChoices());
             Collections.shuffle(choices);
-
-            matchingChoices.put(
-                    question.getQuestionId(), choices);
+            matchingChoices.put(question.getQuestionId(), choices);
         }
 
-        Map<String, String> savedPairs = new HashMap<>();
-
-        for (ExerciseResponseDTO.MatchingPair pair
-                : response.getMatchingPairs()) {
-
-            savedPairs.put(
-                    pair.getLeftText(),
-                    pair.getRightText());
+        Map<Integer, Integer> savedPairs = new HashMap<>();
+        for (ExerciseQuestionSubmissionDTO.MatchingPair pair : response.getMatchingPairs()) {
+            savedPairs.put(pair.getLeftChoiceId(), pair.getRightChoiceId());
         }
 
-        JPanel rows = new JPanel(
-                new GridLayout(0, 2, 8, 8));
-
-        Map<String, JComboBox<String>> selectors =
-                new LinkedHashMap<>();
+        JPanel rows = new JPanel(new GridLayout(0, 2, 8, 8));
+        Map<Integer, JComboBox<ExerciseChoiceDTO>> selectors = new LinkedHashMap<>();
 
         rows.add(new JLabel("فارسی لفظ"));
         rows.add(new JLabel("اردو معنی"));
 
-        for (UC6MatchingPairDTO pair : pairs) {
+        for (ExerciseChoiceDTO left : leftChoices) {
+            JComboBox<ExerciseChoiceDTO> selector = new JComboBox<>();
+            selector.setRenderer(new DefaultListCellRenderer() {
+                private static final long serialVersionUID = 1L;
 
-            String left = pair.getLeftText();
-
-            JComboBox<String> selector =
-                    new JComboBox<>();
-
+                @Override
+                public Component getListCellRendererComponent(JList<?> list, Object value,
+                        int index, boolean isSelected, boolean cellHasFocus) {
+                    String text = value instanceof ExerciseChoiceDTO
+                            ? ((ExerciseChoiceDTO) value).getText()
+                            : "";
+                    return super.getListCellRendererComponent(list, text, index, isSelected, cellHasFocus);
+                }
+            });
             selector.addItem(null);
 
-            for (String choice : choices) {
-
+            Integer savedRightId = savedPairs.get(left.getChoiceId());
+            ExerciseChoiceDTO selectedChoice = null;
+            for (ExerciseChoiceDTO choice : choices) {
                 selector.addItem(choice);
-            }
-
-            selector.setSelectedItem(
-                    savedPairs.get(left));
-
-            selectors.put(left, selector);
-
-            rows.add(new JLabel(left));
-            rows.add(selector);
-
-            selector.addActionListener(
-                    e -> responseChanged());
-        }
-
-        responseReader = () -> {
-
-            List<ExerciseResponseDTO.MatchingPair> selected =
-                    new ArrayList<>();
-
-            for (Map.Entry<String, JComboBox<String>> entry
-                    : selectors.entrySet()) {
-
-                String right = (String) entry.getValue()
-                        .getSelectedItem();
-
-                if (right != null) {
-
-                    selected.add(
-                            new ExerciseResponseDTO.MatchingPair(
-                                    entry.getKey(), right));
+                if (savedRightId != null && savedRightId == choice.getChoiceId()) {
+                    selectedChoice = choice;
                 }
             }
+            selector.setSelectedItem(selectedChoice);
+            selectors.put(left.getChoiceId(), selector);
 
-            return ExerciseResponseDTO.forMatching(selected);
+            rows.add(new JLabel(left.getText()));
+            rows.add(selector);
+            selector.addActionListener(e -> responseChanged());
+        }
+
+        int questionId = question.getQuestionId();
+        responseSaver = () -> () -> {
+            List<ExerciseQuestionSubmissionDTO.MatchingPair> selected = new ArrayList<>();
+            for (Map.Entry<Integer, JComboBox<ExerciseChoiceDTO>> entry : selectors.entrySet()) {
+                ExerciseChoiceDTO right = (ExerciseChoiceDTO) entry.getValue().getSelectedItem();
+                if (right != null) {
+                    selected.add(new ExerciseQuestionSubmissionDTO.MatchingPair(
+                            entry.getKey(), right.getChoiceId()));
+                }
+            }
+            session.saveMatchingResponse(questionId, selected);
         };
 
-        JPanel matchingPanel =
-                new JPanel(new BorderLayout());
-
+        JPanel matchingPanel = new JPanel(new BorderLayout());
         matchingPanel.add(rows, BorderLayout.NORTH);
-
-        questionPanel.add(
-                matchingPanel, BorderLayout.CENTER);
+        questionPanel.add(matchingPanel, BorderLayout.CENTER);
     }
 
+    private void renderTypedAnswer(
+            ExerciseQuestionPresentationDTO question,
+            ExerciseQuestionSubmissionDTO response) {
 
-private void renderTypedAnswer(
-        ExerciseResponseDTO response) {
+        JTextArea answer = new JTextArea(5, 25);
+        answer.setLineWrap(true);
+        answer.setWrapStyleWord(true);
+        answer.setText(response.getTypedAnswer() == null ? "" : response.getTypedAnswer());
 
-    JTextArea answer = new JTextArea(5, 25);
+        JLabel languageLabel = new JLabel(
+                "جواب فارسی یا اردو رسم الخط میں لکھیں۔",
+                JLabel.RIGHT);
 
-    answer.setLineWrap(true);
-    answer.setWrapStyleWord(true);
-
-    answer.setText(response.getTypedAnswer() == null
-            ? "" : response.getTypedAnswer());
-
-    JLabel languageLabel = new JLabel(
-            "جواب فارسی یا اردو رسم الخط میں لکھیں۔",
-            JLabel.RIGHT);
-
-    ((AbstractDocument) answer.getDocument())
-            .setDocumentFilter(new DocumentFilter() {
-
-        @Override
-        public void insertString(FilterBypass fb,
-                int offset, String text, AttributeSet attrs)
-                throws BadLocationException {
-
-            replace(fb, offset, 0, text, attrs);
-        }
-
-        @Override
-        public void replace(FilterBypass fb,
-                int offset, int length, String text,
-                AttributeSet attrs)
-                throws BadLocationException {
-
-            if (!UC11ExerciseAttemptBO
-                    .isAllowedTypedAnswer(text)) {
-
-                languageLabel.setText(
-                        "انگریزی یا دیگر غیر متعلقہ حروف کی اجازت نہیں ہے۔");
-
-                return;
+        ((AbstractDocument) answer.getDocument()).setDocumentFilter(new DocumentFilter() {
+            @Override
+            public void insertString(FilterBypass fb,
+                    int offset, String text, AttributeSet attrs)
+                    throws BadLocationException {
+                replace(fb, offset, 0, text, attrs);
             }
 
-            languageLabel.setText(
-                    "جواب فارسی یا اردو رسم الخط میں لکھیں۔");
+            @Override
+            public void replace(FilterBypass fb,
+                    int offset, int length, String text, AttributeSet attrs)
+                    throws BadLocationException {
+                if (!isAllowedTypedAnswer(text)) {
+                    languageLabel.setText(
+                            "انگریزی یا دیگر غیر متعلقہ حروف کی اجازت نہیں ہے۔");
+                    return;
+                }
+                languageLabel.setText("جواب فارسی یا اردو رسم الخط میں لکھیں۔");
+                fb.replace(offset, length, text, attrs);
+            }
 
-            fb.replace(offset, length, text, attrs);
-        }
+            @Override
+            public void remove(FilterBypass fb, int offset, int length)
+                    throws BadLocationException {
+                languageLabel.setText("جواب فارسی یا اردو رسم الخط میں لکھیں۔");
+                fb.remove(offset, length);
+            }
+        });
 
-        @Override
-        public void remove(FilterBypass fb,
-                int offset, int length)
-                throws BadLocationException {
+        int questionId = question.getQuestionId();
+        responseSaver = () -> () -> session.saveTypedResponse(questionId, answer.getText());
 
-            languageLabel.setText(
-                    "جواب فارسی یا اردو رسم الخط میں لکھیں۔");
+        answer.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                responseChanged();
+            }
 
-            fb.remove(offset, length);
-        }
-    });
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                responseChanged();
+            }
 
-    responseReader = () ->
-            ExerciseResponseDTO.forTypedAnswer(
-                    answer.getText());
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                responseChanged();
+            }
+        });
 
-    answer.getDocument().addDocumentListener(
-            new DocumentListener() {
-
-        @Override
-        public void insertUpdate(DocumentEvent e) {
-            responseChanged();
-        }
-
-        @Override
-        public void removeUpdate(DocumentEvent e) {
-            responseChanged();
-        }
-
-        @Override
-        public void changedUpdate(DocumentEvent e) {
-            responseChanged();
-        }
-    });
-
-    JPanel answerPanel =
-            new JPanel(new BorderLayout(0, 5));
-
-    answerPanel.add(languageLabel, BorderLayout.NORTH);
-
-    answerPanel.add(
-            new JScrollPane(answer), BorderLayout.CENTER);
-
-    questionPanel.add(answerPanel, BorderLayout.CENTER);
-}
-
+        JPanel answerPanel = new JPanel(new BorderLayout(0, 5));
+        answerPanel.add(languageLabel, BorderLayout.NORTH);
+        answerPanel.add(new JScrollPane(answer), BorderLayout.CENTER);
+        questionPanel.add(answerPanel, BorderLayout.CENTER);
+    }
 
     private void saveCurrentResponse() {
-
-        attemptBO.saveResponse(
-                attemptBO.getCurrentQuestion().getQuestionId(),
-                responseReader.get());
+        if (responseSaver != null) {
+            responseSaver.get().run();
+        }
     }
 
     private void responseChanged() {
-
+        if (submitting || session.isSubmitted() || session.isConfirmingSubmission()) {
+            return;
+        }
         try {
-
             saveCurrentResponse();
-
             refreshNavigation();
-
-        } catch (BusinessException e) {
-
+        } catch (RuntimeException e) {
             showError(e.getMessage());
         }
     }
 
     private void refreshNavigation() {
+        int index = session.getCurrentQuestionIndex();
+        int count = session.getQuestionCount();
+        boolean active = !submitting
+                && !session.isSubmitted()
+                && !session.isConfirmingSubmission();
 
-        int index =
-                attemptBO.getCurrentQuestionIndex();
-
-        int count =
-                attemptBO.getQuestions().size();
-
-        boolean active =
-                attemptBO.getPhase() == Phase.IN_PROGRESS;
-
-        positionLabel.setText(
-                "سوال " + (index + 1) + " / " + count);
-
+        positionLabel.setText("سوال " + (index + 1) + " / " + count);
         unansweredLabel.setText(
-                "بغیر جواب سوالات: "
-                + attemptBO.getUnansweredQuestionIds().size());
+                "بغیر جواب سوالات: " + session.getUnansweredQuestionIds().size());
+        statusLabel.setText(submitting ? "مشق جمع کرائی جا رہی ہے..." : " ");
 
-        previousButton.setEnabled(
-                active && index > 0);
-
-        nextButton.setEnabled(
-                active && index < count - 1);
-
+        previousButton.setEnabled(active && index > 0);
+        nextButton.setEnabled(active && index < count - 1);
         submitButton.setEnabled(active);
     }
 
     private void navigate(int direction) {
-
+        if (submitting) {
+            return;
+        }
         try {
-
             saveCurrentResponse();
-
-            attemptBO.goToQuestion(
-                    attemptBO.getCurrentQuestionIndex()
-                    + direction);
-
+            session.goToQuestion(session.getCurrentQuestionIndex() + direction);
             renderQuestion();
-
-        } catch (BusinessException e) {
-
+        } catch (RuntimeException e) {
             showError(e.getMessage());
         }
     }
 
     private void submitExercise() {
+        if (submitting) {
+            return;
+        }
 
-        ExerciseResultDTO result;
-
+        ExerciseSubmissionDTO submission;
         try {
-
             saveCurrentResponse();
-
-            List<Integer> unanswered =
-                    attemptBO.requestSubmission();
-
-            String message =
-                    "کیا آپ مشق جمع کرنا چاہتے ہیں؟";
+            List<Integer> unanswered = session.requestSubmission();
+            String message = "کیا آپ مشق جمع کرنا چاہتے ہیں؟";
 
             if (!unanswered.isEmpty()) {
-
-                List<Integer> positions =
-                        new ArrayList<>();
-
-                List<ExerciseQuestionDTO> questions =
-                        attemptBO.getQuestions();
-
+                List<Integer> positions = new ArrayList<>();
+                List<ExerciseQuestionPresentationDTO> questions = session.getQuestions();
                 for (int i = 0; i < questions.size(); i++) {
-
-                    if (unanswered.contains(
-                            questions.get(i).getQuestionId())) {
-
+                    if (unanswered.contains(questions.get(i).getQuestionId())) {
                         positions.add(i + 1);
                     }
                 }
-
                 message += "\nبغیر جواب سوالات: "
                         + positions
                         + "\nان سوالات کے صفر نمبر ہوں گے۔";
             }
 
-            int choice = JOptionPane.showConfirmDialog(
+            int choice = prompter.confirm(
                     this,
                     message,
                     "مشق جمع کرنے کی تصدیق",
@@ -593,52 +476,167 @@ private void renderTypedAnswer(
                     JOptionPane.QUESTION_MESSAGE);
 
             if (choice != JOptionPane.YES_OPTION) {
-
-                attemptBO.cancelSubmission();
-
+                session.cancelSubmission();
                 refreshNavigation();
-
                 return;
             }
 
-            result = attemptBO.confirmSubmission();
-
-        } catch (BusinessException e) {
-
+            submission = session.buildSubmission();
+        } catch (RuntimeException e) {
+            session.reopenAfterFailedSubmit();
             refreshNavigation();
-
             showError(e.getMessage());
-
             return;
         }
 
-        disableEditor(questionPanel);
+        setSubmittingState(true);
 
-        refreshNavigation();
+        SwingWorker<UC12ResultsDTO, Void> worker = new SwingWorker<UC12ResultsDTO, Void>() {
+            @Override
+            protected UC12ResultsDTO doInBackground() {
+                return businessFacade.submitExercise(submission);
+            }
 
-        resultHandler.accept(result);
+            @Override
+            protected void done() {
+                if (closed) {
+                    return;
+                }
+                try {
+                    UC12ResultsDTO result = get();
+                    submitting = false;
+                    disableEditor(questionPanel);
+                    refreshNavigation();
+                    resultHandler.accept(result);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    handleSubmitFailure(new RemoteAccessException(
+                            Category.UNKNOWN_OUTCOME,
+                            "مشق جمع کرانے کا عمل منقطع ہو گیا۔"));
+                } catch (ExecutionException e) {
+                    Throwable cause = e.getCause();
+                    if (cause instanceof RemoteAccessException) {
+                        handleSubmitFailure((RemoteAccessException) cause);
+                    } else {
+                        handleSubmitFailure(new RemoteAccessException(
+                                Category.SERVER,
+                                "مشق جمع نہیں کرائی جا سکی۔"));
+                    }
+                }
+            }
+        };
+        worker.execute();
     }
 
-    private void disableEditor(Component component) {
+    private void handleSubmitFailure(RemoteAccessException ex) {
+        session.reopenAfterFailedSubmit();
+        setSubmittingState(false);
 
-        component.setEnabled(false);
+        if (ex.getCategory() == Category.UNKNOWN_OUTCOME) {
+            prompter.showMessage(
+                    this,
+                    "مشق جمع کرانے کا نتیجہ معلوم نہیں ہو سکا۔ براہِ کرم کنکشن چیک کریں اور خود فیصلہ کریں کہ دوبارہ جمع کرانا ہے یا نہیں۔ آپ کے جوابات محفوظ ہیں۔",
+                    "غیر یقینی نتیجہ",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
 
+        Object[] options = { "دوبارہ کوشش کریں", "بند کریں" };
+        int choice = prompter.showOption(
+                this,
+                ex.getMessage() + "\nآپ کے تمام جوابات محفوظ ہیں۔",
+                "خرابی",
+                options);
+        if (choice == JOptionPane.YES_OPTION) {
+            reconnectGateway();
+        }
+    }
+
+    private void reconnectGateway() {
+        setSubmittingState(true);
+        statusLabel.setText("سرور سے دوبارہ رابطہ کیا جا رہا ہے...");
+        SwingWorker<Void, Void> reconnectWorker = new SwingWorker<Void, Void>() {
+            @Override
+            protected Void doInBackground() {
+                businessFacade.reconnect();
+                return null;
+            }
+
+            @Override
+            protected void done() {
+                if (closed) {
+                    return;
+                }
+                setSubmittingState(false);
+                try {
+                    get();
+                    statusLabel.setText("رابطہ بحال ہو گیا۔ اب آپ دوبارہ مشق جمع کرا سکتے ہیں۔");
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    showError("رابطہ بحال نہیں ہو سکا۔");
+                } catch (ExecutionException e) {
+                    Throwable cause = e.getCause();
+                    String msg = cause instanceof RemoteAccessException
+                            ? cause.getMessage()
+                            : "سرور سے دوبارہ رابطہ نہیں ہو سکا۔";
+                    showError(msg);
+                }
+            }
+        };
+        reconnectWorker.execute();
+    }
+
+    private void setSubmittingState(boolean busy) {
+        this.submitting = busy;
+        setEditorEnabled(questionPanel, !busy);
+        refreshNavigation();
+    }
+
+    private void setEditorEnabled(Component component, boolean enabled) {
+        component.setEnabled(enabled);
         if (component instanceof Container) {
-
-            for (Component child
-                    : ((Container) component).getComponents()) {
-
-                disableEditor(child);
+            for (Component child : ((Container) component).getComponents()) {
+                setEditorEnabled(child, enabled);
             }
         }
     }
 
-    private void showError(String message) {
+    private void disableEditor(Component component) {
+        setEditorEnabled(component, false);
+    }
 
-        JOptionPane.showMessageDialog(
+    private void showError(String message) {
+        prompter.showMessage(
                 this,
                 message,
                 "خرابی",
                 JOptionPane.ERROR_MESSAGE);
+    }
+
+    static boolean isAllowedTypedAnswer(String text) {
+        return text == null || text.codePoints().allMatch(cp -> {
+            int category = Character.getType(cp);
+            Character.UnicodeScript script = Character.UnicodeScript.of(cp);
+            if (Character.isLetter(cp)) {
+                return script == Character.UnicodeScript.ARABIC;
+            }
+            if (category == Character.NON_SPACING_MARK
+                    || category == Character.COMBINING_SPACING_MARK
+                    || category == Character.ENCLOSING_MARK) {
+                return script == Character.UnicodeScript.ARABIC
+                        || script == Character.UnicodeScript.INHERITED;
+            }
+            return Character.isDigit(cp)
+                    || Character.isWhitespace(cp)
+                    || Character.isSpaceChar(cp)
+                    || cp == 0x200C || cp == 0x200D
+                    || category == Character.CONNECTOR_PUNCTUATION
+                    || category == Character.DASH_PUNCTUATION
+                    || category == Character.START_PUNCTUATION
+                    || category == Character.END_PUNCTUATION
+                    || category == Character.INITIAL_QUOTE_PUNCTUATION
+                    || category == Character.FINAL_QUOTE_PUNCTUATION
+                    || category == Character.OTHER_PUNCTUATION;
+        });
     }
 }
