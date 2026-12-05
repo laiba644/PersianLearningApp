@@ -12,6 +12,9 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.BooleanSupplier;
 
 import javax.swing.JButton;
 import javax.swing.JLabel;
@@ -85,58 +88,95 @@ class UC9PersianTypingUITest {
 
     @Test
     void refusesStaleOrderThenSwapsOnlyThePersianTypingSlots() throws Exception {
+        LearningEventSource events = new LearningEventSource();
+        FacadeStub facade = new FacadeStub(events);
+        AtomicReference<UC9PersianTypingUI> panelRef = new AtomicReference<>();
+        AtomicReference<JTable> tableRef = new AtomicReference<>();
+
         SwingUtilities.invokeAndWait(() -> {
-            LearningEventSource events = new LearningEventSource();
-            FacadeStub facade = new FacadeStub(events);
             UC9PersianTypingUI panel = new UC9PersianTypingUI(facade, events, new ConfirmationStub());
+            panelRef.set(panel);
+            tableRef.set(components(panel, JTable.class).get(0));
             panel.refreshChapters();
-            JTable table = components(panel, JTable.class).get(0);
+        });
+
+        waitUntil(() -> tableRef.get().getRowCount() == 2);
+
+        SwingUtilities.invokeAndWait(() -> {
+            JTable table = tableRef.get();
             assertEquals(1, table.getValueAt(0, 0));
             assertEquals(2, table.getValueAt(1, 0));
             table.setRowSelectionInterval(0, 0);
-            assertFalse(button(panel, "اوپر").isEnabled());
-            assertTrue(button(panel, "نیچے").isEnabled());
+            assertFalse(button(panelRef.get(), "اوپر").isEnabled());
+            assertTrue(button(panelRef.get(), "نیچے").isEnabled());
 
             facade.order = new ArrayList<>(Arrays.asList(12, FIRST, 11, SECOND, 10));
-            button(panel, "نیچے").doClick(0);
-            assertEquals(0, facade.orderWrites);
-            assertTrue(components(panel, JLabel.class).stream()
-                    .anyMatch(label -> String.valueOf(label.getText()).contains("ترتیب بدل گئی ہے")));
-
-            button(panel, "نیچے").doClick(0);
-            assertEquals(Arrays.asList(12, SECOND, 11, FIRST, 10), facade.order);
-            assertEquals(1, facade.orderWrites);
-            assertEquals(1, table.getSelectedRow());
+            button(panelRef.get(), "نیچے").doClick(0);
         });
+
+        waitUntil(() -> components(panelRef.get(), JLabel.class).stream()
+                .anyMatch(label -> String.valueOf(label.getText()).contains("ترتیب بدل گئی ہے")));
+        assertEquals(0, facade.orderWrites);
+
+        SwingUtilities.invokeAndWait(() -> button(panelRef.get(), "نیچے").doClick(0));
+
+        waitUntil(() -> facade.orderWrites == 1 && tableRef.get().getSelectedRow() == 1);
+        assertEquals(Arrays.asList(12, SECOND, 11, FIRST, 10), facade.order);
     }
 
     @Test
     void questionDeletionPreviewsTheAnswersAndRespectsConfirmation() throws Exception {
+        LearningEventSource events = new LearningEventSource();
+        FacadeStub facade = new FacadeStub(events);
+        ConfirmationStub confirmation = new ConfirmationStub();
+        AtomicReference<UC9PersianTypingUI> panelRef = new AtomicReference<>();
+        AtomicReference<JTable> tableRef = new AtomicReference<>();
+
         SwingUtilities.invokeAndWait(() -> {
-            LearningEventSource events = new LearningEventSource();
-            FacadeStub facade = new FacadeStub(events);
-            ConfirmationStub confirmation = new ConfirmationStub();
             UC9PersianTypingUI panel = new UC9PersianTypingUI(facade, events, confirmation);
+            panelRef.set(panel);
+            tableRef.set(components(panel, JTable.class).get(0));
             panel.refreshChapters();
-            JTable table = components(panel, JTable.class).get(0);
-            table.setRowSelectionInterval(0, 0);
-
-            button(panel, "سوال حذف کریں").doClick(0);
-            assertEquals(8, confirmation.rows);
-            assertTrue(confirmation.preview.contains("نام چیست؟"));
-            assertTrue(confirmation.preview.contains("کتاب"));
-            assertTrue(confirmation.preview.contains("دفتر"));
-            assertEquals(Collections.singletonList(false), facade.deleteDecisions);
-            assertEquals(2, table.getRowCount());
-
-            confirmation.accept = true;
-            button(panel, "سوال حذف کریں").doClick(0);
-            assertEquals(Arrays.asList(false, true), facade.deleteDecisions);
-            assertEquals(1, table.getRowCount());
-            assertFalse(facade.questions.containsKey(FIRST));
-            assertEquals(1, table.getValueAt(0, 0));
-            assertEquals(Arrays.asList(10, 11, SECOND, 12), facade.order);
         });
+
+        waitUntil(() -> tableRef.get().getRowCount() == 2);
+
+        SwingUtilities.invokeAndWait(() -> {
+            tableRef.get().setRowSelectionInterval(0, 0);
+            button(panelRef.get(), "سوال حذف کریں").doClick(0);
+        });
+
+        waitUntil(() -> facade.deleteDecisions.size() == 1);
+        assertEquals(8, confirmation.rows);
+        assertTrue(confirmation.preview.contains("نام چیست؟"));
+        assertTrue(confirmation.preview.contains("کتاب"));
+        assertTrue(confirmation.preview.contains("دفتر"));
+        assertEquals(Collections.singletonList(false), facade.deleteDecisions);
+        assertEquals(2, tableRef.get().getRowCount());
+
+        SwingUtilities.invokeAndWait(() -> {
+            confirmation.accept = true;
+            button(panelRef.get(), "سوال حذف کریں").doClick(0);
+        });
+
+        waitUntil(() -> facade.deleteDecisions.size() == 2 && tableRef.get().getRowCount() == 1);
+        assertEquals(Arrays.asList(false, true), facade.deleteDecisions);
+        assertFalse(facade.questions.containsKey(FIRST));
+        assertEquals(1, tableRef.get().getValueAt(0, 0));
+        assertEquals(Arrays.asList(10, 11, SECOND, 12), facade.order);
+    }
+
+    private static void waitUntil(BooleanSupplier condition) throws Exception {
+        long deadline = System.currentTimeMillis() + 3000L;
+        while (System.currentTimeMillis() < deadline) {
+            AtomicBoolean done = new AtomicBoolean(false);
+            SwingUtilities.invokeAndWait(() -> done.set(condition.getAsBoolean()));
+            if (done.get()) {
+                return;
+            }
+            Thread.sleep(15L);
+        }
+        throw new AssertionError("Timed out waiting for async UI update.");
     }
 
     @Test
