@@ -292,8 +292,8 @@ RemoteTask.run(
         },
         ignored -> {
             clearQuestionForm();
-            JOptionPane.showMessageDialog(this, "سوال محفوظ ہو گیا۔", "محفوظ", JOptionPane.INFORMATION_MESSAGE);
             loadQuestions();
+            JOptionPane.showMessageDialog(this, "سوال محفوظ ہو گیا۔", "محفوظ", JOptionPane.INFORMATION_MESSAGE);
         },
         e -> RemoteFailurePresenter.handle(this, e, businessFacade, this::loadQuestions));
 }
