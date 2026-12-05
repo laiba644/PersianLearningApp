@@ -10,7 +10,11 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
+import javax.swing.SwingUtilities;
+
+import edu.persianlearningapp.DTO.LearningEventDTO;
 import edu.persianlearningapp.client.RemoteAccessException.Category;
+import edu.persianlearningapp.observer.LearningEventSource;
 import edu.persianlearningapp.shared.ContractVersion;
 import edu.persianlearningapp.shared.RemoteBusinessException;
 import edu.persianlearningapp.shared.RemoteBusinessFacade;
@@ -42,8 +46,14 @@ public class BusinessFacadeRmiClient implements IClientBusinessFacade {
     private final RemoteLookup remoteLookup;
     private final Map<Integer, String> chapterRevisions = new ConcurrentHashMap<>();
     private volatile RemoteBusinessFacade remoteFacade;
+    private volatile LearningEventSource eventSource;
 
     public BusinessFacadeRmiClient(String host, int port, String serviceName) {
+        this(host, port, serviceName, null);
+    }
+
+    public BusinessFacadeRmiClient(String host, int port, String serviceName,
+            LearningEventSource eventSource) {
         this(() -> {
             Registry registry = LocateRegistry.getRegistry(host, port);
             return registry.lookup(serviceName);
@@ -57,6 +67,11 @@ public class BusinessFacadeRmiClient implements IClientBusinessFacade {
         if (serviceName == null || serviceName.trim().isEmpty()) {
             throw new RemoteAccessException(Category.VALIDATION, "سروس کا نام درست نہیں ہے۔");
         }
+        this.eventSource = eventSource;
+    }
+
+    public void setEventSource(LearningEventSource eventSource) {
+        this.eventSource = eventSource;
     }
 
     BusinessFacadeRmiClient(RemoteLookup remoteLookup) {
@@ -107,7 +122,9 @@ public class BusinessFacadeRmiClient implements IClientBusinessFacade {
     @Override
     public int createChapter(String title) {
         try {
-            return ensureConnected().createChapter(title);
+            int id = ensureConnected().createChapter(title);
+            publishEvent("CHAPTER_CREATED", id);
+            return id;
         } catch (RemoteBusinessException e) {
             throw translateBusinessException(e);
         } catch (RemoteException e) {
@@ -160,6 +177,7 @@ public class BusinessFacadeRmiClient implements IClientBusinessFacade {
         try {
             ensureConnected().renameChapter(chapterId, title, expectedRevision);
             chapterRevisions.remove(chapterId);
+            publishEvent("CHAPTER_UPDATED", chapterId);
         } catch (RemoteBusinessException e) {
             throw translateBusinessException(e);
         } catch (RemoteException e) {
@@ -173,6 +191,7 @@ public class BusinessFacadeRmiClient implements IClientBusinessFacade {
         try {
             ensureConnected().deleteChapter(chapterId, confirmed, expectedRevision);
             chapterRevisions.remove(chapterId);
+            publishEvent("CHAPTER_DELETED", chapterId);
         } catch (RemoteBusinessException e) {
             throw translateBusinessException(e);
         } catch (RemoteException e) {
@@ -200,6 +219,7 @@ public class BusinessFacadeRmiClient implements IClientBusinessFacade {
         try {
             ensureConnected().saveStructure(chapterId, components, expectedRevision);
             chapterRevisions.remove(chapterId);
+            publishEvent("STRUCTURE_UPDATED", chapterId);
         } catch (RemoteBusinessException e) {
             throw translateBusinessException(e);
         } catch (RemoteException e) {
@@ -267,6 +287,7 @@ public class BusinessFacadeRmiClient implements IClientBusinessFacade {
         try {
             int entryId = ensureConnected().addEntry(chapterId, persianWord, urduMeaning, expectedRevision);
             chapterRevisions.remove(chapterId);
+            publishEvent("GLOSSARY_UPDATED", chapterId);
             return entryId;
         } catch (RemoteBusinessException e) {
             throw translateBusinessException(e);
@@ -281,6 +302,7 @@ public class BusinessFacadeRmiClient implements IClientBusinessFacade {
         try {
             ensureConnected().editEntry(chapterId, entryId, persianWord, urduMeaning, expectedRevision);
             chapterRevisions.remove(chapterId);
+            publishEvent("GLOSSARY_UPDATED", chapterId);
         } catch (RemoteBusinessException e) {
             throw translateBusinessException(e);
         } catch (RemoteException e) {
@@ -294,6 +316,7 @@ public class BusinessFacadeRmiClient implements IClientBusinessFacade {
         try {
             ensureConnected().deleteEntry(chapterId, entryId, confirmed, expectedRevision);
             chapterRevisions.remove(chapterId);
+            publishEvent("GLOSSARY_UPDATED", chapterId);
         } catch (RemoteBusinessException e) {
             throw translateBusinessException(e);
         } catch (RemoteException e) {
@@ -842,6 +865,18 @@ public class BusinessFacadeRmiClient implements IClientBusinessFacade {
         case BUSINESS:
         default:
             return Category.BUSINESS;
+        }
+    }
+
+    private void publishEvent(String type, int chapterId) {
+        LearningEventSource target = this.eventSource;
+        if (target != null) {
+            Runnable task = () -> target.publish(new LearningEventDTO(type, chapterId));
+            if (SwingUtilities.isEventDispatchThread()) {
+                task.run();
+            } else {
+                SwingUtilities.invokeLater(task);
+            }
         }
     }
 
