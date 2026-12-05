@@ -24,6 +24,7 @@ import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import edu.persianlearningapp.client.IClientBusinessFacade;
@@ -49,6 +50,11 @@ import edu.persianlearningapp.shared.DTO.UC9PersianTypingQuestionDTO;
 
 class RemoteAdminFailurePreservationTest {
 
+    @AfterEach
+    void closeTestDialogs() throws Exception {
+        SwingUtilities.invokeAndWait(RemoteAdminFailurePreservationTest::disposeShowingDialogs);
+    }
+
     @Test
     void uc1FailedChapterReadPreservesListSelectionAndCallsStubOnce() throws Exception {
         FacadeStub stub = new FacadeStub();
@@ -68,7 +74,7 @@ class RemoteAdminFailurePreservationTest {
             list.setSelectedIndex(0);
         });
 
-        waitUntil(() -> stub.getChapterCalls == 1);
+        waitUntil(() -> stub.getChapterCalls == 1 && findShowingDialog("خرابی") != null);
         assertEquals(1, components(uiRef.get(), JList.class).get(0).getModel().getSize());
         assertEquals(0, components(uiRef.get(), JList.class).get(0).getSelectedIndex());
     }
@@ -97,11 +103,10 @@ class RemoteAdminFailurePreservationTest {
             components(ui, JRadioButton.class).get(0).setSelected(true);
             button(ui, "محفوظ کریں").doClick();
         });
-        waitUntil(() -> stub.createMcqCalls == 1 && stub.listMcqCalls > initialListCalls);
-        waitUntil(() -> {
-            disposeShowingDialogs();
-            return button(uiRef.get(), "محفوظ کریں").isEnabled();
-        });
+        waitUntil(() -> stub.createMcqCalls == 1 && stub.listMcqCalls > initialListCalls
+                && findShowingDialog("محفوظ") != null);
+        SwingUtilities.invokeAndWait(RemoteAdminFailurePreservationTest::disposeShowingDialogs);
+        waitUntil(() -> button(uiRef.get(), "محفوظ کریں").isEnabled());
 
         stub.createMcqException = new RemoteAccessException(Category.BUSINESS, "سوال محفوظ نہ ہو سکا");
         SwingUtilities.invokeAndWait(() -> {
@@ -114,17 +119,9 @@ class RemoteAdminFailurePreservationTest {
             button(ui, "محفوظ کریں").doClick();
         });
 
-        waitUntil(() -> stub.createMcqCalls == 2);
-        SwingUtilities.invokeAndWait(() -> disposeShowingDialogs());
+        waitUntil(() -> stub.createMcqCalls == 2 && findShowingDialog("خرابی") != null);
         assertEquals("محفوظ نہ ہونے والا سوال",
                 components(uiRef.get(), JTextArea.class).get(0).getText());
-        SwingUtilities.invokeLater(() -> {
-            for (Window w : Window.getWindows()) {
-                if (w instanceof JDialog && w.isShowing()) {
-                    w.dispose();
-                }
-            }
-        });
     }
 
     @Test
@@ -181,20 +178,13 @@ class RemoteAdminFailurePreservationTest {
             button(dialog, "محفوظ کریں").doClick();
         });
 
-        waitUntil(() -> stub.addTranslationCalls == 1);
+        waitUntil(() -> stub.addTranslationCalls == 1 && findShowingDialog("خرابی") != null);
         assertTrue(dialog.isShowing());
         List<JTextArea> areas = components(dialog, JTextArea.class);
         assertEquals("عبارت اول", areas.get(0).getText());
         assertEquals("ترجمہ اول", areas.get(1).getText());
         assertEquals("متبادل اول", areas.get(2).getText());
 
-        SwingUtilities.invokeLater(() -> {
-            for (Window w : Window.getWindows()) {
-                if (w instanceof JDialog && w.isShowing()) {
-                    w.dispose();
-                }
-            }
-        });
     }
 
     private static JDialog findShowingDialog(String titlePrefix) {

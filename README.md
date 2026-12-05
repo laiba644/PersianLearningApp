@@ -1115,7 +1115,7 @@ Review and merge WP-01 before downstream integration.
 | WP-01 Remote Contracts and DTOs | Implemented; final repository verification pending |
 | WP-02 RMI Server Implementation | Integration pending |
 | WP-03 RMI Client Implementation | Integration pending |
-| WP-04 Deployment and Testing | Integration pending |
+| WP-04 Deployment and Testing | Local verification passed. Two-PC classroom acceptance pending. |
 
 ### WP-01 Deliverables
 
@@ -1138,30 +1138,30 @@ Review and merge WP-01 before downstream integration.
 
 ## 24. Iteration 4 Acceptance Checklist
 
-- [ ] Shared contract compiles independently.
-- [ ] Server compiles independently.
-- [ ] Client compiles without server dependencies.
-- [ ] Client contains no JDBC dependency.
-- [ ] RMI server starts successfully.
-- [ ] Client connects successfully.
-- [ ] Contract version compatibility is verified.
-- [ ] All 12 use cases work remotely.
-- [ ] All five evaluation types execute on the server.
-- [ ] Existing scoring algorithms are preserved.
-- [ ] Correct answers remain hidden before submission.
-- [ ] Invalid submissions are rejected.
-- [ ] Failed requests do not corrupt persistent data.
-- [ ] Concurrent updates are handled safely.
-- [ ] Four simultaneous clients are supported.
-- [ ] Separate learner attempts remain independent.
-- [ ] Client handles server unavailability.
-- [ ] Client preserves responses during failures.
-- [ ] Swing UI remains responsive.
-- [ ] SRS response-time requirements are verified.
-- [ ] Local-machine deployment is verified.
+- [x] Shared contract compiles independently.
+- [x] Server compiles independently.
+- [x] Client compiles without server dependencies.
+- [x] Client JAR excludes the JDBC driver and database-access code.
+- [x] RMI server starts successfully.
+- [x] Client connects successfully.
+- [x] Contract version compatibility is verified.
+- [x] All 12 use cases work remotely.
+- [x] All five evaluation types execute on the server.
+- [x] Existing scoring algorithms are preserved.
+- [x] Correct answers remain hidden before submission.
+- [x] Invalid submissions are rejected.
+- [x] Failed requests do not corrupt persistent data.
+- [x] Concurrent updates are handled safely.
+- [x] Four simultaneous clients are supported.
+- [x] Separate learner attempts remain independent.
+- [x] Client handles server unavailability.
+- [x] Client preserves responses during failures.
+- [x] Swing UI remains responsive.
+- [ ] SRS response-time targets are verified on the classroom LAN.
+- [x] Local-machine deployment is verified.
 - [ ] Two-machine deployment is verified.
-- [ ] All JUnit regression tests pass.
-- [ ] Deployment documentation is complete.
+- [x] All JUnit regression tests pass.
+- [x] Deployment documentation is complete.
 - [ ] Final SRS requirements are verified.
 
 ---
@@ -1173,9 +1173,7 @@ Review and merge WP-01 before downstream integration.
 | README.md | Overall project documentation |
 | WP01_INTEGRATION_README.md | Team implementation guide |
 | [DEPLOYMENT_README.md](DEPLOYMENT_README.md) | Build and deployment instructions |
-| ITERATION4_TEST_REPORT.md | Distributed testing and acceptance results |
-
-The final test report will be completed under WP-04.
+| [ITERATION4_TEST_REPORT.md](ITERATION4_TEST_REPORT.md) | Distributed testing and acceptance results |
 
 ---
 
