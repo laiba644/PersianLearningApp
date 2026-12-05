@@ -13,6 +13,7 @@ import java.awt.event.KeyEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.regex.Pattern;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -39,9 +40,7 @@ import javax.swing.text.AttributeSet;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.DocumentFilter;
 
-import edu.persianlearningapp.business.BusinessException;
-import edu.persianlearningapp.business.UC9PersianTypingBO;
-import edu.persianlearningapp.dao.DataAccessException;
+import edu.persianlearningapp.client.RemoteAccessException;
 import edu.persianlearningapp.shared.DTO.UC9AcceptedAlternativeDTO;
 import edu.persianlearningapp.shared.DTO.UC9PersianTypingQuestionDTO;
 
@@ -49,6 +48,10 @@ final class UC9PersianTypingEditor extends JPanel implements Scrollable {
     private static final long serialVersionUID = 1L;
     private static final int TEXT_COLUMNS = 32;
     private static final String UNSUPPORTED_INPUT = "صرف فارسی یا اردو عبارت درج کریں۔ ہندسے استعمال نہ کریں۔";
+    private static final Pattern ALLOWED_INPUT = Pattern.compile(
+            "[[\\p{IsArabic}&&\\p{L}][\\p{InArabic}&&\\p{M}]"
+            + "\\u0640\\u200C\\u200D\\s.,!?؟،؛۔:;«»()'’“”\"/٪%–—…-]*",
+            Pattern.UNICODE_CHARACTER_CLASS);
 
     private final int chapterId;
     private final int questionId;
@@ -135,10 +138,8 @@ final class UC9PersianTypingEditor extends JPanel implements Scrollable {
             try {
                 saveQuestion.accept(buildDraft());
                 dialog.dispose();
-            } catch (BusinessException ex) {
+            } catch (RemoteAccessException ex) {
                 error.setText(ex.getMessage());
-            } catch (DataAccessException ex) {
-                error.setText("سوال محفوظ نہیں ہو سکا۔ دوبارہ کوشش کریں۔");
             }
         });
         cancel.addActionListener(event -> dialog.dispose());
@@ -278,7 +279,7 @@ final class UC9PersianTypingEditor extends JPanel implements Scrollable {
             @Override
             public void replace(FilterBypass bypass, int offset, int length, String value, AttributeSet attributes)
                     throws BadLocationException {
-                if (value != null && !UC9PersianTypingBO.isAllowedInput(value)) {
+                if (value != null && !isAllowedInput(value)) {
                     feedback.setText(UNSUPPORTED_INPUT);
                     return;
                 }
@@ -289,6 +290,10 @@ final class UC9PersianTypingEditor extends JPanel implements Scrollable {
             }
         });
         return field;
+    }
+
+    private static boolean isAllowedInput(String text) {
+        return text != null && ALLOWED_INPUT.matcher(text).matches();
     }
 
     static Object showOptionPane(Component parent, JOptionPane pane, String title) {
