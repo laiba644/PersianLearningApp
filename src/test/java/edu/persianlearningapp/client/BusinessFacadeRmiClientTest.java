@@ -7,7 +7,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.Test;
 
@@ -134,13 +137,83 @@ class BusinessFacadeRmiClientTest {
         assertEquals(Category.TRANSPORT, ex.getCategory());
     }
 
+    @Test
+    void keepsRevisionTokensIndependentAcrossChapters() {
+        RemoteStub stub = new RemoteStub();
+        stub.revisionsByChapter.put(1, "rev-A");
+        stub.revisionsByChapter.put(2, "rev-B");
+        BusinessFacadeRmiClient client = new BusinessFacadeRmiClient(() -> stub);
+
+        client.getChapter(1);
+        client.getChapter(2);
+
+        client.renameChapter(1, "باب الف");
+        assertEquals("rev-A", stub.lastExpectedRevision);
+
+        RemoteAccessException secondWriteToA = assertThrows(
+                RemoteAccessException.class,
+                () -> client.renameChapter(1, "باب الف دوم"));
+        assertEquals(Category.CONFLICT, secondWriteToA.getCategory());
+
+        client.renameChapter(2, "باب ب");
+        assertEquals("rev-B", stub.lastExpectedRevision);
+    }
+
+    @Test
+    void mapsRemoteBusinessExceptionBusinessToBusinessCategory() {
+        RemoteStub stub = new RemoteStub();
+        stub.businessError = new RemoteBusinessException(
+                RemoteFailureTypeEnum.BUSINESS, "کارروائی ممکن نہیں ہے۔");
+        BusinessFacadeRmiClient client = new BusinessFacadeRmiClient(() -> stub);
+
+        RemoteAccessException ex = assertThrows(
+                RemoteAccessException.class,
+                () -> client.createChapter("باب"));
+        assertEquals(Category.BUSINESS, ex.getCategory());
+        assertEquals("کارروائی ممکن نہیں ہے۔", ex.getMessage());
+    }
+
+    @Test
+    void mapsRemoteBusinessExceptionServerToServerCategory() {
+        RemoteStub stub = new RemoteStub();
+        stub.businessError = new RemoteBusinessException(
+                RemoteFailureTypeEnum.SERVER, "سرور میں اندرونی خرابی ہے۔");
+        BusinessFacadeRmiClient client = new BusinessFacadeRmiClient(() -> stub);
+
+        RemoteAccessException ex = assertThrows(
+                RemoteAccessException.class,
+                () -> client.createChapter("باب"));
+        assertEquals(Category.SERVER, ex.getCategory());
+        assertEquals("سرور میں اندرونی خرابی ہے۔", ex.getMessage());
+    }
+
+    @Test
+    void reconnectSwitchesToNewStubInstance() {
+        RemoteStub stub1 = new RemoteStub();
+        RemoteStub stub2 = new RemoteStub();
+        AtomicInteger lookupCount = new AtomicInteger(0);
+        BusinessFacadeRmiClient client = new BusinessFacadeRmiClient(
+                () -> lookupCount.getAndIncrement() == 0 ? stub1 : stub2);
+
+        client.listChapters();
+        assertEquals(1, stub1.listChaptersCalls);
+        assertEquals(0, stub2.listChaptersCalls);
+
+        client.reconnect();
+        client.listChapters();
+        assertEquals(1, stub1.listChaptersCalls);
+        assertEquals(1, stub2.listChaptersCalls);
+    }
+
     private static final class RemoteStub implements RemoteBusinessFacade {
         String contractVersion = ContractVersion.CURRENT;
         String revision = "rev-1";
+        final Map<Integer, String> revisionsByChapter = new HashMap<>();
         String lastExpectedRevision;
         int revisionReadCount;
         int writeCalls;
         int submitCalls;
+        int listChaptersCalls;
         RemoteBusinessException businessError;
         RemoteException submitRemoteError;
 
@@ -152,7 +225,7 @@ class BusinessFacadeRmiClientTest {
         @Override
         public String getChapterRevision(int chapterId) {
             revisionReadCount++;
-            return revision;
+            return revisionsByChapter.getOrDefault(chapterId, revision);
         }
 
         @Override
@@ -165,6 +238,7 @@ class BusinessFacadeRmiClientTest {
 
         @Override
         public List<UC1ChapterDTO> listChapters() {
+            listChaptersCalls++;
             return Collections.emptyList();
         }
 
