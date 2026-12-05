@@ -16,11 +16,12 @@ import edu.persianlearningapp.observer.Observer;
 import edu.persianlearningapp.shared.DTO.UC1ChapterDTO;
 import edu.persianlearningapp.shared.DTO.UC7UC8AcceptedAlternative;
 import edu.persianlearningapp.shared.DTO.UC8TranslationQuestionDTO;
-import edu.persianlearningapp.business.IBusinessFacade;
+import edu.persianlearningapp.client.IClientBusinessFacade;
+import edu.persianlearningapp.client.RemoteAccessException;
 
 public class UC8TranslationUI extends JPanel implements Observer {
     private static final long serialVersionUID = 1L;
-    private final IBusinessFacade facade;
+    private final IClientBusinessFacade facade;
     private final JComboBox<String> chapters = new JComboBox<>();
     private List<UC1ChapterDTO> chapterList = Collections.emptyList();
     private final JLabel status = new JLabel();
@@ -41,7 +42,7 @@ public class UC8TranslationUI extends JPanel implements Observer {
     private final JButton upButton = new JButton("اوپر");
     private final JButton downButton = new JButton("نیچے");
 
-    public UC8TranslationUI(IBusinessFacade facade) {
+    public UC8TranslationUI(IClientBusinessFacade facade) {
         super(new BorderLayout(8, 8));
         this.facade = facade;
         JPanel controls = new JPanel(new FlowLayout(FlowLayout.LEADING));
@@ -275,7 +276,7 @@ public class UC8TranslationUI extends JPanel implements Observer {
                 }
                 loadQuestions();
                 return;
-            } catch (IllegalArgumentException | edu.persianlearningapp.business.BusinessException ex) {
+            } catch (IllegalArgumentException | RemoteAccessException ex) {
                 message.setText(ex.getMessage());
             } catch (RuntimeException ex) {
                 message.setText("سوال محفوظ نہیں ہو سکا۔ دوبارہ کوشش کریں۔");
