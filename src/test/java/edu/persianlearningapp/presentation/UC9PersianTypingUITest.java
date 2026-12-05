@@ -114,8 +114,10 @@ class UC9PersianTypingUITest {
             button(panelRef.get(), "نیچے").doClick(0);
         });
 
-        waitUntil(() -> components(panelRef.get(), JLabel.class).stream()
-                .anyMatch(label -> String.valueOf(label.getText()).contains("ترتیب بدل گئی ہے")));
+        waitUntil(() -> tableRef.get().getRowCount() == 2
+                && button(panelRef.get(), "نیچے").isEnabled()
+                && components(panelRef.get(), JLabel.class).stream()
+                        .anyMatch(label -> String.valueOf(label.getText()).contains("ترتیب بدل گئی ہے")));
         assertEquals(0, facade.orderWrites);
 
         SwingUtilities.invokeAndWait(() -> button(panelRef.get(), "نیچے").doClick(0));
@@ -146,7 +148,8 @@ class UC9PersianTypingUITest {
             button(panelRef.get(), "سوال حذف کریں").doClick(0);
         });
 
-        waitUntil(() -> facade.deleteDecisions.size() == 1);
+        waitUntil(() -> facade.deleteDecisions.size() == 1
+                && button(panelRef.get(), "سوال حذف کریں").isEnabled());
         assertEquals(8, confirmation.rows);
         assertTrue(confirmation.preview.contains("نام چیست؟"));
         assertTrue(confirmation.preview.contains("کتاب"));
