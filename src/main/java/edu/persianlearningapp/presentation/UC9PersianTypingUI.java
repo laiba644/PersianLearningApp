@@ -184,6 +184,10 @@ public final class UC9PersianTypingUI extends JPanel implements Observer {
     }
 
     private void loadQuestions(int selectedQuestionId) {
+        loadQuestions(selectedQuestionId, null);
+    }
+
+    private void loadQuestions(int selectedQuestionId, String statusAfterLoad) {
         clearQuestions();
         UC1ChapterDTO chapter = selectedChapter();
         if (chapter == null) {
@@ -224,7 +228,9 @@ public final class UC9PersianTypingUI extends JPanel implements Observer {
                                 oneLine(question.getModelAnswer())});
                     }
                     selectQuestion(selectedQuestionId);
-                    status.setText(questions.isEmpty() ? "اس باب میں فارسی ٹائپنگ کا کوئی سوال موجود نہیں ہے۔" : " ");
+                    status.setText(statusAfterLoad != null
+                            ? statusAfterLoad
+                            : (questions.isEmpty() ? "اس باب میں فارسی ٹائپنگ کا کوئی سوال موجود نہیں ہے۔" : " "));
                     updateButtons();
                 },
                 ex -> {
@@ -359,12 +365,7 @@ public final class UC9PersianTypingUI extends JPanel implements Observer {
                     businessFacade.saveQuestionOrder(chapterId, order);
                     return Boolean.TRUE;
                 },
-                moved -> {
-                    loadQuestions(selectedId);
-                    if (!moved) {
-                        status.setText("ترتیب بدل گئی ہے۔ فہرست سے دوبارہ ترتیب دیں۔");
-                    }
-                },
+                moved -> loadQuestions(selectedId, moved ? null : "ترتیب بدل گئی ہے۔ فہرست سے دوبارہ ترتیب دیں۔"),
                 ex -> {
                     loadQuestions(selectedId);
                     status.setText("سوال کی ترتیب محفوظ نہیں ہو سکی۔");
