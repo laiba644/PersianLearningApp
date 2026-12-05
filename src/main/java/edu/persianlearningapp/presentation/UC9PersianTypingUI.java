@@ -5,6 +5,7 @@ import java.awt.Component;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
@@ -148,23 +149,29 @@ public final class UC9PersianTypingUI extends JPanel implements Observer {
     }
 
     void refreshChapters() {
-        UC1ChapterDTO previousChapter = selectedChapter();
-        UC9PersianTypingQuestionDTO previousQuestion = selectedQuestion();
-        try {
-            DefaultComboBoxModel<UC1ChapterDTO> model = new DefaultComboBoxModel<>();
-            for (UC1ChapterDTO chapter : businessFacade.listChapters()) {
-                model.addElement(chapter);
-                if (previousChapter != null && chapter.getId() == previousChapter.getId()) {
-                    model.setSelectedItem(chapter);
-                }
-            }
-            setChapterModel(model);
-            loadQuestions(previousQuestion == null ? -1 : previousQuestion.getQuestionId());
-        } catch (RemoteAccessException ex) {
-            setChapterModel(new DefaultComboBoxModel<>());
-            clearQuestions();
-            status.setText("ابواب لوڈ نہیں ہو سکے۔");
-        }
+        final UC1ChapterDTO previousChapter = selectedChapter();
+        final UC9PersianTypingQuestionDTO previousQuestion = selectedQuestion();
+        RemoteTask.run(
+                this,
+                Arrays.asList(chapters, add, view, edit, delete, up, down),
+                () -> businessFacade.listChapters(),
+                loadedChapters -> {
+                    DefaultComboBoxModel<UC1ChapterDTO> model = new DefaultComboBoxModel<>();
+                    for (UC1ChapterDTO chapter : loadedChapters) {
+                        model.addElement(chapter);
+                        if (previousChapter != null && chapter.getId() == previousChapter.getId()) {
+                            model.setSelectedItem(chapter);
+                        }
+                    }
+                    setChapterModel(model);
+                    loadQuestions(previousQuestion == null ? -1 : previousQuestion.getQuestionId());
+                },
+                ex -> {
+                    setChapterModel(new DefaultComboBoxModel<>());
+                    clearQuestions();
+                    status.setText("ابواب لوڈ نہیں ہو سکے۔");
+                    RemoteFailurePresenter.handle(this, ex, businessFacade, this::refreshChapters);
+                });
     }
 
     private void setChapterModel(DefaultComboBoxModel<UC1ChapterDTO> model) {
@@ -184,29 +191,47 @@ public final class UC9PersianTypingUI extends JPanel implements Observer {
             return;
         }
 
-        int chapterId = chapter.getId();
-        try {
-            if (!businessFacade.isPersianTypingEnabled(chapterId)) {
-                status.setText("مشقوں کے انتخاب میں اس باب کے لیے فارسی ٹائپنگ فعال کریں۔");
-                return;
-            }
-            questions = new ArrayList<>(businessFacade.listPersianTypingQuestions(chapterId));
-            if (questions.size() > 1) {
-                chapterOrder = new ArrayList<>(businessFacade.getQuestionOrder(chapterId));
-            }
-            enabled = true;
-            int rowNumber = 1;
-            for (UC9PersianTypingQuestionDTO question : questions) {
-                rows.addRow(new Object[] {rowNumber++, oneLine(question.getPrompt()),
-                        oneLine(question.getModelAnswer())});
-            }
-            selectQuestion(selectedQuestionId);
-            status.setText(questions.isEmpty() ? "اس باب میں فارسی ٹائپنگ کا کوئی سوال موجود نہیں ہے۔" : " ");
-        } catch (RemoteAccessException ex) {
-            clearQuestions();
-            status.setText("فارسی ٹائپنگ کے سوالات لوڈ نہیں ہو سکے۔");
-        }
-        updateButtons();
+        final int chapterId = chapter.getId();
+        RemoteTask.run(
+                this,
+                Arrays.asList(chapters, add, view, edit, delete, up, down),
+                () -> {
+                    if (!businessFacade.isPersianTypingEnabled(chapterId)) {
+                        return null;
+                    }
+                    List<UC9PersianTypingQuestionDTO> loaded =
+                            new ArrayList<>(businessFacade.listPersianTypingQuestions(chapterId));
+                    List<Integer> order = loaded.size() > 1
+                            ? new ArrayList<>(businessFacade.getQuestionOrder(chapterId))
+                            : Collections.emptyList();
+                    return new Object[] { loaded, order };
+                },
+                data -> {
+                    if (data == null) {
+                        status.setText("مشقوں کے انتخاب میں اس باب کے لیے فارسی ٹائپنگ فعال کریں۔");
+                        return;
+                    }
+                    @SuppressWarnings("unchecked")
+                    List<UC9PersianTypingQuestionDTO> loaded = (List<UC9PersianTypingQuestionDTO>) data[0];
+                    @SuppressWarnings("unchecked")
+                    List<Integer> order = (List<Integer>) data[1];
+                    questions = loaded;
+                    chapterOrder = order;
+                    enabled = true;
+                    int rowNumber = 1;
+                    for (UC9PersianTypingQuestionDTO question : questions) {
+                        rows.addRow(new Object[] {rowNumber++, oneLine(question.getPrompt()),
+                                oneLine(question.getModelAnswer())});
+                    }
+                    selectQuestion(selectedQuestionId);
+                    status.setText(questions.isEmpty() ? "اس باب میں فارسی ٹائپنگ کا کوئی سوال موجود نہیں ہے۔" : " ");
+                    updateButtons();
+                },
+                ex -> {
+                    clearQuestions();
+                    status.setText("فارسی ٹائپنگ کے سوالات لوڈ نہیں ہو سکے۔");
+                    RemoteFailurePresenter.handle(this, ex, businessFacade, () -> loadQuestions(selectedQuestionId));
+                });
     }
 
     private void clearQuestions() {
@@ -248,30 +273,40 @@ public final class UC9PersianTypingUI extends JPanel implements Observer {
     }
 
     private void withSelectedQuestion(Consumer<UC9PersianTypingQuestionDTO> action) {
-        UC9PersianTypingQuestionDTO selected = selectedQuestion();
+        final UC9PersianTypingQuestionDTO selected = selectedQuestion();
         if (selected == null) {
             return;
         }
-        try {
-            action.accept(businessFacade.getPersianTypingQuestion(selected.getChapterId(), selected.getQuestionId()));
-        } catch (RemoteAccessException ex) {
-            status.setText(ex.getMessage());
-        }
+        RemoteTask.run(
+                this,
+                Arrays.asList(chapters, add, view, edit, delete, up, down),
+                () -> businessFacade.getPersianTypingQuestion(selected.getChapterId(), selected.getQuestionId()),
+                action,
+                ex -> {
+                    status.setText(ex.getMessage());
+                    RemoteFailurePresenter.handle(this, ex, businessFacade,
+                            () -> loadQuestions(selected.getQuestionId()));
+                });
     }
 
     private void openEditor(int chapterId, UC9PersianTypingQuestionDTO original) {
         UC9PersianTypingEditor editor = new UC9PersianTypingEditor(chapterId, original, confirmation);
         String title = original == null ? "نیا فارسی ٹائپنگ سوال" : "فارسی ٹائپنگ سوال کی ترمیم";
-        editor.open(this, title, draft -> {
-            int questionId;
-            if (original == null) {
-                questionId = businessFacade.addPersianTypingQuestion(draft);
-            } else {
-                businessFacade.updatePersianTypingQuestion(draft);
-                questionId = draft.getQuestionId();
-            }
-            loadQuestions(questionId);
-        });
+        editor.openAsync(this, title, (draft, onSuccess, onFailure) -> RemoteTask.run(
+                editor,
+                null,
+                () -> {
+                    if (original == null) {
+                        return businessFacade.addPersianTypingQuestion(draft);
+                    }
+                    businessFacade.updatePersianTypingQuestion(draft);
+                    return draft.getQuestionId();
+                },
+                questionId -> {
+                    onSuccess.run();
+                    loadQuestions(questionId);
+                },
+                onFailure));
     }
 
     private void viewQuestion(UC9PersianTypingQuestionDTO question) {
@@ -282,12 +317,22 @@ public final class UC9PersianTypingUI extends JPanel implements Observer {
     }
 
     private void deleteQuestion(UC9PersianTypingQuestionDTO question) {
-        boolean confirmed = confirmation.confirm(this, "یہ سوال اور اس کے جوابات حذف کریں؟",
+        final boolean confirmed = confirmation.confirm(this, "یہ سوال اور اس کے جوابات حذف کریں؟",
                 details(question), 8);
-        businessFacade.deletePersianTypingQuestion(question.getChapterId(), question.getQuestionId(), confirmed);
-        if (confirmed) {
-            loadQuestions(-1);
-        }
+        RemoteTask.run(
+                this,
+                Arrays.asList(chapters, add, view, edit, delete, up, down),
+                () -> {
+                    businessFacade.deletePersianTypingQuestion(question.getChapterId(), question.getQuestionId(), confirmed);
+                    return null;
+                },
+                ignored -> {
+                    if (confirmed) {
+                        loadQuestions(-1);
+                    }
+                },
+                ex -> RemoteFailurePresenter.handle(this, ex, businessFacade,
+                        () -> loadQuestions(question.getQuestionId())));
     }
 
     private void moveQuestion(int offset) {
@@ -296,26 +341,35 @@ public final class UC9PersianTypingUI extends JPanel implements Observer {
         if (selected == null || targetRow < 0 || targetRow >= questions.size()) {
             return;
         }
-        int chapterId = selected.getChapterId();
-        int selectedId = selected.getQuestionId();
-        int targetId = questions.get(targetRow).getQuestionId();
-        try {
-            List<Integer> order = new ArrayList<>(businessFacade.getQuestionOrder(chapterId));
-            int from = order.indexOf(selectedId);
-            int to = order.indexOf(targetId);
-            if (!chapterOrder.equals(order) || from < 0 || to < 0 || Integer.signum(to - from) != offset) {
-                loadQuestions(selectedId);
-                status.setText("ترتیب بدل گئی ہے۔ فہرست سے دوبارہ ترتیب دیں۔");
-                return;
-            }
-            // Swap the two Persian questions in the full chapter order, keeping the other slots intact.
-            Collections.swap(order, from, to);
-            businessFacade.saveQuestionOrder(chapterId, order);
-            loadQuestions(selectedId);
-        } catch (RemoteAccessException ex) {
-            loadQuestions(selectedId);
-            status.setText("سوال کی ترتیب محفوظ نہیں ہو سکی۔");
-        }
+        final int chapterId = selected.getChapterId();
+        final int selectedId = selected.getQuestionId();
+        final int targetId = questions.get(targetRow).getQuestionId();
+        RemoteTask.run(
+                this,
+                Arrays.asList(chapters, add, view, edit, delete, up, down),
+                () -> {
+                    List<Integer> order = new ArrayList<>(businessFacade.getQuestionOrder(chapterId));
+                    int from = order.indexOf(selectedId);
+                    int to = order.indexOf(targetId);
+                    if (!chapterOrder.equals(order) || from < 0 || to < 0 || Integer.signum(to - from) != offset) {
+                        return Boolean.FALSE;
+                    }
+                    // Swap the two Persian questions in the full chapter order, keeping the other slots intact.
+                    Collections.swap(order, from, to);
+                    businessFacade.saveQuestionOrder(chapterId, order);
+                    return Boolean.TRUE;
+                },
+                moved -> {
+                    loadQuestions(selectedId);
+                    if (!moved) {
+                        status.setText("ترتیب بدل گئی ہے۔ فہرست سے دوبارہ ترتیب دیں۔");
+                    }
+                },
+                ex -> {
+                    loadQuestions(selectedId);
+                    status.setText("سوال کی ترتیب محفوظ نہیں ہو سکی۔");
+                    RemoteFailurePresenter.handle(this, ex, businessFacade, () -> loadQuestions(selectedId));
+                });
     }
 
     @Override
