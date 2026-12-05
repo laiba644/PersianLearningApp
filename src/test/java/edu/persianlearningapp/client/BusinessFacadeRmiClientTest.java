@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -205,10 +207,38 @@ class BusinessFacadeRmiClientTest {
         assertEquals(1, stub2.listChaptersCalls);
     }
 
+    @Test
+    void fetchesRevisionTokenBeforeReadingChapterData() {
+        RemoteStub stub = new RemoteStub();
+        stub.revision = "rev-before";
+        BusinessFacadeRmiClient client = new BusinessFacadeRmiClient(() -> stub);
+
+        client.getChapter(5);
+        assertEquals(Arrays.asList("getChapterRevision:5", "getChapter:5"), stub.callLog);
+    }
+
+    @Test
+    void allowsTwoConsecutiveWritesAfterReReadingChapter() {
+        RemoteStub stub = new RemoteStub();
+        stub.revisionsByChapter.put(5, "rev-1");
+        BusinessFacadeRmiClient client = new BusinessFacadeRmiClient(() -> stub);
+
+        client.getChapter(5);
+        client.renameChapter(5, "عنوان اول");
+        assertEquals("rev-1", stub.lastExpectedRevision);
+
+        stub.revisionsByChapter.put(5, "rev-2");
+        client.getChapter(5);
+        client.renameChapter(5, "عنوان دوم");
+        assertEquals("rev-2", stub.lastExpectedRevision);
+        assertEquals(2, stub.revisionReadCount);
+    }
+
     private static final class RemoteStub implements RemoteBusinessFacade {
         String contractVersion = ContractVersion.CURRENT;
         String revision = "rev-1";
         final Map<Integer, String> revisionsByChapter = new HashMap<>();
+        final List<String> callLog = new ArrayList<>();
         String lastExpectedRevision;
         int revisionReadCount;
         int writeCalls;
@@ -225,6 +255,7 @@ class BusinessFacadeRmiClientTest {
         @Override
         public String getChapterRevision(int chapterId) {
             revisionReadCount++;
+            callLog.add("getChapterRevision:" + chapterId);
             return revisionsByChapter.getOrDefault(chapterId, revision);
         }
 
@@ -244,6 +275,7 @@ class BusinessFacadeRmiClientTest {
 
         @Override
         public UC1ChapterDTO getChapter(int chapterId) {
+            callLog.add("getChapter:" + chapterId);
             return new UC1ChapterDTO(chapterId, "باب");
         }
 
