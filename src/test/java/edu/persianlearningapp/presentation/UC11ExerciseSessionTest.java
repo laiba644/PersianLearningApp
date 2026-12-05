@@ -76,6 +76,57 @@ class UC11ExerciseSessionTest {
         assertThrows(IllegalStateException.class, session::buildSubmission);
     }
 
+    @Test
+    void preservesTypedResponseAcrossNavigationAndIncludesItInSubmission() {
+        UC11ExerciseSession session = new UC11ExerciseSession(samplePresentation());
+        session.goToQuestion(2);
+        session.saveTypedResponse(103, "قلم");
+        session.goToQuestion(0);
+        session.goToQuestion(2);
+
+        assertEquals("قلم", session.getResponse(103).getTypedAnswer());
+        assertFalse(session.getUnansweredQuestionIds().contains(103));
+
+        session.requestSubmission();
+        ExerciseSubmissionDTO submission = session.buildSubmission();
+        assertEquals("قلم", submission.getResponses().get(2).getTypedAnswer());
+    }
+
+    @Test
+    void overwritesPreviousMultipleChoiceResponseWhenChanged() {
+        UC11ExerciseSession session = new UC11ExerciseSession(samplePresentation());
+        session.saveMultipleChoiceResponse(101, 1);
+        session.saveMultipleChoiceResponse(101, 2);
+
+        assertEquals(Integer.valueOf(2), session.getResponse(101).getSelectedOptionId());
+
+        session.requestSubmission();
+        ExerciseSubmissionDTO submission = session.buildSubmission();
+        assertEquals(Integer.valueOf(2), submission.getResponses().get(0).getSelectedOptionId());
+    }
+
+    @Test
+    void goToQuestionThrowsIllegalArgumentExceptionForOutOfRangeIndex() {
+        UC11ExerciseSession session = new UC11ExerciseSession(samplePresentation());
+        session.goToQuestion(1);
+
+        assertThrows(IllegalArgumentException.class, () -> session.goToQuestion(-1));
+        assertEquals(1, session.getCurrentQuestionIndex());
+
+        assertThrows(IllegalArgumentException.class, () -> session.goToQuestion(3));
+        assertEquals(1, session.getCurrentQuestionIndex());
+    }
+
+    @Test
+    void cancelSubmissionBlocksBuildingAndKeepsSubmittedFalse() {
+        UC11ExerciseSession session = new UC11ExerciseSession(samplePresentation());
+        session.requestSubmission();
+        session.cancelSubmission();
+
+        assertThrows(IllegalStateException.class, session::buildSubmission);
+        assertFalse(session.isSubmitted());
+    }
+
     private ExercisePresentationDTO samplePresentation() {
         ExerciseQuestionPresentationDTO mcq = ExerciseQuestionPresentationDTO.forMultipleChoice(
                 101, 7, "سوال اول", 1,
