@@ -16,6 +16,7 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import javax.swing.BorderFactory;
@@ -417,73 +418,52 @@ public class UC7SentenceCompletionUI extends JPanel implements Observer{
             return false;
         }
 
-        try {
-
-            List<Integer> completeOrder =
-                    new ArrayList<Integer>(
-                            businessFacade.getQuestionOrder(chapter.getId())
-                    );
-
-            List<Integer> uc7Order = new ArrayList<Integer>();
-
-            for (int row = 0; row < tableModel.getRowCount(); row++) {
-
-                int questionId = Integer.parseInt(
-                        tableModel.getValueAt(row, COL_ID).toString()
-                );
-
-                uc7Order.add(questionId);
-            }
-
-            int foundCount = 0;
-
-            for (Integer id : completeOrder) {
-                if (uc7Order.contains(id)) {
-                    foundCount++;
-                }
-            }
-
-            if (foundCount != uc7Order.size()) {
-                showError("سوالات کی موجودہ ترتیب حاصل نہیں ہو سکی۔");
-                return false;
-            }
-
-            int nextUC7Index = 0;
-
-            for (int i = 0; i < completeOrder.size(); i++) {
-
-                if (uc7Order.contains(completeOrder.get(i))) {
-
-                    completeOrder.set(i, uc7Order.get(nextUC7Index));
-                    nextUC7Index++;
-                }
-            }
-
-            businessFacade.saveQuestionOrder(
-                    chapter.getId(),
-                    completeOrder
-            );
-
-            orderChanged = false;
-
-            if (refreshAfterSave) {
-                refreshTable();
-            }
-
-            updateButtons();
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    "سوالات کی ترتیب کامیابی سے محفوظ ہو گئی۔"
-            );
-
-            return true;
-
-        } catch (RuntimeException ex) {
-
-            showError(ex);
-            return false;
+        final int chapterId = chapter.getId();
+        final List<Integer> uc7Order = new ArrayList<Integer>();
+        for (int row = 0; row < tableModel.getRowCount(); row++) {
+            int questionId = Integer.parseInt(tableModel.getValueAt(row, COL_ID).toString());
+            uc7Order.add(questionId);
         }
+
+        RemoteTask.run(
+                this,
+                Arrays.asList(chapterBox, addButton, editButton, deleteButton, moveUpButton, moveDownButton, saveOrderButton),
+                () -> {
+                    List<Integer> completeOrder = new ArrayList<Integer>(businessFacade.getQuestionOrder(chapterId));
+                    int foundCount = 0;
+                    for (Integer id : completeOrder) {
+                        if (uc7Order.contains(id)) {
+                            foundCount++;
+                        }
+                    }
+                    if (foundCount != uc7Order.size()) {
+                        return Boolean.FALSE;
+                    }
+                    int nextUC7Index = 0;
+                    for (int i = 0; i < completeOrder.size(); i++) {
+                        if (uc7Order.contains(completeOrder.get(i))) {
+                            completeOrder.set(i, uc7Order.get(nextUC7Index));
+                            nextUC7Index++;
+                        }
+                    }
+                    businessFacade.saveQuestionOrder(chapterId, completeOrder);
+                    return Boolean.TRUE;
+                },
+                saved -> {
+                    if (!saved) {
+                        showError("سوالات کی موجودہ ترتیب حاصل نہیں ہو سکی۔");
+                        return;
+                    }
+                    orderChanged = false;
+                    if (refreshAfterSave) {
+                        refreshTable();
+                    }
+                    updateButtons();
+                    JOptionPane.showMessageDialog(this, "سوالات کی ترتیب کامیابی سے محفوظ ہو گئی۔");
+                },
+                ex -> RemoteFailurePresenter.handle(this, ex, businessFacade, this::refreshTable));
+
+        return true;
     }
 
 
@@ -509,71 +489,44 @@ public class UC7SentenceCompletionUI extends JPanel implements Observer{
 
     private void loadChapters() {
 
-        try {
-
             loadingChapters = true;
 
-            DefaultComboBoxModel<UC1ChapterDTO> model =
-                    new DefaultComboBoxModel<UC1ChapterDTO>();
-
-            List<UC1ChapterDTO> chapters =
-                    businessFacade.listChapters();
-
-            for (UC1ChapterDTO chapter : chapters) {
-                model.addElement(chapter);
-            }
-
-            chapterBox.setModel(model);
-
-            chapterBox.setRenderer(
-                    new javax.swing.DefaultListCellRenderer() {
-
-                        @Override
-                        public java.awt.Component
-                        getListCellRendererComponent(
-                                JList<?> list,
-                                Object value,
-                                int index,
-                                boolean selected,
-                                boolean focused) {
-
-                            super.getListCellRendererComponent(
-                                    list,
-                                    value,
-                                    index,
-                                    selected,
-                                    focused
-                            );
-
-                            if (value instanceof UC1ChapterDTO) {
-
-                                UC1ChapterDTO chapter =
-                                        (UC1ChapterDTO) value;
-
-                                setText(
-                                        chapter.getId()
-                                        + " - "
-                                        + chapter.getTitle()
-                                );
-                            }
-
-                            return this;
+        RemoteTask.run(
+                this,
+                Arrays.asList(chapterBox, addButton, editButton, deleteButton, moveUpButton, moveDownButton, saveOrderButton),
+                () -> businessFacade.listChapters(),
+                chapters -> {
+                    try {
+                        DefaultComboBoxModel<UC1ChapterDTO> model = new DefaultComboBoxModel<UC1ChapterDTO>();
+                        for (UC1ChapterDTO chapter : chapters) {
+                            model.addElement(chapter);
                         }
+                        chapterBox.setModel(model);
+                        chapterBox.setRenderer(new javax.swing.DefaultListCellRenderer() {
+                            @Override
+                            public java.awt.Component getListCellRendererComponent(
+                                    JList<?> list, Object value, int index,
+                                    boolean selected, boolean focused) {
+                                super.getListCellRendererComponent(list, value, index, selected, focused);
+                                if (value instanceof UC1ChapterDTO) {
+                                    UC1ChapterDTO chapter = (UC1ChapterDTO) value;
+                                    setText(chapter.getId() + " - " + chapter.getTitle());
+                                }
+                                return this;
+                            }
+                        });
+                    } finally {
+                        loadingChapters = false;
                     }
-            );
-
-        } catch (RuntimeException ex) {
-
-            showError(ex);
-
-        } finally {
-
-            loadingChapters = false;
-        }
-
-        refreshTable();
-        lastSelectedChapter = getSelectedChapter();
-        updateButtons();
+                    refreshTable();
+                    lastSelectedChapter = getSelectedChapter();
+                    updateButtons();
+                },
+                ex -> {
+                    loadingChapters = false;
+                    updateButtons();
+                    RemoteFailurePresenter.handle(this, ex, businessFacade, this::loadChapters);
+                });
     }
 
     private void refreshTable() {
@@ -588,124 +541,123 @@ public class UC7SentenceCompletionUI extends JPanel implements Observer{
             return;
         }
 
-        try {
-
-            sentenceCompletionEnabled =
-                    businessFacade.isSentenceCompletionEnabled(
-                            chapter.getId()
-                    );
-
-            List<UC7SentenceCompletionQuestionDTO> questions =
-                    businessFacade.listSentenceCompletionQuestions(chapter.getId());
-
-            for (UC7SentenceCompletionQuestionDTO question : questions) {
-
-                tableModel.addRow(new Object[]{
-                        question.getQuestionId(),
-                        question.getIncompleteSentence(),
-                        question.getModelCompletion(),
-                        question.getAlternatives().size()
+        final int chapterId = chapter.getId();
+        RemoteTask.run(
+                this,
+                Arrays.asList(chapterBox, addButton, editButton, deleteButton, moveUpButton, moveDownButton, saveOrderButton),
+                () -> {
+                    boolean enabled = businessFacade.isSentenceCompletionEnabled(chapterId);
+                    List<UC7SentenceCompletionQuestionDTO> questions =
+                            businessFacade.listSentenceCompletionQuestions(chapterId);
+                    return new Object[] { Boolean.valueOf(enabled), questions };
+                },
+                data -> {
+                    sentenceCompletionEnabled = ((Boolean) data[0]).booleanValue();
+                    @SuppressWarnings("unchecked")
+                    List<UC7SentenceCompletionQuestionDTO> questions =
+                            (List<UC7SentenceCompletionQuestionDTO>) data[1];
+                    for (UC7SentenceCompletionQuestionDTO question : questions) {
+                        tableModel.addRow(new Object[]{
+                                question.getQuestionId(),
+                                question.getIncompleteSentence(),
+                                question.getModelCompletion(),
+                                question.getAlternatives().size()
+                        });
+                    }
+                    updateButtons();
+                },
+                ex -> {
+                    sentenceCompletionEnabled = false;
+                    updateButtons();
+                    RemoteFailurePresenter.handle(this, ex, businessFacade, this::refreshTable);
                 });
-            }
-
-        } catch (RuntimeException ex) {
-
-            sentenceCompletionEnabled = false;
-            showError(ex);
-        }
-
-        updateButtons();
     }
 
     private void handleAdd() {
+        if (!resolvePendingOrder()) {
+            return;
+        }
 
-
-    	    if (!resolvePendingOrder()) {
-    	        return;
-    	    }
-
-    	    UC1ChapterDTO chapter = getSelectedChapter();
-
+        UC1ChapterDTO chapter = getSelectedChapter();
         if (chapter == null) {
             return;
         }
 
-        try {
-
-            UC7SentenceCompletionQuestionDTO question =
-                    createQuestion(0, chapter.getId());
-
-            int questionId =
-                    businessFacade.addSentenceCompletionQuestion(question);
-
-            refreshTable();
-            clearFields();
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    "سوال کامیابی سے شامل ہو گیا۔ نمبر: " + questionId
-            );
-
-        } catch (RuntimeException ex) {
-
-            showError(ex);
-        }
+        final UC7SentenceCompletionQuestionDTO question = createQuestion(0, chapter.getId());
+        RemoteTask.run(
+                this,
+                Arrays.asList(chapterBox, sentenceField, modelAnswerField, alternativesArea,
+                        addButton, editButton, deleteButton, moveUpButton, moveDownButton, saveOrderButton),
+                () -> businessFacade.addSentenceCompletionQuestion(question),
+                questionId -> {
+                    refreshTable();
+                    clearFields();
+                    JOptionPane.showMessageDialog(this, "سوال کامیابی سے شامل ہو گیا۔ نمبر: " + questionId);
+                },
+                ex -> RemoteFailurePresenter.handle(this, ex, businessFacade, this::refreshTable));
     }
 
     private void handleEdit() {
-
-    	if (!resolvePendingOrder()) {
+        if (!resolvePendingOrder()) {
             return;
         }
-    	
-        int questionId = getSelectedQuestionId();
 
+        final int questionId = getSelectedQuestionId();
         if (questionId <= 0) {
             showError("براہ کرم پہلے ایک سوال منتخب کریں۔");
             return;
         }
 
         UC1ChapterDTO chapter = getSelectedChapter();
-
         if (chapter == null) {
             return;
         }
 
-        try {
+        final int chapterId = chapter.getId();
+        final String sentence = sentenceField.getText();
+        final String modelCompletion = modelAnswerField.getText();
+        final String alternativesText = alternativesArea.getText();
 
-            UC7SentenceCompletionQuestionDTO question =
-                    createQuestion(questionId, chapter.getId());
-
-            businessFacade.updateSentenceCompletionQuestion(question);
-
-            refreshTable();
-            clearFields();
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    "سوال کامیابی سے تبدیل ہو گیا۔"
-            );
-
-        } catch (RuntimeException ex) {
-
-            showError(ex);
-        }
+        RemoteTask.run(
+                this,
+                Arrays.asList(chapterBox, sentenceField, modelAnswerField, alternativesArea,
+                        addButton, editButton, deleteButton, moveUpButton, moveDownButton, saveOrderButton),
+                () -> {
+                    UC7SentenceCompletionQuestionDTO existing =
+                            businessFacade.getSentenceCompletionQuestion(questionId);
+                    int displayOrder = existing != null ? existing.getDisplayOrder() : 0;
+                    UC7SentenceCompletionQuestionDTO question = new UC7SentenceCompletionQuestionDTO(
+                            questionId, chapterId, sentence, modelCompletion, displayOrder);
+                    if (alternativesText != null && !alternativesText.trim().isEmpty()) {
+                        String[] lines = alternativesText.split("\\r?\\n");
+                        int order = 1;
+                        for (String line : lines) {
+                            question.addAlternative(new UC7UC8AcceptedAlternative(0, questionId, line, order++));
+                        }
+                    }
+                    businessFacade.updateSentenceCompletionQuestion(question);
+                    return null;
+                },
+                ignored -> {
+                    refreshTable();
+                    clearFields();
+                    JOptionPane.showMessageDialog(this, "سوال کامیابی سے تبدیل ہو گیا۔");
+                },
+                ex -> RemoteFailurePresenter.handle(this, ex, businessFacade, this::refreshTable));
     }
 
     private void handleDelete() {
-    	if (!resolvePendingOrder()) {
+        if (!resolvePendingOrder()) {
             return;
         }
 
-        int questionId = getSelectedQuestionId();
-
+        final int questionId = getSelectedQuestionId();
         if (questionId <= 0) {
             showError("براہ کرم پہلے ایک سوال منتخب کریں۔");
             return;
         }
 
         UC1ChapterDTO chapter = getSelectedChapter();
-
         if (chapter == null) {
             return;
         }
@@ -715,33 +667,27 @@ public class UC7SentenceCompletionUI extends JPanel implements Observer{
                 "کیا آپ واقعی اس سوال اور اس کے متبادل جوابات کو حذف کرنا چاہتے ہیں؟",
                 "حذف کی تصدیق",
                 JOptionPane.YES_NO_OPTION,
-                JOptionPane.WARNING_MESSAGE
-        );
+                JOptionPane.WARNING_MESSAGE);
 
         if (confirmation != JOptionPane.YES_OPTION) {
             return;
         }
 
-        try {
-
-            businessFacade.deleteSentenceCompletionQuestion(
-                    chapter.getId(),
-                    questionId,
-                    true
-            );
-
-            refreshTable();
-            clearFields();
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    "سوال کامیابی سے حذف ہو گیا۔"
-            );
-
-        } catch (RuntimeException ex) {
-
-            showError(ex);
-        }
+        final int chapterId = chapter.getId();
+        RemoteTask.run(
+                this,
+                Arrays.asList(chapterBox, sentenceField, modelAnswerField, alternativesArea,
+                        addButton, editButton, deleteButton, moveUpButton, moveDownButton, saveOrderButton),
+                () -> {
+                    businessFacade.deleteSentenceCompletionQuestion(chapterId, questionId, true);
+                    return null;
+                },
+                ignored -> {
+                    refreshTable();
+                    clearFields();
+                    JOptionPane.showMessageDialog(this, "سوال کامیابی سے حذف ہو گیا۔");
+                },
+                ex -> RemoteFailurePresenter.handle(this, ex, businessFacade, this::refreshTable));
     }
 
     private UC7SentenceCompletionQuestionDTO createQuestion(
@@ -757,7 +703,7 @@ public class UC7SentenceCompletionUI extends JPanel implements Observer{
                         chapterId,
                         sentence,
                         modelAnswer,
-                        questionId == 0 ? 0 : getSelectedDisplayOrder()
+                        0
                 );
 
         List<UC7UC8AcceptedAlternative> alternatives =
@@ -795,41 +741,30 @@ public class UC7SentenceCompletionUI extends JPanel implements Observer{
             return;
         }
 
-        int questionId = Integer.parseInt(
+        final int questionId = Integer.parseInt(
                 tableModel.getValueAt(row, COL_ID).toString()
         );
 
-        try {
-
-            UC7SentenceCompletionQuestionDTO question =
-                    businessFacade.getSentenceCompletionQuestion(questionId);
-
-            sentenceField.setText(
-                    question.getIncompleteSentence()
-            );
-
-            modelAnswerField.setText(
-                    question.getModelCompletion()
-            );
-
-            StringBuilder alternatives = new StringBuilder();
-
-            for (UC7UC8AcceptedAlternative alternative :
-                    question.getAlternatives()) {
-
-                if (alternatives.length() > 0) {
-                    alternatives.append("\n");
-                }
-
-                alternatives.append(alternative.getAnswerText());
-            }
-
-            alternativesArea.setText(alternatives.toString());
-
-        } catch (RuntimeException ex) {
-
-            showError(ex);
-        }
+        RemoteTask.run(
+                this,
+                Arrays.asList(chapterBox, addButton, editButton, deleteButton, moveUpButton, moveDownButton, saveOrderButton),
+                () -> businessFacade.getSentenceCompletionQuestion(questionId),
+                question -> {
+                    if (question == null) {
+                        return;
+                    }
+                    sentenceField.setText(question.getIncompleteSentence());
+                    modelAnswerField.setText(question.getModelCompletion());
+                    StringBuilder alternatives = new StringBuilder();
+                    for (UC7UC8AcceptedAlternative alternative : question.getAlternatives()) {
+                        if (alternatives.length() > 0) {
+                            alternatives.append("\n");
+                        }
+                        alternatives.append(alternative.getAnswerText());
+                    }
+                    alternativesArea.setText(alternatives.toString());
+                },
+                ex -> RemoteFailurePresenter.handle(this, ex, businessFacade, this::refreshTable));
     }
 
     private int getSelectedQuestionId() {
@@ -843,22 +778,6 @@ public class UC7SentenceCompletionUI extends JPanel implements Observer{
         return Integer.parseInt(
                 tableModel.getValueAt(row, COL_ID).toString()
         );
-    }
-
-    private int getSelectedDisplayOrder() {
-
-        int row = questionTable.getSelectedRow();
-
-        if (row < 0) {
-            return 0;
-        }
-
-        int questionId = getSelectedQuestionId();
-
-        UC7SentenceCompletionQuestionDTO question =
-                businessFacade.getSentenceCompletionQuestion(questionId);
-
-        return question.getDisplayOrder();
     }
 
     private UC1ChapterDTO getSelectedChapter() {
