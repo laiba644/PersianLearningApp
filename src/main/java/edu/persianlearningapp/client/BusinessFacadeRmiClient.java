@@ -147,9 +147,8 @@ public class BusinessFacadeRmiClient implements IClientBusinessFacade {
     public UC1ChapterDTO getChapter(int chapterId) {
         try {
             RemoteBusinessFacade remote = ensureConnected();
-            UC1ChapterDTO chapter = remote.getChapter(chapterId);
             refreshChapterRevision(remote, chapterId);
-            return chapter;
+            return remote.getChapter(chapterId);
         } catch (RemoteBusinessException e) {
             throw translateBusinessException(e);
         } catch (RemoteException e) {
@@ -161,9 +160,8 @@ public class BusinessFacadeRmiClient implements IClientBusinessFacade {
     public UC10ChapterReadingDTO readChapter(int chapterId) {
         try {
             RemoteBusinessFacade remote = ensureConnected();
-            UC10ChapterReadingDTO reading = remote.readChapter(chapterId);
             refreshChapterRevision(remote, chapterId);
-            return reading;
+            return remote.readChapter(chapterId);
         } catch (RemoteBusinessException e) {
             throw translateBusinessException(e);
         } catch (RemoteException e) {
@@ -203,9 +201,8 @@ public class BusinessFacadeRmiClient implements IClientBusinessFacade {
     public List<UC2ChapterComponentDTO> getStructure(int chapterId) {
         try {
             RemoteBusinessFacade remote = ensureConnected();
-            List<UC2ChapterComponentDTO> result = remote.getStructure(chapterId);
             refreshChapterRevision(remote, chapterId);
-            return result;
+            return remote.getStructure(chapterId);
         } catch (RemoteBusinessException e) {
             throw translateBusinessException(e);
         } catch (RemoteException e) {
@@ -231,9 +228,8 @@ public class BusinessFacadeRmiClient implements IClientBusinessFacade {
     public List<UC2ChapterComponentDTO> listConfiguredComponents(int chapterId) {
         try {
             RemoteBusinessFacade remote = ensureConnected();
-            List<UC2ChapterComponentDTO> result = remote.listConfiguredComponents(chapterId);
             refreshChapterRevision(remote, chapterId);
-            return result;
+            return remote.listConfiguredComponents(chapterId);
         } catch (RemoteBusinessException e) {
             throw translateBusinessException(e);
         } catch (RemoteException e) {
@@ -245,9 +241,8 @@ public class BusinessFacadeRmiClient implements IClientBusinessFacade {
     public UC3ComponentContentDTO getContent(int chapterId, int componentId) {
         try {
             RemoteBusinessFacade remote = ensureConnected();
-            UC3ComponentContentDTO result = remote.getContent(chapterId, componentId);
             refreshChapterRevision(remote, chapterId);
-            return result;
+            return remote.getContent(chapterId, componentId);
         } catch (RemoteBusinessException e) {
             throw translateBusinessException(e);
         } catch (RemoteException e) {
@@ -328,9 +323,8 @@ public class BusinessFacadeRmiClient implements IClientBusinessFacade {
     public List<UC4GlossaryEntryDTO> listForAdmin(int chapterId) {
         try {
             RemoteBusinessFacade remote = ensureConnected();
-            List<UC4GlossaryEntryDTO> result = remote.listForAdmin(chapterId);
             refreshChapterRevision(remote, chapterId);
-            return result;
+            return remote.listForAdmin(chapterId);
         } catch (RemoteBusinessException e) {
             throw translateBusinessException(e);
         } catch (RemoteException e) {
@@ -341,7 +335,9 @@ public class BusinessFacadeRmiClient implements IClientBusinessFacade {
     @Override
     public List<UC4GlossaryEntryDTO> listForLearner(int chapterId, LearningMode mode) {
         try {
-            return ensureConnected().listForLearner(chapterId, mode);
+            RemoteBusinessFacade remote = ensureConnected();
+            refreshChapterRevision(remote, chapterId);
+            return remote.listForLearner(chapterId, mode);
         } catch (RemoteBusinessException e) {
             throw translateBusinessException(e);
         } catch (RemoteException e) {
@@ -353,9 +349,8 @@ public class BusinessFacadeRmiClient implements IClientBusinessFacade {
     public ExerciseConfigurationDTO getExerciseConfiguration(int chapterId) {
         try {
             RemoteBusinessFacade remote = ensureConnected();
-            ExerciseConfigurationDTO result = remote.getExerciseConfiguration(chapterId);
             refreshChapterRevision(remote, chapterId);
-            return result;
+            return remote.getExerciseConfiguration(chapterId);
         } catch (RemoteBusinessException e) {
             throw translateBusinessException(e);
         } catch (RemoteException e) {
@@ -381,9 +376,8 @@ public class BusinessFacadeRmiClient implements IClientBusinessFacade {
     public List<Integer> getQuestionOrder(int chapterId) {
         try {
             RemoteBusinessFacade remote = ensureConnected();
-            List<Integer> result = remote.getQuestionOrder(chapterId);
             refreshChapterRevision(remote, chapterId);
-            return result;
+            return remote.getQuestionOrder(chapterId);
         } catch (RemoteBusinessException e) {
             throw translateBusinessException(e);
         } catch (RemoteException e) {
@@ -408,9 +402,8 @@ public class BusinessFacadeRmiClient implements IClientBusinessFacade {
     public List<UC6VocabularyMatchingQuestionDTO> listVocabularyMatchingQuestions(int chapterId) {
         try {
             RemoteBusinessFacade remote = ensureConnected();
-            List<UC6VocabularyMatchingQuestionDTO> result = remote.listVocabularyMatchingQuestions(chapterId);
             refreshChapterRevision(remote, chapterId);
-            return result;
+            return remote.listVocabularyMatchingQuestions(chapterId);
         } catch (RemoteBusinessException e) {
             throw translateBusinessException(e);
         } catch (RemoteException e) {
@@ -422,9 +415,8 @@ public class BusinessFacadeRmiClient implements IClientBusinessFacade {
     public UC6VocabularyMatchingQuestionDTO getVocabularyMatchingQuestion(int chapterId, int questionId) {
         try {
             RemoteBusinessFacade remote = ensureConnected();
-            UC6VocabularyMatchingQuestionDTO result = remote.getVocabularyMatchingQuestion(chapterId, questionId);
             refreshChapterRevision(remote, chapterId);
-            return result;
+            return remote.getVocabularyMatchingQuestion(chapterId, questionId);
         } catch (RemoteBusinessException e) {
             throw translateBusinessException(e);
         } catch (RemoteException e) {
@@ -491,9 +483,8 @@ public class BusinessFacadeRmiClient implements IClientBusinessFacade {
     public List<UC7SentenceCompletionQuestionDTO> listSentenceCompletionQuestions(int chapterId) {
         try {
             RemoteBusinessFacade remote = ensureConnected();
-            List<UC7SentenceCompletionQuestionDTO> result = remote.listSentenceCompletionQuestions(chapterId);
             refreshChapterRevision(remote, chapterId);
-            return result;
+            return remote.listSentenceCompletionQuestions(chapterId);
         } catch (RemoteBusinessException e) {
             throw translateBusinessException(e);
         } catch (RemoteException e) {
@@ -575,9 +566,8 @@ public class BusinessFacadeRmiClient implements IClientBusinessFacade {
     public List<UC8TranslationQuestionDTO> listTranslationQuestions(int chapterId) {
         try {
             RemoteBusinessFacade remote = ensureConnected();
-            List<UC8TranslationQuestionDTO> result = remote.listTranslationQuestions(chapterId);
             refreshChapterRevision(remote, chapterId);
-            return result;
+            return remote.listTranslationQuestions(chapterId);
         } catch (RemoteBusinessException e) {
             throw translateBusinessException(e);
         } catch (RemoteException e) {
@@ -659,9 +649,8 @@ public class BusinessFacadeRmiClient implements IClientBusinessFacade {
     public List<UC9PersianTypingQuestionDTO> listPersianTypingQuestions(int chapterId) {
         try {
             RemoteBusinessFacade remote = ensureConnected();
-            List<UC9PersianTypingQuestionDTO> result = remote.listPersianTypingQuestions(chapterId);
             refreshChapterRevision(remote, chapterId);
-            return result;
+            return remote.listPersianTypingQuestions(chapterId);
         } catch (RemoteBusinessException e) {
             throw translateBusinessException(e);
         } catch (RemoteException e) {
@@ -673,9 +662,8 @@ public class BusinessFacadeRmiClient implements IClientBusinessFacade {
     public UC9PersianTypingQuestionDTO getPersianTypingQuestion(int chapterId, int questionId) {
         try {
             RemoteBusinessFacade remote = ensureConnected();
-            UC9PersianTypingQuestionDTO result = remote.getPersianTypingQuestion(chapterId, questionId);
             refreshChapterRevision(remote, chapterId);
-            return result;
+            return remote.getPersianTypingQuestion(chapterId, questionId);
         } catch (RemoteBusinessException e) {
             throw translateBusinessException(e);
         } catch (RemoteException e) {
@@ -745,9 +733,8 @@ public class BusinessFacadeRmiClient implements IClientBusinessFacade {
     public List<UC5MultipleChoiceQuestionDTO> listMCQs(int chapterId) {
         try {
             RemoteBusinessFacade remote = ensureConnected();
-            List<UC5MultipleChoiceQuestionDTO> result = remote.listMCQs(chapterId);
             refreshChapterRevision(remote, chapterId);
-            return result;
+            return remote.listMCQs(chapterId);
         } catch (RemoteBusinessException e) {
             throw translateBusinessException(e);
         } catch (RemoteException e) {
@@ -759,9 +746,8 @@ public class BusinessFacadeRmiClient implements IClientBusinessFacade {
     public UC5MultipleChoiceQuestionDTO getMCQ(int chapterId, int questionId) {
         try {
             RemoteBusinessFacade remote = ensureConnected();
-            UC5MultipleChoiceQuestionDTO result = remote.getMCQ(chapterId, questionId);
             refreshChapterRevision(remote, chapterId);
-            return result;
+            return remote.getMCQ(chapterId, questionId);
         } catch (RemoteBusinessException e) {
             throw translateBusinessException(e);
         } catch (RemoteException e) {
@@ -821,6 +807,7 @@ public class BusinessFacadeRmiClient implements IClientBusinessFacade {
         }
     }
 
+    // Fetch revision before reading chapter data so concurrent server edits are never masked.
     private void refreshChapterRevision(RemoteBusinessFacade remote, int chapterId)
             throws RemoteException, RemoteBusinessException {
         if (chapterId > 0) {
