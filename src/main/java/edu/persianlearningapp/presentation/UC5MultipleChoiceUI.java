@@ -4,6 +4,7 @@ import java.awt.Component;
 import java.awt.ComponentOrientation;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
+import java.util.Arrays;
 import java.util.List;
 import javax.swing.BorderFactory;
 import javax.swing.ButtonGroup;
@@ -277,19 +278,24 @@ short optionOrder = (short) (index + 1);
 UC5AnswerOptionDTO option = new UC5AnswerOptionDTO(optionId, optionText.getText(), optionOrder, correctButton.isSelected());
 question.addOption(option);
 }
-try {
-if (editingQuestion == null) {
-businessFacade.createMCQ(question);
-} else {
-businessFacade.updateMCQ(question);
-}
-} catch (RemoteAccessException e) {
-showError(e.getMessage());
-return;
-}
-clearQuestionForm();
-JOptionPane.showMessageDialog(this, "سوال محفوظ ہو گیا۔", "محفوظ", JOptionPane.INFORMATION_MESSAGE);
-loadQuestions();
+final boolean isNew = editingQuestion == null;
+RemoteTask.run(
+        this,
+        Arrays.asList(chapterBox, questionList, saveButton),
+        () -> {
+            if (isNew) {
+                businessFacade.createMCQ(question);
+            } else {
+                businessFacade.updateMCQ(question);
+            }
+            return null;
+        },
+        ignored -> {
+            clearQuestionForm();
+            JOptionPane.showMessageDialog(this, "سوال محفوظ ہو گیا۔", "محفوظ", JOptionPane.INFORMATION_MESSAGE);
+            loadQuestions();
+        },
+        e -> RemoteFailurePresenter.handle(this, e, businessFacade, this::loadQuestions));
 }
 private void editQuestion() {
 UC1ChapterDTO chapter = (UC1ChapterDTO) chapterBox.getSelectedItem();
@@ -301,23 +307,25 @@ return;
 if (!confirmReplaceForm()) {
 return;
 }
-UC5MultipleChoiceQuestionDTO question;
-try {
-question = businessFacade.getMCQ(chapter.getId(), selected.getQuestionId());
-} catch (RemoteAccessException e) {
-showError(e.getMessage());
-return;
-}
-removeAllOptionRows();
-editingQuestion = question;
-promptArea.setText(question.getPrompt());
-for (UC5AnswerOptionDTO option : question.getOptions()) {
-addOptionRow(option.getOptionId(), option.getOptionText(), option.isCorrect());
-}
-saveButton.setText("تبدیلیاں محفوظ کریں");
-updateFormControls();
-promptArea.setCaretPosition(0);
-promptArea.requestFocusInWindow();
+final int chapterId = chapter.getId();
+final int questionId = selected.getQuestionId();
+RemoteTask.run(
+        this,
+        Arrays.asList(chapterBox, questionList, saveButton),
+        () -> businessFacade.getMCQ(chapterId, questionId),
+        question -> {
+            removeAllOptionRows();
+            editingQuestion = question;
+            promptArea.setText(question.getPrompt());
+            for (UC5AnswerOptionDTO option : question.getOptions()) {
+                addOptionRow(option.getOptionId(), option.getOptionText(), option.isCorrect());
+            }
+            saveButton.setText("تبدیلیاں محفوظ کریں");
+            updateFormControls();
+            promptArea.setCaretPosition(0);
+            promptArea.requestFocusInWindow();
+        },
+        e -> RemoteFailurePresenter.handle(this, e, businessFacade, this::loadQuestions));
 }
 private void newQuestion() {
 if (!confirmReplaceForm()) {
@@ -357,29 +365,33 @@ if (chapter == null || selected == null) {
 showError("فہرست سے ایک سوال منتخب کریں۔");
 return;
 }
-try {
-UC5MultipleChoiceQuestionDTO question = businessFacade.getMCQ(chapter.getId(), selected.getQuestionId());
-StringBuilder details = new StringBuilder();
-details.append("سوال: ").append(question.getPrompt()).append("\n\n");
-for (UC5AnswerOptionDTO option : question.getOptions()) {
-details.append(option.getDisplayOrder()).append("۔ ").append(option.getOptionText());
-if (option.isCorrect()) {
-details.append("  (درست جواب)");
-}
-details.append("\n");
-}
-JTextArea detailsArea = new JTextArea(10, 35);
-detailsArea.setText(details.toString());
-detailsArea.setEditable(false);
-detailsArea.setLineWrap(true);
-detailsArea.setWrapStyleWord(true);
-detailsArea.setCaretPosition(0);
-JScrollPane detailsScrollPane = new JScrollPane(detailsArea);
-AppStyle.apply(detailsScrollPane);
-JOptionPane.showMessageDialog(this, detailsScrollPane, "سوال کی تفصیل", JOptionPane.PLAIN_MESSAGE);
-} catch (RemoteAccessException e) {
-showError(e.getMessage());
-}
+final int chapterId = chapter.getId();
+final int questionId = selected.getQuestionId();
+RemoteTask.run(
+        this,
+        Arrays.asList(chapterBox, questionList, saveButton),
+        () -> businessFacade.getMCQ(chapterId, questionId),
+        question -> {
+            StringBuilder details = new StringBuilder();
+            details.append("سوال: ").append(question.getPrompt()).append("\n\n");
+            for (UC5AnswerOptionDTO option : question.getOptions()) {
+                details.append(option.getDisplayOrder()).append("۔ ").append(option.getOptionText());
+                if (option.isCorrect()) {
+                    details.append("  (درست جواب)");
+                }
+                details.append("\n");
+            }
+            JTextArea detailsArea = new JTextArea(10, 35);
+            detailsArea.setText(details.toString());
+            detailsArea.setEditable(false);
+            detailsArea.setLineWrap(true);
+            detailsArea.setWrapStyleWord(true);
+            detailsArea.setCaretPosition(0);
+            JScrollPane detailsScrollPane = new JScrollPane(detailsArea);
+            AppStyle.apply(detailsScrollPane);
+            JOptionPane.showMessageDialog(this, detailsScrollPane, "سوال کی تفصیل", JOptionPane.PLAIN_MESSAGE);
+        },
+        e -> RemoteFailurePresenter.handle(this, e, businessFacade, this::loadQuestions));
 }
 private void deleteQuestion() {
 UC1ChapterDTO chapter = (UC1ChapterDTO) chapterBox.getSelectedItem();
@@ -392,17 +404,23 @@ int choice = JOptionPane.showConfirmDialog(this, "کیا آپ منتخب سوا�
 if (choice != JOptionPane.YES_OPTION) {
 return;
 }
-try {
-businessFacade.deleteMCQ(chapter.getId(), selected.getQuestionId(), true);
-} catch (RemoteAccessException e) {
-showError(e.getMessage());
-return;
-}
-if (editingQuestion != null && editingQuestion.getQuestionId() == selected.getQuestionId()) {
-clearQuestionForm();
-}
-JOptionPane.showMessageDialog(this, "سوال حذف ہو گیا۔", "حذف", JOptionPane.INFORMATION_MESSAGE);
-loadQuestions();
+final int chapterId = chapter.getId();
+final int questionId = selected.getQuestionId();
+RemoteTask.run(
+        this,
+        Arrays.asList(chapterBox, questionList, saveButton),
+        () -> {
+            businessFacade.deleteMCQ(chapterId, questionId, true);
+            return null;
+        },
+        ignored -> {
+            if (editingQuestion != null && editingQuestion.getQuestionId() == questionId) {
+                clearQuestionForm();
+            }
+            JOptionPane.showMessageDialog(this, "سوال حذف ہو گیا۔", "حذف", JOptionPane.INFORMATION_MESSAGE);
+            loadQuestions();
+        },
+        e -> RemoteFailurePresenter.handle(this, e, businessFacade, this::loadQuestions));
 }
 private void removeAllOptionRows() {
 correctAnswerGroup.clearSelection();
@@ -427,63 +445,71 @@ updateFormControls();
 promptArea.requestFocusInWindow();
 }
 private void loadQuestions() {
-UC5MultipleChoiceQuestionDTO previous = questionList.getSelectedValue();
+final UC5MultipleChoiceQuestionDTO previous = questionList.getSelectedValue();
 questionListModel.clear();
 UC1ChapterDTO chapter = (UC1ChapterDTO) chapterBox.getSelectedItem();
 if (chapter == null) {
 return;
 }
-try {
-List<UC5MultipleChoiceQuestionDTO> questions = businessFacade.listMCQs(chapter.getId());
-for (UC5MultipleChoiceQuestionDTO question : questions) {
-questionListModel.addElement(question);
-if (previous != null && previous.getQuestionId() == question.getQuestionId()) {
-questionList.setSelectedValue(question, true);
-}
-}
-} catch (RemoteAccessException e) {
-showError(e.getMessage());
-}
+final int chapterId = chapter.getId();
+RemoteTask.run(
+        this,
+        Arrays.asList(chapterBox, questionList, saveButton),
+        () -> businessFacade.listMCQs(chapterId),
+        questions -> {
+            for (UC5MultipleChoiceQuestionDTO question : questions) {
+                questionListModel.addElement(question);
+                if (previous != null && previous.getQuestionId() == question.getQuestionId()) {
+                    questionList.setSelectedValue(question, true);
+                }
+            }
+        },
+        e -> RemoteFailurePresenter.handle(this, e, businessFacade, this::loadQuestions));
 }
 private void loadChapters() {
-UC1ChapterDTO previous = (UC1ChapterDTO) chapterBox.getSelectedItem();
-int previousId = previous == null ? 0 : previous.getId();
+final UC1ChapterDTO previous = (UC1ChapterDTO) chapterBox.getSelectedItem();
+int previousIdTmp = previous == null ? 0 : previous.getId();
 if (editingQuestion != null) {
-previousId = editingQuestion.getChapterId();
+previousIdTmp = editingQuestion.getChapterId();
 }
-try {
-List<UC1ChapterDTO> chapters = businessFacade.listChapters();
-boolean foundPrevious = false;
-loadingChapters = true;
-try {
-chapterBox.removeAllItems();
-for (UC1ChapterDTO chapter : chapters) {
-chapterBox.addItem(chapter);
-}
-if (previousId > 0) {
-chapterBox.setSelectedItem(null);
-for (UC1ChapterDTO chapter : chapters) {
-if (chapter.getId() == previousId) {
-chapterBox.setSelectedItem(chapter);
-foundPrevious = true;
-break;
-}
-}
-} else if (hasFormContent()) {
-chapterBox.setSelectedItem(null);
-}
-} finally {
-loadingChapters = false;
-}
-updateFormControls();
-loadQuestions();
-if (previous != null && !foundPrevious) {
-JOptionPane.showMessageDialog(this, "منتخب باب اب موجود نہیں ہے۔ فارم کا متن برقرار ہے۔", "اطلاع", JOptionPane.INFORMATION_MESSAGE);
-}
-} catch (RemoteAccessException e) {
-saveButton.setEnabled(false);
-showError(e.getMessage());
-}
+final int previousId = previousIdTmp;
+RemoteTask.run(
+        this,
+        Arrays.asList(chapterBox, questionList, saveButton),
+        () -> businessFacade.listChapters(),
+        chapters -> {
+            boolean foundPrevious = false;
+            loadingChapters = true;
+            try {
+                chapterBox.removeAllItems();
+                for (UC1ChapterDTO chapter : chapters) {
+                    chapterBox.addItem(chapter);
+                }
+                if (previousId > 0) {
+                    chapterBox.setSelectedItem(null);
+                    for (UC1ChapterDTO chapter : chapters) {
+                        if (chapter.getId() == previousId) {
+                            chapterBox.setSelectedItem(chapter);
+                            foundPrevious = true;
+                            break;
+                        }
+                    }
+                } else if (hasFormContent()) {
+                    chapterBox.setSelectedItem(null);
+                }
+            } finally {
+                loadingChapters = false;
+            }
+            updateFormControls();
+            loadQuestions();
+            if (previous != null && !foundPrevious) {
+                JOptionPane.showMessageDialog(this, "منتخب باب اب موجود نہیں ہے۔ فارم کا متن برقرار ہے۔", "اطلاع", JOptionPane.INFORMATION_MESSAGE);
+            }
+        },
+        e -> {
+            saveButton.setEnabled(false);
+            RemoteFailurePresenter.handle(this, e, businessFacade, this::loadChapters);
+        });
 }
 private void showError(String message) {
 JOptionPane.showMessageDialog(this, message, "خرابی", JOptionPane.ERROR_MESSAGE);
