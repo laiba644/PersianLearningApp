@@ -22,8 +22,7 @@ import javax.swing.SwingUtilities;
 
 import org.junit.jupiter.api.Test;
 
-import edu.persianlearningapp.business.BusinessFacade;
-import edu.persianlearningapp.business.StubDALFacade;
+import edu.persianlearningapp.client.IClientBusinessFacade;
 import edu.persianlearningapp.observer.LearningEventSource;
 import edu.persianlearningapp.shared.DTO.UC1ChapterDTO;
 import edu.persianlearningapp.shared.DTO.UC9AcceptedAlternativeDTO;
@@ -207,17 +206,62 @@ class UC9PersianTypingUITest {
         }
     }
 
-    private static final class FacadeStub extends BusinessFacade {
+    private static final class FacadeStub implements IClientBusinessFacade {
         private final Map<Integer, UC9PersianTypingQuestionDTO> questions = new HashMap<>();
         private List<Integer> order = new ArrayList<>(Arrays.asList(10, FIRST, 11, SECOND, 12));
         private int orderWrites;
         private final List<Boolean> deleteDecisions = new ArrayList<>();
 
         private FacadeStub(LearningEventSource events) {
-            super(new StubDALFacade(), events);
             questions.put(FIRST, question(FIRST, 2));
             questions.put(SECOND, question(SECOND, 4));
         }
+
+        @Override public void reconnect() {}
+        @Override public int createChapter(String title) { return 0; }
+        @Override public UC1ChapterDTO getChapter(int chapterId) { return null; }
+        @Override public edu.persianlearningapp.shared.DTO.UC10ChapterReadingDTO readChapter(int chapterId) { return null; }
+        @Override public void renameChapter(int chapterId, String title) {}
+        @Override public void deleteChapter(int chapterId, boolean confirmed) {}
+        @Override public List<edu.persianlearningapp.shared.DTO.UC2ChapterComponentDTO> getStructure(int chapterId) { return Collections.emptyList(); }
+        @Override public void saveStructure(int chapterId, List<edu.persianlearningapp.shared.DTO.UC2ChapterComponentDTO> components) {}
+        @Override public List<edu.persianlearningapp.shared.DTO.UC2ChapterComponentDTO> listConfiguredComponents(int chapterId) { return Collections.emptyList(); }
+        @Override public edu.persianlearningapp.shared.DTO.UC3ComponentContentDTO getContent(int chapterId, int componentId) { return null; }
+        @Override public void saveContent(int chapterId, int componentId, String persian, String urdu) {}
+        @Override public void removeContent(int chapterId, int componentId) {}
+        @Override public int addEntry(int chapterId, String persianWord, String urduMeaning) { return 0; }
+        @Override public void editEntry(int chapterId, int entryId, String persianWord, String urduMeaning) {}
+        @Override public void deleteEntry(int chapterId, int entryId, boolean confirmed) {}
+        @Override public List<edu.persianlearningapp.shared.DTO.UC4GlossaryEntryDTO> listForAdmin(int chapterId) { return Collections.emptyList(); }
+        @Override public List<edu.persianlearningapp.shared.DTO.UC4GlossaryEntryDTO> listForLearner(int chapterId, edu.persianlearningapp.shared.DTO.LearningMode mode) { return Collections.emptyList(); }
+        @Override public edu.persianlearningapp.shared.DTO.ExerciseConfigurationDTO getExerciseConfiguration(int chapterId) { return null; }
+        @Override public void saveExerciseConfiguration(edu.persianlearningapp.shared.DTO.ExerciseConfigurationDTO configuration) {}
+        @Override public List<edu.persianlearningapp.shared.DTO.UC6VocabularyMatchingQuestionDTO> listVocabularyMatchingQuestions(int chapterId) { return Collections.emptyList(); }
+        @Override public edu.persianlearningapp.shared.DTO.UC6VocabularyMatchingQuestionDTO getVocabularyMatchingQuestion(int chapterId, int questionId) { return null; }
+        @Override public int addVocabularyMatchingQuestion(int chapterId, String prompt, List<edu.persianlearningapp.shared.DTO.UC6MatchingPairDTO> pairs) { return 0; }
+        @Override public void editVocabularyMatchingQuestion(int chapterId, int questionId, String prompt, List<edu.persianlearningapp.shared.DTO.UC6MatchingPairDTO> pairs) {}
+        @Override public void deleteVocabularyMatchingQuestion(int chapterId, int questionId, boolean confirmed) {}
+        @Override public boolean isSentenceCompletionEnabled(int chapterId) { return false; }
+        @Override public List<edu.persianlearningapp.shared.DTO.UC7SentenceCompletionQuestionDTO> listSentenceCompletionQuestions(int chapterId) { return Collections.emptyList(); }
+        @Override public edu.persianlearningapp.shared.DTO.UC7SentenceCompletionQuestionDTO getSentenceCompletionQuestion(int questionId) { return null; }
+        @Override public int addSentenceCompletionQuestion(edu.persianlearningapp.shared.DTO.UC7SentenceCompletionQuestionDTO question) { return 0; }
+        @Override public void updateSentenceCompletionQuestion(edu.persianlearningapp.shared.DTO.UC7SentenceCompletionQuestionDTO question) {}
+        @Override public void deleteSentenceCompletionQuestion(int chapterId, int questionId, boolean confirmed) {}
+        @Override public boolean isTranslationEnabled(int chapterId) { return false; }
+        @Override public List<edu.persianlearningapp.shared.DTO.UC8TranslationQuestionDTO> listTranslationQuestions(int chapterId) { return Collections.emptyList(); }
+        @Override public edu.persianlearningapp.shared.DTO.UC8TranslationQuestionDTO getTranslationQuestion(int questionId) { return null; }
+        @Override public int addTranslationQuestion(edu.persianlearningapp.shared.DTO.UC8TranslationQuestionDTO question) { return 0; }
+        @Override public void updateTranslationQuestion(edu.persianlearningapp.shared.DTO.UC8TranslationQuestionDTO question) {}
+        @Override public void deleteTranslationQuestion(int chapterId, int questionId, boolean confirmed) {}
+        @Override public int addPersianTypingQuestion(UC9PersianTypingQuestionDTO question) { return 0; }
+        @Override public void updatePersianTypingQuestion(UC9PersianTypingQuestionDTO question) {}
+        @Override public int createMCQ(edu.persianlearningapp.shared.DTO.UC5MultipleChoiceQuestionDTO question) { return 0; }
+        @Override public List<edu.persianlearningapp.shared.DTO.UC5MultipleChoiceQuestionDTO> listMCQs(int chapterId) { return Collections.emptyList(); }
+        @Override public edu.persianlearningapp.shared.DTO.UC5MultipleChoiceQuestionDTO getMCQ(int chapterId, int questionId) { return null; }
+        @Override public void updateMCQ(edu.persianlearningapp.shared.DTO.UC5MultipleChoiceQuestionDTO question) {}
+        @Override public void deleteMCQ(int chapterId, int questionId, boolean confirmed) {}
+        @Override public edu.persianlearningapp.shared.DTO.ExercisePresentationDTO startExercise(int chapterId) { return null; }
+        @Override public edu.persianlearningapp.shared.DTO.UC12ResultsDTO submitExercise(edu.persianlearningapp.shared.DTO.ExerciseSubmissionDTO submission) { return null; }
 
         @Override
         public List<UC1ChapterDTO> listChapters() {
