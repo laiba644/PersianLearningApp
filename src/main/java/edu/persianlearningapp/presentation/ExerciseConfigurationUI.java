@@ -1,8 +1,7 @@
 package edu.persianlearningapp.presentation;
 
-import edu.persianlearningapp.business.BusinessException;
-import edu.persianlearningapp.business.IBusinessFacade;
-import edu.persianlearningapp.dao.DataAccessException;
+import edu.persianlearningapp.client.IClientBusinessFacade;
+import edu.persianlearningapp.client.RemoteAccessException;
 import edu.persianlearningapp.observer.LearningEventSource;
 import edu.persianlearningapp.observer.Observable;
 import edu.persianlearningapp.observer.Observer;
@@ -34,7 +33,7 @@ public class ExerciseConfigurationUI extends JPanel implements Observer {
 
     private static final long serialVersionUID = 1L;
 
-    private final IBusinessFacade businessFacade;
+    private final IClientBusinessFacade businessFacade;
     private final LearningEventSource events;
 
     private final JComboBox<UC1ChapterDTO> chapterBox = new JComboBox<UC1ChapterDTO>();
@@ -44,7 +43,7 @@ public class ExerciseConfigurationUI extends JPanel implements Observer {
     private boolean loadingChapters;
     private boolean observing;
 
-    public ExerciseConfigurationUI(IBusinessFacade businessFacade, LearningEventSource events) {
+    public ExerciseConfigurationUI(IClientBusinessFacade businessFacade, LearningEventSource events) {
         this.businessFacade = businessFacade;
         this.events = events;
 
@@ -175,12 +174,9 @@ public class ExerciseConfigurationUI extends JPanel implements Observer {
             if (!preserveSelection || !sameChapter || !configurationLoaded) {
                 loadConfiguration();
             }
-        } catch (BusinessException e) {
+        } catch (RemoteAccessException e) {
             setChoicesEnabled(false);
             showError(e.getMessage());
-        } catch (DataAccessException e) {
-            setChoicesEnabled(false);
-            showError("ابواب لوڈ نہیں ہو سکے۔ ڈیٹا بیس کا کنکشن چیک کریں۔");
         }
     }
 
@@ -207,10 +203,8 @@ public class ExerciseConfigurationUI extends JPanel implements Observer {
             }
 
             setChoicesEnabled(true);
-        } catch (BusinessException e) {
+        } catch (RemoteAccessException e) {
             showError(e.getMessage());
-        } catch (DataAccessException e) {
-            showError("مشقوں کا انتخاب لوڈ نہیں ہو سکا۔ ڈیٹا بیس چیک کریں۔");
         }
     }
 
@@ -233,10 +227,8 @@ public class ExerciseConfigurationUI extends JPanel implements Observer {
         try {
             businessFacade.saveExerciseConfiguration(configuration);
             JOptionPane.showMessageDialog(this, "مشقوں کا انتخاب محفوظ ہو گیا۔", "محفوظ", JOptionPane.INFORMATION_MESSAGE);
-        } catch (BusinessException e) {
+        } catch (RemoteAccessException e) {
             showError(e.getMessage());
-        } catch (DataAccessException e) {
-            showError("انتخاب محفوظ نہیں ہو سکا۔ ڈیٹا بیس چیک کریں۔");
         }
     }
 
