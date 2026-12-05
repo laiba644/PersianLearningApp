@@ -12,13 +12,13 @@ import javax.swing.JTabbedPane;
 import javax.swing.Scrollable;
 import javax.swing.SwingConstants;
 
-import edu.persianlearningapp.business.IBusinessFacade;
+import edu.persianlearningapp.client.IClientBusinessFacade;
 import edu.persianlearningapp.observer.LearningEventSource;
 
 public class MainFrame extends JFrame {
     private static final long serialVersionUID = 1L;
 
-    public MainFrame(IBusinessFacade businessFacade, LearningEventSource events) {
+    public MainFrame(IClientBusinessFacade businessFacade, LearningEventSource events) {
         super("فارسی سیکھنے کی ایپ");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
@@ -74,7 +74,6 @@ UC11ExerciseNavigationUI exerciseNavigation =
         new UC11ExerciseNavigationUI(
                 this,
                 businessFacade,
-                businessFacade::startExercise,
                 result -> UC12ResultsUI.show(
                         this,
                         result,
