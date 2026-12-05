@@ -1,7 +1,7 @@
 package edu.persianlearningapp.presentation;
 
 import edu.persianlearningapp.DTO.LearningEventDTO;
-import edu.persianlearningapp.business.IBusinessFacade;
+import edu.persianlearningapp.client.IClientBusinessFacade;
 import edu.persianlearningapp.observer.LearningEventSource;
 import edu.persianlearningapp.observer.Observable;
 import edu.persianlearningapp.observer.Observer;
@@ -38,7 +38,7 @@ public class UC2StructureUI extends JPanel implements Observer {
 	private final LearningEventSource eventSource;
     private static final long serialVersionUID = 1L;
     // business layer say existing structure ko access krnay k liye or new add krnay k liye
-    private final IBusinessFacade businessFacade;
+    private final IClientBusinessFacade businessFacade;
     // swing 
     private final JComboBox<String> chapterComboBox =
             new JComboBox<String>();
@@ -64,7 +64,7 @@ public class UC2StructureUI extends JPanel implements Observer {
     private boolean loadingChapters;
     // observer pattern + jo start say MainFrame say objects aa rhay hain (Singleton pattern)
     public UC2StructureUI(
-            IBusinessFacade businessFacade,
+            IClientBusinessFacade businessFacade,
             LearningEventSource eventSource) {
 
         this.businessFacade = businessFacade;
