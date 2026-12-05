@@ -134,7 +134,7 @@ class Wp02RmiIntegrationTest {
         }
     }
 
-    private static void seedQuestions(RemoteBusinessFacade server, int chapter) throws Exception {
+    static void seedQuestions(RemoteBusinessFacade server, int chapter) throws Exception {
         ExerciseConfigurationDTO config = new ExerciseConfigurationDTO(chapter);
         for (ExerciseTypeEnum type : EnumSet.of(ExerciseTypeEnum.MULTIPLE_CHOICE,
                 ExerciseTypeEnum.VOCABULARY_MATCHING, ExerciseTypeEnum.SENTENCE_COMPLETION,
@@ -162,7 +162,7 @@ class Wp02RmiIntegrationTest {
                 server.getChapterRevision(chapter));
     }
 
-    private static ExerciseSubmissionDTO submission(ExercisePresentationDTO presentation, String mode) {
+    static ExerciseSubmissionDTO submission(ExercisePresentationDTO presentation, String mode) {
         boolean partial = "partial".equals(mode);
         boolean nearMiss = "near-miss".equals(mode);
         List<ExerciseQuestionSubmissionDTO> responses = new ArrayList<>();

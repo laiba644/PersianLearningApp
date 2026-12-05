@@ -1014,6 +1014,22 @@ For a custom RMI endpoint, set `persian.rmi.host`, `persian.rmi.registryPort`,
 and `persian.rmi.serviceName` as VM properties. The defaults are `127.0.0.1`,
 `1099`, and `PersianLearning`.
 
+### WP-04 Functional and Score Parity Testing
+
+Run `Wp04RmiParityIntegrationTest` as a JUnit 5 test on the server machine
+with the RMI server running against a temporary database. Use the same test
+server configuration for the server and the JUnit run. The configuration lets
+JUnit read the same questions directly through the local business layer for
+comparison with the RMI results.
+
+```text
+-Dwp04.parity.serverConfig=config/server.properties
+```
+
+The suite exercises UC-01 through UC-12 over RMI. It compares overall scores,
+per-question scores and corrective feedback for complete, mixed, nearly
+correct and unanswered submissions.
+
 ### UC-09 Database Integration Testing
 
 Run:

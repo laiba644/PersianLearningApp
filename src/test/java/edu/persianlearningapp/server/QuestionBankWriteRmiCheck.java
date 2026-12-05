@@ -25,6 +25,10 @@ public final class QuestionBankWriteRmiCheck {
         String name = System.getProperty("persian.rmi.serviceName", "PersianLearning");
         RemoteBusinessFacade service = (RemoteBusinessFacade)
                 LocateRegistry.getRegistry(host, port).lookup(name);
+        verify(service, blank);
+    }
+
+    static void verify(RemoteBusinessFacade service, String blank) throws Exception {
         StringBuilder title = new StringBuilder("آزمائشی سوال بینک ");
         for (char digit : Long.toString(System.currentTimeMillis()).toCharArray()) {
             title.append((char) ('\u06F0' + digit - '0'));

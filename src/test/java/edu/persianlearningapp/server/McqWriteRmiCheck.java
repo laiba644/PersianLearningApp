@@ -21,13 +21,24 @@ public final class McqWriteRmiCheck {
         String name = System.getProperty("persian.rmi.serviceName", "PersianLearning");
         RemoteBusinessFacade service = (RemoteBusinessFacade)
                 LocateRegistry.getRegistry(host, port).lookup(name);
+        verify(service);
+    }
 
+    static void verify(RemoteBusinessFacade service) throws Exception {
         StringBuilder title = new StringBuilder("آزمائشی سوالات ");
         for (char digit : Long.toString(System.currentTimeMillis()).toCharArray()) {
             title.append((char) ('\u06F0' + digit - '0'));
         }
         int chapterId = service.createChapter(title.toString());
         System.out.println("Created test chapter ID: " + chapterId);
+        try (AutoCloseable cleanup = () -> service.deleteChapter(chapterId, true,
+                service.getChapterRevision(chapterId))) {
+            verifyQuestionBank(service, chapterId);
+        }
+        System.out.println("Test chapter removed.");
+    }
+
+    private static void verifyQuestionBank(RemoteBusinessFacade service, int chapterId) throws Exception {
         ExerciseConfigurationDTO config = new ExerciseConfigurationDTO(chapterId);
         config.addExerciseType(ExerciseTypeEnum.MULTIPLE_CHOICE);
         service.saveExerciseConfiguration(config, service.getChapterRevision(chapterId));
@@ -77,9 +88,6 @@ public final class McqWriteRmiCheck {
             throw new IllegalStateException("The deleted MCQ still appears in the question order.");
         }
         System.out.println("Cancelled delete made no changes; confirmed delete removed the MCQ.");
-
-        service.deleteChapter(chapterId, true, afterDelete);
-        System.out.println("Test chapter removed.");
     }
 
     private static UC5MultipleChoiceQuestionDTO question(int chapterId, String prompt) {
