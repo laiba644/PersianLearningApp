@@ -1,0 +1,5 @@
+database/schema.sql
+database/iteration2_migration.sql
+database/uc5_option_smallint_migration.sql
+database/uc9_persian_typing_migration.sql
+wp02_chapter_revision.sql

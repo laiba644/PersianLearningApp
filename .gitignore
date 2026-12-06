@@ -17,3 +17,7 @@ config/server.properties
 
 # Connector/J binary is installed locally by each teammate
 lib/*.jar
+installer/bundles/
+dist/
+*.exe
+Output/
